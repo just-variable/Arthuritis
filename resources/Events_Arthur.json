@@ -82,11 +82,11 @@
 			"events": [
 				{
 					"id": "0996",
-					"name": "Open door (probably)"
+					"name": "Open door"
 				},
 				{
 					"id": "0997",
-					"name": "Close door (probably)"
+					"name": "Close door"
 				}
 			]
 		},

@@ -33,6 +33,7 @@ Notes about personal computers and AI tools are kept in `facts/private`, which i
 - [Which classes Arthur uses](arthur-class-inventory.md)
 - [Test: saving levels without edits](test-save-without-edits.md)
 - [First test: change a sound and hear it in the game](test-first-change-in-game.md)
+- [Second test: change a trigger](test-trigger-change-in-game.md)
 - [What is in Arthur's GAME.KWN](arthur-game-kwn-contents.md)
 - [Arthur's root group is CKGroupRoot](arthur-root-group-hooks-window.md)
 - [Classes (12,107) and (12,100): a tree with four children per node](arthur-spatial-tree-12-107.md)
