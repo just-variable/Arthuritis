@@ -2,6 +2,8 @@
 
 Everything found so far, one topic per file. Check here before starting something new.
 
+What to do next is in the [roadmap](../ROADMAP.md).
+
 **Evidence labels**
 - **Confirmed:** the source code shows it.
 - **Inference:** it follows from the source, but was not tested.
@@ -18,9 +20,11 @@ Notes about personal computers and AI tools are kept in `facts/private`, which i
 - [Asserts are active in Release builds](engine-asserts-in-release-builds.md)
 - [How fields are listed and serialized](engine-field-reflection.md)
 - [Game ids and project setup](engine-game-ids-and-project-setup.md)
+- [How the game picks a level](levels-how-the-game-picks-one.md)
 - [Load order and late binding](engine-load-order-and-binding.md)
 - [Object categories](engine-object-categories.md)
 - [Object ids and references](engine-object-ids-and-references.md)
+- **[Rules for adding and removing objects](rules-adding-removing-objects.md)**
 - [What happens on save](engine-saving-behaviour.md)
 - [How trigger conditions are combined](arthur-condition-combiners.md)
 - [Startup and architecture](engine-startup-and-architecture.md)
@@ -34,6 +38,8 @@ Notes about personal computers and AI tools are kept in `facts/private`, which i
 - [Test: saving levels without edits](test-save-without-edits.md)
 - [First test: change a sound and hear it in the game](test-first-change-in-game.md)
 - [Second test: change a trigger](test-trigger-change-in-game.md)
+- [Third test: change when a trigger fires](test-condition-change-in-game.md)
+- [Fourth test: move an object and change a number, and what we know about doors](test-move-and-number-in-game.md)
 - [What is in Arthur's GAME.KWN](arthur-game-kwn-contents.md)
 - [Arthur's root group is CKGroupRoot](arthur-root-group-hooks-window.md)
 - [Classes (12,107) and (12,100): a tree with four children per node](arthur-spatial-tree-12-107.md)

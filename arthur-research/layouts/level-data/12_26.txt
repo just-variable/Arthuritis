@@ -1,0 +1,9 @@
+# Level data of a game step (module): the objects it switches
+class 12 26
+u32 count
+repeat count
+  ref object
+  u32 kind
+  u32 valueA
+  u32 valueB
+end

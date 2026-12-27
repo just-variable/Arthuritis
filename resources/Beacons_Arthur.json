@@ -1,12 +1,30 @@
 {
   "beacons": {
     "5": "Simple",
+    "38": "Enemy",
     "39": {
       "name": "Marker",
       "orientable": true
     },
+    "44": "Mul-mul",
     "45": "Egg",
     "46": "Burried Surprise",
-    "61": "Eggbag"
+    "47": "Corvette obstacle 1",
+    "48": "Corvette obstacle 2",
+    "49": "Corvette obstacle 3",
+    "50": "Corvette pylon",
+    "51": "Corvette obstacle, big 1",
+    "52": "Corvette obstacle, big 2",
+    "53": "Corvette obstacle, very big",
+    "54": "Corvette obstacle, falling",
+    "55": "Corvette bonus, spring",
+    "56": "Breakable object 1",
+    "57": "Breakable object 2",
+    "58": "Breakable object 3",
+    "59": "Breakable object 4",
+    "60": "Breakable object 5",
+    "61": "Eggbag",
+    "62": "Corvette obstacle, does not stop 1",
+    "63": "Corvette obstacle, does not stop 2"
   }
 }

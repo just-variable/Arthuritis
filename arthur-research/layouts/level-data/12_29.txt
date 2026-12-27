@@ -1,0 +1,16 @@
+# Level data of a game stage
+class 12 29
+u32 count1
+repeat count1
+  ref item1
+end
+u32 count2
+repeat count2
+  ref item2
+end
+u32 a
+u32 b
+ref firstScene 12 37
+u32 c
+u32 d
+u32 e

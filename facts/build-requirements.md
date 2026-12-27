@@ -7,4 +7,4 @@
 
 **Plan:** Visual Studio Community 2022 with the "Desktop development with C++" workload, then vcpkg with the 32-bit libraries.
 
-**Unknown:** whether the current source builds without changes. Not tried yet.
+**Confirmed, 2026-12-27:** it builds, see [build-editor-here.md](build-editor-here.md).

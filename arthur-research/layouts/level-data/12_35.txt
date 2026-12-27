@@ -1,0 +1,24 @@
+# Level data of a start point. Beacons are found by their kluster numbers, not by an object id
+class 12 35
+u16 beaconSector
+u16 beaconKluster
+u16 beaconHandler
+u16 beaconIndex
+ref hdrEffect 12 60
+event onSpawn
+repeat 3
+  u16 spotSector
+  u16 spotKluster
+  u16 spotHandler
+  u16 spotIndex
+end
+u8 count
+# leftover memory if the start point is not in this level
+repeat count
+  u8 unkC1
+  u8 unkC2
+  u32 unkC3
+  u8 unkC4
+end
+ref unkRef
+u8 unkD

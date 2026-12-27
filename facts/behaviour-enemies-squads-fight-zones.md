@@ -13,7 +13,9 @@
 
 **Bug, confirmed:** see [bug-enemy-initial-count.md](bug-enemy-initial-count.md).
 
-**Unknown:** the raw tail of (4, 94), and the unnamed squad and zone fields.
+**Found later, 2026-12-27:** (4, 94) has a complete layout, `arthur-research/layouts/4_94.txt`. `phases` are the states a squad switches between. `ogThings` holds lists of times, probably respawn times, see [arthur-trigger-actions.md](arthur-trigger-actions.md).
+
+**Unknown:** `ogBytes`, `ogVeryUnk` and the unnamed zone fields.
 
 ---
 Basis: reading the source at commit `d606cfc`. Not tested on Arthur game files. Labels are explained in [README.md](README.md).

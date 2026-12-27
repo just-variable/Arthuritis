@@ -3,7 +3,7 @@
 The user opened and saved every level in editor v0.5. The results were compared with the clean files, object by object.
 
 **Confirmed**
-- 13 of 14 levels were saved again. **Level 0 was not:** its file still has the 2006 date.
+- 13 of 14 levels were saved again by the user. Level 0 was saved on 2026-12-27 with a test program that uses the editor's own code: same size, 192 single bytes differ, all in (13,15) and (13,23) as below.
 - All saved files have the same size as the originals. All 96 sector files are identical.
 - Each LVL file differs in 209 to 245 bytes, only in these places:
 
@@ -17,7 +17,7 @@ The user opened and saved every level in editor v0.5. The results were compared 
 
 **Inference:** the differences are harmless. In the first case the original counts the 12-byte chunk header as well. The user's edited levels, which must contain the same differences, ran in the game.
 
-**Not tested:** adding or deleting objects, `GAME.KWN`, and level 0.
+**Not tested:** adding or deleting objects, and `GAME.KWN`.
 
 Details: `arthur-research/out/save-comparison.txt`.
 

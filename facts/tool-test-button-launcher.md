@@ -9,7 +9,7 @@
 
 **From the user:** they have the **disc version** of Arthur for PC.
 
-**Unknown:** whether these addresses match the disc version.
+**Confirmed, 2026-12-27:** the addresses match the code of the disc version, see [levels-how-the-game-picks-one.md](levels-how-the-game-picks-one.md).
 
 ---
 Basis: reading the source at commit `d606cfc`. Not tested on Arthur game files. Labels are explained in [README.md](README.md).

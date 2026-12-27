@@ -19,7 +19,7 @@
 
 **Safety checks:** offsets are only checked with `assert`. The loader does not skip ahead to recover.
 
-**Unknown:** whether the 8 skipped bytes are always zero in Arthur.
+**Confirmed:** the 8 skipped bytes are zero in all 14 levels.
 
 ---
 Basis: reading the source at commit `d606cfc`. Not tested on Arthur game files. Labels are explained in [README.md](README.md).

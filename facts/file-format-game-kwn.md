@@ -12,7 +12,7 @@
 - A normal level save does not write this file. The only caller is the "Save GAME file" button in the Misc window (`EditorUI/IGMisc.cpp:440-441`).
 - The writer sorts objects by class, so the order can change from the original.
 
-**Unknown:** whether 167 is the right manager id for Arthur. See [risk-saving-game-kwn.md](risk-saving-game-kwn.md).
+**Confirmed:** 167 is wrong for Arthur. Its manager id is 22. See [risk-saving-game-kwn.md](risk-saving-game-kwn.md).
 
 ---
 Basis: reading the source at commit `d606cfc`. Not tested on Arthur game files. Labels are explained in [README.md](README.md).

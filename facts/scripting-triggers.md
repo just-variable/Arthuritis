@@ -12,7 +12,7 @@
 
 **Window** (`EditorUI/IGTriggerEditor.cpp`)
 - Can add triggers and conditions, clear a condition, and edit all action fields.
-- Cannot edit comparison operands (code commented out, lines 150-156) or delete a trigger.
+- Our version can also edit comparisons and fixed values, see [the test](test-condition-change-in-game.md). It cannot delete a trigger.
 - Drag an event from another window onto a trigger to add it as a condition.
 
 ---

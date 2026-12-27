@@ -1,21 +1,29 @@
 # Open questions
 
-Short list. The full list, with ids and tests, is in [verification-checklist.md](verification-checklist.md).
+Rewritten 2026-12-27, at the end of phase 1. The full list of checks is in [verification-checklist.md](verification-checklist.md).
 
 Remove a question here once a fact file answers it.
 
-- Does a level saved with no edits match the original?
-- Are the 8 skipped LVL header bytes always zero?
-- Is 167 the right game manager id?
-- Which classes in the PC files are unregistered?
-- Which class is the root of Arthur's hook groups?
-- Which globals are in `GAME.KWN`, and which have level-specific data?
-- Which raw bytes contain object ids?
-- What is in the raw tail of enemy group (4, 94)?
-- What are the pathfinding quadtree layout and the cell meanings?
+**For adding and removing objects (phase 3)**
+- Does the game have fixed limits on the number of objects?
+- Do old saved games still work after objects were added or removed?
+- What do the values in the lists of game steps (12,26) mean?
+
+**For your own content (phase 5)**
 - What are the two extra values per animation?
-- Which class are the wave objects in the sound dictionary?
-- Do the Test button addresses match the disc version?
+- Which class are the sounds in the sound dictionary?
+- What is in the end of particle geometry?
+
+**For new levels (phase 6)**
+- Is progress in an extra level saved?
+- Can the menu show a new chapter?
+- Does story mode continue into a new level?
+- What are the pathfinding quadtree and the cell values? Characters need them to walk.
+
+**Meaning only, nothing depends on it**
+- The trigger actions without a name, 30% of all uses.
+- The squad values `ogBytes` and `ogVeryUnk`.
+- The drawing data of the Flash menus (13,27).
 
 ---
-Basis: reading the source at commit `d606cfc`. Not tested on Arthur game files. Labels are explained in [README.md](README.md).
+Basis: the other files in this folder.

@@ -1,5 +1,7 @@
 # Roadmap: understanding Arthur's level data
 
+**The plan for the whole project is now in [ROADMAP.md](../ROADMAP.md).** This file is kept as the record of how the object types were decoded.
+
 ## Where we are (2026-12-26)
 
 | Part of a level | State |

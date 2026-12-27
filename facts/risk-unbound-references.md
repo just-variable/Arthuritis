@@ -11,7 +11,7 @@
 | Particle list in the particle block | `CoreClasses/CKCinematicNode.cpp:257-263` |
 | Node of a light set | `CoreClasses/CKGraphical.cpp:493-498` |
 
-**To solve:** find the right sector for each one, so it can be bound.
+**Solved on paper, 2026-12-27:** the right sector for each one is known now, see [rules-adding-removing-objects.md](rules-adding-removing-objects.md). **Still open:** the editor does not use it yet.
 
 ---
-Basis: reading the source at commit `d606cfc`. Not tested on Arthur game files. Labels are explained in [README.md](README.md).
+Basis: reading the source at commit `d606cfc`. The sectors were checked on the game files. Labels are explained in [README.md](README.md).

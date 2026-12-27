@@ -1,0 +1,9 @@
+# Level data of a Mul-mul zone: pairs of small numbers
+class 12 115
+u32 count
+repeat count
+  u16 a
+  u16 b
+  u16 c
+  u16 d
+end

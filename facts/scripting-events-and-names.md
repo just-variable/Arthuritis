@@ -4,7 +4,7 @@
 - `EventNodeX2` is a list of references to `CKComparedData` objects (`Events.cpp:53-65`).
 - `MarkerIndex` has a second integer in Arthur and later (`Events.cpp:39-51`).
 - Arthur loads these name files (`resources/Encyclopedia.json`): `Properties_Common.json`, `Events_XXL2Plus.json`, `Beacons_Arthur.json`.
-- There is no Arthur properties or events file, so many names are missing in the windows.
+- In the original editor there is no events file for Arthur. This fork adds `Events_Arthur.json`, with names for 70% of all trigger actions and some values.
 - The Misc window has "Reload Encyclopedia" (`EditorUI/IGMisc.cpp:437-438`).
 
 **Timer events known for XXL2 and later** (`CKTimeCounter`, class 12, 135)

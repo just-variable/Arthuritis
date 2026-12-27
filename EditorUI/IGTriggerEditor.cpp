@@ -24,6 +24,64 @@ namespace
 		return EnglishNames::withoutPath(kenv.getObjectName(obj));
 	}
 
+	// The value of a constant in a condition, or nullptr if it is an event or an object property
+	CKComparedData::CmpDataConstant* getConstant(CKComparedData* data)
+	{
+		return data ? std::get_if<CKComparedData::CmpDataConstant>(&data->cmpdatValue) : nullptr;
+	}
+
+	// Side of a comparison as readable text. Constants show their real value, as their name could be outdated
+	std::string operandText(const KEnvironment& kenv, CKComparedData* data)
+	{
+		if (auto* constant = getConstant(data); constant && data->getDataType() == 1) {
+			if (auto* b = std::get_if<uint8_t>(&constant->value))
+				return *b ? "True" : "False";
+			if (auto* i = std::get_if<uint32_t>(&constant->value))
+				return std::to_string((int32_t)*i);
+			if (auto* f = std::get_if<float>(&constant->value)) {
+				char buf[32];
+				snprintf(buf, sizeof(buf), "%g", *f);
+				return buf;
+			}
+		}
+		return englishOrOriginal(kenv, data);
+	}
+
+	// Edits a constant and keeps its name the same as its value. Returns false if this side cannot be edited
+	bool constantEditor(KEnvironment& kenv, CKComparedData* data)
+	{
+		auto* constant = getConstant(data);
+		if (!constant || data->getDataType() != 1 || constant->value.index() == 3)
+			return false;
+		bool modified = false;
+		std::string newName;
+		ImGui::PushID(data);
+		ImGui::SetNextItemWidth(120.0f);
+		if (auto* b = std::get_if<uint8_t>(&constant->value)) {
+			int choice = *b ? 0 : 1;
+			if (ImGui::Combo("##constant", &choice, "True\0False\0")) {
+				*b = choice == 0 ? 1 : 0;
+				modified = true;
+			}
+			newName = *b ? "Vrai" : "Faux";
+		}
+		else if (auto* i = std::get_if<uint32_t>(&constant->value)) {
+			modified = ImGui::InputInt("##constant", (int*)i);
+			newName = operandText(kenv, data);
+		}
+		else if (auto* f = std::get_if<float>(&constant->value)) {
+			modified = ImGui::InputFloat("##constant", f);
+			newName = operandText(kenv, data);
+		}
+		if (modified) {
+			const std::string oldName = kenv.getObjectName(data);
+			const size_t path = oldName.find(" (/");
+			kenv.setObjectName(data, newName + (path != oldName.npos ? oldName.substr(path) : ""));
+		}
+		ImGui::PopID();
+		return true;
+	}
+
 	// One line per condition, indented by depth
 	void describeCondition(const KEnvironment& kenv, CKConditionNode* node, int depth)
 	{
@@ -40,9 +98,25 @@ namespace
 		}
 		else if (CKComparator* cmp = node->dyncast<CKComparator>()) {
 			const unsigned int type = cmp->condNodeType >> 1;
-			ImGui::TextWrapped("%s\"%s\" %s %s", indent.c_str(), englishOrOriginal(kenv, cmp->leftCmpData.get()).c_str(),
-				type < 6 ? comparators[type] : "?", englishOrOriginal(kenv, cmp->rightCmpData.get()).c_str());
+			ImGui::TextWrapped("%s\"%s\" %s %s", indent.c_str(), operandText(kenv, cmp->leftCmpData.get()).c_str(),
+				type < 6 ? comparators[type] : "?", operandText(kenv, cmp->rightCmpData.get()).c_str());
 		}
+	}
+
+	// Value sent with an action, or empty if it says nothing
+	std::string actionValueText(const KEnvironment& kenv, CKTrigger::Action& act, const nlohmann::json* jsEvent)
+	{
+		if (auto* b = std::get_if<uint8_t>(&act.value))
+			return (*b || (jsEvent && jsEvent->contains("parameter"))) ? " " + std::to_string(*b) : "";
+		if (auto* i = std::get_if<uint32_t>(&act.value))
+			return " " + std::to_string((int32_t)*i);
+		if (auto* f = std::get_if<float>(&act.value)) {
+			char buf[32];
+			snprintf(buf, sizeof(buf), " %g", *f);
+			return buf;
+		}
+		auto& ref = std::get<KPostponedRef<CKObject>>(act.value);
+		return (ref.bound && ref.get()) ? " (" + englishOrOriginal(kenv, ref.get()) + ")" : "";
 	}
 
 	void describeTrigger(EditorInterface& ui, CKTrigger* trigger)
@@ -60,7 +134,7 @@ namespace
 			CKObject* target = act.target.bound ? act.target.get() : nullptr;
 			const nlohmann::json* jsEvent = target ? ui.g_encyclo.getEventJson(target->getClassHierarchy(), act.event) : nullptr;
 			const char* type = EnglishNames::typeName(kenv, target);
-			ImGui::TextWrapped("    Send \"%s\" to %s%s%s", ui.g_encyclo.getEventName(jsEvent, act.event).c_str(),
+			ImGui::TextWrapped("    Send \"%s\"%s to %s%s%s", ui.g_encyclo.getEventName(jsEvent, act.event).c_str(), actionValueText(kenv, act, jsEvent).c_str(),
 				type ? type : "", type ? ": " : "", englishOrOriginal(kenv, target).c_str());
 		}
 	}
@@ -231,11 +305,19 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 						comb->condNodeChildren.emplace_back(added);
 				}
 				else if (CKComparator* cmp = node->dyncast<CKComparator>()) {
-					//ImGuiMemberListener ml{ kenv, *this };
-					ImGui::Bullet(); ImGui::TextUnformatted(trimPath(kenv.getObjectName(cmp->leftCmpData.get())).c_str());
-					//cmp->leftCmpData->virtualReflectMembers(ml, &kenv);
-					ImGui::Bullet(); ImGui::TextUnformatted(trimPath(kenv.getObjectName(cmp->rightCmpData.get())).c_str());
-					//cmp->rightCmpData->virtualReflectMembers(ml, &kenv);
+					auto operand = [&](CKComparedData* data) {
+						ImGui::Bullet();
+						if (!constantEditor(kenv, data))
+							ImGui::TextUnformatted(trimPath(kenv.getObjectName(data)).c_str());
+						};
+					operand(cmp->leftCmpData.get());
+					// How both sides are compared. The lowest bit has another, unknown meaning
+					int comparison = cmp->condNodeType >> 1;
+					ImGui::Bullet();
+					ImGui::SetNextItemWidth(220.0f);
+					if (ImGui::Combo("##comparison", &comparison, comparatorNames, (int)std::size(comparatorNames)))
+						cmp->condNodeType = (comparison << 1) | (cmp->condNodeType & 1);
+					operand(cmp->rightCmpData.get());
 				}
 				ImGui::TreePop();
 			}

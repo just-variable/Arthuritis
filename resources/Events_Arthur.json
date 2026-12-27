@@ -88,7 +88,22 @@
 					"id": "0997",
 					"name": "Close door"
 				}
-			]
+			],
+			"properties": {
+				"ckhdUnk0": "Opening distance",
+				"ckhdNonFinalFloat": "Speed (opening and closing)",
+				"ckhdUnk3": "Sounds",
+				"ckhdGround": "Ground (barrier, probably)",
+				"ckhdUnk6": "Second leaf",
+				"ckhdUnk9": {
+					"name": "Opening",
+					"elbName": "Ouverture"
+				},
+				"ckhdUnk10": {
+					"name": "Closing",
+					"elbName": "Fermeture"
+				}
+			}
 		},
 		{
 			"category": 2,
@@ -113,6 +128,10 @@
 				{
 					"id": "1200",
 					"name": "Load sector (probably)"
+				},
+				{
+					"id": "1201",
+					"name": "Safety step after loading the sector (probably)"
 				}
 			]
 		},
@@ -161,6 +180,200 @@
 				{
 					"id": "0C08",
 					"name": "Give control back after a cutscene (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 21,
+			"name": "CKHkPressionStone",
+			"properties": {
+				"ckhpsUnk9": "Sounds",
+				"ckhpsUnk10": {
+					"name": "Pressed",
+					"elbName": "Activation"
+				},
+				"ckhpsUnk12": {
+					"name": "Pressed by a hero",
+					"elbName": "Activation par un héros"
+				},
+				"ogEvent4": {
+					"name": "Pressed by a mechanism",
+					"elbName": "Activation par un mécanisme"
+				},
+				"ogEvent5": {
+					"name": "Released",
+					"elbName": "Désactivation"
+				}
+			}
+		},
+		{
+			"category": 4,
+			"id": 24,
+			"name": "CKGrpSquad",
+			"events": [
+				{
+					"id": "0D00",
+					"name": "Switch squad to state number",
+					"parameter": "State number"
+				},
+				{
+					"id": "0D02",
+					"name": "Use list of respawn times number (probably)",
+					"parameter": "List number"
+				},
+				{
+					"id": "0D07",
+					"name": "Remove the enemies of this squad (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 26,
+			"name": "CKGameModule",
+			"events": [
+				{
+					"id": "0200",
+					"name": "Mark game step as finished or not finished (probably)",
+					"parameter": "Finished"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 208,
+			"name": "CKHkMovableCharacter",
+			"events": [
+				{
+					"id": "0496",
+					"name": "Switch on (1) or off (0) (probably)",
+					"parameter": "On"
+				},
+				{
+					"id": "0497",
+					"name": "Start moving (probably)"
+				},
+				{
+					"id": "0498",
+					"name": "Show (1) or hide (0) (probably)",
+					"parameter": "Visible"
+				},
+				{
+					"id": "0499",
+					"name": "Back to the start of its path (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 35,
+			"name": "CKGameSpawnPoint",
+			"events": [
+				{
+					"id": "0202",
+					"name": "Make this the current start point"
+				},
+				{
+					"id": "0203",
+					"name": "Travel to this start point (loads its level)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 106,
+			"name": "CKExplosionFxData",
+			"events": [
+				{
+					"id": "1B00",
+					"name": "Play this effect at an object (probably)",
+					"parameter": "Object"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 131,
+			"name": "CKParticlesFx",
+			"events": [
+				{
+					"id": "1B01",
+					"name": "Play these particles at an object (probably)",
+					"parameter": "Object"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 251,
+			"name": "CKHkParticlesSequencer",
+			"events": [
+				{
+					"id": "0900",
+					"name": "Play particle sequence number (probably)",
+					"parameter": "Sequence number"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 64,
+			"name": "CKHkLinkedBeacon",
+			"events": [
+				{
+					"id": "099F",
+					"name": "Switch on this beacon (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 11,
+			"name": "CKHkFlyingVehicle",
+			"events": [
+				{
+					"id": "0928",
+					"name": "Set speed to number in its speed list (probably)",
+					"parameter": "Speed number"
+				}
+			]
+		},
+		{
+			"category": 4,
+			"id": 94,
+			"name": "CKGrpEnemy",
+			"events": [
+				{
+					"id": "1305",
+					"name": "Fight mode on (1) or off (0) (probably)",
+					"parameter": "On"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 171,
+			"name": "CKSound",
+			"events": [
+				{
+					"id": "0100",
+					"name": "Play this sound (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 102,
+			"name": "CKHkCrumblyZone",
+			"events": [
+				{
+					"id": "0901",
+					"name": "Destroy it (probably)"
+				},
+				{
+					"id": "099E",
+					"name": "Remove it without a show (probably)"
 				}
 			]
 		}

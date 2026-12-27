@@ -19,6 +19,4 @@ python classview.py 12 107
 python layout.py ../layouts/12_107.txt
 ```
 
-The game folder is set at the top of `tools/common.py`.
-
 **Before the first use:** write the path of a clean game folder into `arthur-research/game-folder.txt`. The file is not part of the repository.
