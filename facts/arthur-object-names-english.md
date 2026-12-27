@@ -14,9 +14,24 @@ Useful abbreviations in the names:
 - `Sel` = Sélénia (not "salt"), `Bet` / `Beta` = Bétamèche. Seen in names such as `BCha_Varappe_Sel` and `BCha_Varappe_Bet`.
 - "Séide" (also Séïde, seide) = the enemy soldiers.
 
-## Trigger names (started 2026-12-27)
+## Trigger names (finished 2026-12-27)
 
-- 10,771 names of triggers, trigger groups and trigger conditions. Names that differ only in numbers are translated once: 8,729 texts.
-- Qwen was meant to do them, but its server went offline. A separate Claude conversation (Sonnet) translates them. Files: `arthur-research/translation/todo` and `done`. `translate_names.py take` checks them, `export` hands them to the editor.
-- **Not started:** cutscenes and dialogues (1,009) and cameras (1,937). `translate_names.py more` gives the tasks to Qwen. It waits by itself when the model server is offline.
-- Prefixes: `Dct_` = detector (class 12,160), `Dom_` = trigger group ("domaine", class 12,163).
+- Triggers, trigger groups and trigger conditions: 9,752 names have an English version. The rest are codes or read the same in English.
+- Names that differ only in numbers were translated once: 8,729 texts, by a separate Claude conversation (Sonnet). `translate_names.py take` checked them and put the numbers back.
+- Checked: number of `#` in every text, and two samples of about 100. In the random one about 2 of 90 were slightly off. Not every name was read.
+- **Not started:** cutscenes and dialogues (1,009) and cameras (1,937). `translate_names.py more` gives the tasks to the local model.
+
+Abbreviations. **Inference** from longer names next to the short ones:
+
+| Short | Meaning |
+|---|---|
+| `Dct_` / `Dom_`, `DOM`, `SDom` | detector (12,160) / trigger group, subgroup (12,163) |
+| `SQ` | squad |
+| `ATT`, `DEG`, `DEP`, `DSP`, `REC`, `SP` | attack, clear out, overtake, despawn, reload, spawn |
+| `BCha`, `BCam`, `SCam` | chained beacon, camera beacon, camera sector |
+| `MES` | staged scene (mise en scene) |
+| `FZ` | fight zone |
+| `Enm`, `Cata` | enemy, catapult |
+| `PPE` | probably the block that is pushed and stacked (pousser, empiler) |
+
+**Unknown:** `GT`, `PE`, `PO`, `ZF`.

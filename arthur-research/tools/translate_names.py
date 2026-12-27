@@ -109,6 +109,15 @@ def todo():
     print(len(items), "texts in", -(-len(items) // 300), "files")
 
 
+def end_first(french, english):
+    """'Fin_cine_dalles' was often answered as 'Slabs cine End': make it 'End of slabs cine'."""
+    if re.match(r"fin(?![a-zé])", french, re.I) and len(re.findall(r"\bEnd(?![a-z])", english)) == 1:
+        before, after = re.split(r"[ _]End(?![a-z])", english, maxsplit=1) if re.search(r"[ _]End(?![a-z])", english) else ("", "")
+        if before:
+            return f"End of {before}{after}"
+    return english
+
+
 def take():
     """Check translation/done/NN.txt against todo/NN.txt and write names-11.tsv with the numbers put back."""
     import glob
@@ -130,7 +139,7 @@ def take():
                 problems += 1
                 print(f"{os.path.basename(p)} {n}: number of # differs: {s} -> {o}")
             else:
-                en[s] = o
+                en[s] = end_first(s, o)
         for n in out.keys() - src.keys():
             problems += 1
             print(f"{os.path.basename(p)} {n}: no such line")
@@ -139,9 +148,11 @@ def take():
         for s in texts:
             o = en.get(template(s))
             if o:
-                nums = iter(re.findall(r"\d+", s))
+                nums = iter(re.findall(r"\d+|#", s))      # a few names contain a real "#"
                 tail = re.search(r"(_\d+)*$", s).group() if template(s) != re.sub(r"\d+", "#", s) else ""
-                rows[s] = re.sub("#", lambda m: next(nums), o) + tail
+                o = re.sub("#", lambda m: next(nums), o)
+                o = re.sub(r"(?<!\d)(0*)([123])th\b", lambda m: m[1] + m[2] + {"1": "st", "2": "nd", "3": "rd"}[m[2]], o)
+                rows[s] = o + tail
     with open(os.path.join(DIR, "names-11.tsv"), "w", encoding="utf-8", newline="\n") as f:
         f.writelines(f"{k}\t{v}\n" for k, v in rows.items())
     print(len(en), "texts accepted,", len(rows), "names translated,", problems, "problems")
