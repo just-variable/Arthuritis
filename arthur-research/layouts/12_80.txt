@@ -1,0 +1,36 @@
+class 12 80
+# Ballistic projectile type
+# common part of the projectile classes (12,80), (12,117) and (12,164)
+u8 count
+u8 flags0
+u8 flags1
+u8 flags2
+u8 flags3
+f32 unkF0
+f32 unkF1
+f32 unkF2
+f32 unkF3
+f32 unkF4
+f32 unkF5
+f32 unkF6
+f32 unkF7
+f32 unkF8
+u8 unkB1
+u8 unkB2
+ref hitEffect 11 19
+ref trailEffect 11 19
+ref trail 11 27
+repeat 3
+  ref effect
+end
+u8 unkB3
+u8 unkB4
+u8 unkB5
+# one node per projectile that can exist at the same time
+repeat count
+  ref node 11
+end
+i32 soundId
+ref sounds 9 4
+f32 unkF9
+u8 unkB6

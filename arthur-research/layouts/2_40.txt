@@ -1,0 +1,115 @@
+class 2 40
+# Mogoth, the animal that carries the heroes
+use base/hook.txt
+event event18
+event event20
+event event30
+event event40
+event event4C
+event event54
+event event58
+event event60
+event event68
+event event6C
+ref unk70 9 4
+ref unk74 9 1
+ref unk78 9 1
+ref unk7C 9 1
+ref unk80 9 1
+ref unk84 12 173
+ref unk88 12 173
+ref unk8C 12 173
+ref unk90 12 173
+ref unk94 12 173
+ref unk98 12 173
+ref unk9C 12 173
+f32 unkA0
+u32 nodeCount
+repeat nodeCount
+  u32 nodeId
+  ref node 11 3
+  ref nodeLineA 12 11
+  ref nodeLineB 12 11
+  ref nodeLineC 12 11
+  ref nodeLineD 12 11
+  u32 nodeNextA
+  u32 nodeNextB
+  u32 nodeNextC
+  u32 nodeNextD
+  repeat 5
+    u8 nodeFlag
+  end
+end
+ref unk1B6 11 3
+ref unk1BA 11 3
+ref unk1BE 11 3
+ref unk1C2 11 3
+ref unk1C6 11 3
+ref unk1CA 11 3
+f32 unk1CE
+f32 unk1D2
+f32 unk1D6
+f32 unk1DA
+f32 unk1DE
+ref unk1E2 11 24
+ref unk1E6 7 11
+f32 unk1EA
+f32 unk1EE
+f32 unk1F2
+ref unk1F6 11 8
+u32 unk1FA
+f32 unk1FE
+f32 unk202
+u32 unk206
+f32 unk20A
+f32 unk20E
+f32 unk212
+f32 unk216
+f32 unk21A
+u32 unk21E
+f32 unk222
+f32 unk226
+u32 unk22A
+f32 unk22E
+f32 unk232
+u32 unk236
+f32 unk23A
+f32 unk23E
+u8 unk242
+f32 unk243
+ref unk247 7 10
+u32 unk24B
+u32 unk24F
+u32 unk253
+ref unk257 2 87
+ref unk25B 2 22
+f32 unk25F
+ref unk263 6 18
+ref unk267 12 10
+ref unk26B 12 131
+ref unk26F 6 53
+f32 unk273
+f32 unk277
+f32 unk27B
+f32 unk27F
+f32 unk283
+f32 unk287
+f32 unk28B
+u32 unk28F
+f32 unk293
+f32 unk297
+f32 unk29B
+f32 unk29F
+f32 unk2A3
+f32 unk2A7
+u8 unk2AB
+f32 unk2AC
+f32 unk2B0
+f32 unk2B4
+f32 unk2B8
+f32 unk2BC
+f32 unk2C0
+f32 unk2C4
+f32 unk2C8
+f32 unk2CC
+f32 unk2D0

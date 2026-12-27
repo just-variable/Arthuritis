@@ -1,0 +1,15 @@
+class 12 26
+# Module: a secret passage or a video in a level ("Mod")
+str name
+u32 junk
+ref levelStructure 12 29
+u8 unkA
+u8 unkB
+ref mulmulZone 12 114
+u32 count
+repeat count
+  ref target
+  u32 unkC
+  u32 unkD
+  u32 unkE
+end

@@ -1,0 +1,91 @@
+class 2 29
+# Bar to swing on (Barre)
+use base/hook.txt
+u8 count18
+repeat count18
+  ref item18 9 1
+end
+ref unk25 9 1
+ref unk29 9 4
+ref unk2D 12 18
+ref unk31 12 18
+ref unk35 12 18
+ref unk39 11 3
+ref unk3D 11 3
+ref unk41 11 3
+ref unk45 11 21
+f32 unk49
+ref unk4D 11 14
+ref unk51 12 173
+ref unk55 12 173
+ref unk59 12 173
+ref unk5D 12 173
+ref unk61 7 1
+f32 unk65
+u32 unk69
+f32 unk6D
+u8 unk71
+f32 unk72
+f32 unk76
+f32 unk7A
+f32 unk7E
+f32 unk82
+f32 unk86
+f32 unk8A
+f32 unk8E
+f32 unk92
+f32 unk96
+f32 unk9A
+u8 unk9E
+f32 unk9F
+f32 unkA3
+f32 unkA7
+f32 unkAB
+u32 curveCount
+repeat curveCount
+  f32 curveX
+  f32 curveY
+end
+f32 unkE3
+f32 unkE7
+f32 unkEB
+event eventEF
+event eventF7
+event eventFB
+event eventFF
+event event103
+f32 unk107
+f32 unk10B
+u8 unk10F
+f32 unk110
+f32 unk114
+f32 unk118
+f32 unk11C
+f32 unk120
+u8 unk124
+u8 unk125
+u8 unk126
+f32 unk127
+u32 unk12B
+ref unk12F 11 3
+ref unk133 11 19
+u32 unk137
+ref unk13B 11 3
+str unkText1
+str unkText2
+u8 unkA1
+u8 unkA2
+u8 unkA3
+u8 unkA4
+f32 unkA5
+f32 unkA6
+f32 unkA7
+f32 unkA8
+f32 unkA9
+f32 unkA10
+f32 unkA11
+u32 unkA12
+u8 unkA13
+ref sekens1 6 53
+ref sekens2 6 53
+ref sekens3 6 53

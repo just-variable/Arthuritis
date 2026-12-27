@@ -1,0 +1,44 @@
+class 2 65
+# Projectile catapult
+use base/hook.txt
+ref unk18 11 21
+ref unk1C 9 1
+ref unk20 12 19
+ref unk24 11 21
+ref unk28 9 1
+ref unk2C 12 19
+ref unk30 11 3
+ref unk34 11 3
+ref unk38 11 3
+ref unk3C 11 3
+ref unk40 11 21
+ref unk44 9 1
+ref unk48 9 4
+ref unk4C 12 120
+ref unk50 12 120
+ref unk54 12 173
+f32 unk58
+f32 unk5C
+f32 unk60
+f32 unk64
+f32 unk68
+f32 unk6C
+f32 unk70
+f32 unk74
+f32 unk78
+ref unk7C 6 53
+u32 groupCount
+repeat groupCount
+  u32 shotCount
+  repeat shotCount
+    u32 shotType
+    f32 shotUnk1
+    f32 shotUnk2
+  end
+end
+repeat 7
+  event events
+end
+vec3 position
+f32 unkA1
+ref unkA2

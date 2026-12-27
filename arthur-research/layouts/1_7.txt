@@ -1,0 +1,7 @@
+class 1 7
+# Bonus service
+u8 count
+repeat count
+  # (12,180) or (12,190)
+  ref bonusSettings 12
+end

@@ -1,0 +1,205 @@
+ZF_obstacle B 02	ZF_obstacle B 02
+ZF_obstacle B 03	ZF_obstacle B 03
+ZF_obstacle B 04	ZF_obstacle B 04
+ZF_obstacle B 05	ZF_obstacle B 05
+ZF_passage_secrat_mm_letter	ZF_passage_secret_mm_letter
+ZF_passage_secret_mm_lettre	ZF_passage_secret_mm_letter
+ZF_rocher_brutasse	ZF_rock_brute
+ZF_rope	ZF_rope
+ZF_sentinelle_A	ZF_sentinel_A
+ZF_sentinelle_B	ZF_sentinel_B
+ZF_sentinelle_C	ZF_sentinel_C
+ZF_wall	ZF_wall
+Zone friable Evolution Betameche	Zone crumbly Evolution Betameche
+Zone friable L05S03_Chute_mortelle	Zone crumbly L05S03_Fall_mortal
+Zone friable_Souche_Virtuelle	Zone crumbly_Stump_Virtual
+corniche01	ledge01
+corniche02	ledge02
+relais boule lumineuse01	relay luminous ball01
+relais boule lumineuse02	relay luminous ball02
+relais faux sac d'oeuf L04 A	relay fake bag of egg L04 A
+relais faux sac d'oeuf L04 B	relay fake egg bag L04 B
+sas01-02, Porte -> sect01	airlock01-02, Door -> sect01
+sas01-02, Porte -> sect02	airlock01-02, Door -> sect02
+sas01-02, Pousser obstacle	airlock01-02, Push obstacle
+sas01-05, Porte -> sect05	airlock01-05, Door -> sect05
+sas01-10, Porte -> sect01	airlock01-10, Door -> sect01
+sas01-10, Porte -> sect10	airlock01-10, Door -> sect10
+sas01-10, Pousser obstacle	airlock01-10, Push obstacle
+sas03-09, Porte -> sect03	airlock03-09, Door -> sect03
+sas03-09, Porte -> sect09	airlock03-09, Door -> sect09
+sas03-09, Pousser obstacle	airlock03-09, Push obstacle
+sas04-05, Porte -> sect04	airlock04-05, Door -> sect04
+sas04-05, Porte -> sect05	airlock04-05, Door -> sect05
+sas04-05, Pousser obstacle	airlock04-05, Push obstacle
+sas05-01, Porte -> sect01	airlock05-01, Door -> sect01
+sas05-04, Basculer à 3 -> sect04	airlock05-04, Toggle to 3 -> sect04
+sas05-04, Basculer à 3 -> sect05	airlock05-04, Toggle to 3 -> sect05
+sas05-04, Porte -> sect04	airlock05-04, Door -> sect04
+sas05-04, Porte -> sect05	airlock05-04, Door -> sect05
+sas06-07, Porte -> sect06	airlock06-07, Door -> sect06
+sas06-07, Porte -> sect07	airlock06-07, door -> sect07
+sas06-07, bouton à cran	airlock06-07, ratchet button
+sas06-09, Porte -> sect06	airlock06-09, door -> sect06
+sas06-09, Porte -> sect09	airlock06-09, door -> sect09
+sas06-09, Pousser obstacle	airlock06-09, push obstacle
+sas07-08, Porte -> sect07	airlock07-08, door -> sect07
+sas07-08, Porte -> sect08	airlock07-08, door -> sect08
+sas07-08, Pousser obstacle	airlock07-08, push obstacle
+sas09-04, Porte -> sect04	airlock09-04, door -> sect04
+sas09-04, Porte -> sect09	airlock09-04, door -> sect09
+sas09-04, Pousser obstacle	airlock09-04, push obstacle
+varappe mobile 1	climbing moving 1
+varappe mobile 2	climbing moving 2
+varappe mobile 3	climbing moving 3
+évolution - Arthur, Finish sur coup lointain	evolution - Arthur, Finish on distant hit
+évolution - Selenia, Combo finish	evolution - Sélénia, Combo finish
+A SUPPR	A SUPPR
+Abeille 01	bee 01
+Abeille 02	bee 02
+Abeille 03	bee 03
+Abeille 1	Bee 1
+Abeille 2	Bee 2
+Abeille butine à la place du nain	Bee pollinating where the dwarf is
+Abeille qui passe devant arthur	Bee that passes in front of Arthur
+Abeille01	Bee01
+Abeille02	Bee02
+Abeille03	Bee03
+Abeille04	Bee04
+Abeille05	Bee05
+Abeille06	Bee06
+Aile_ki_se_crash_sur_le_mur	Wing_that_crashes_into_the_wall
+Araignée_ambiance	Spider_ambience
+Arthur voit la noix en dessous des lianes	Arthur sees the nut under the vines
+Arthur voit le pashmi	Arthur sees the pashmi
+BCam - grille fin secteur	BCam - grate end sector
+BCam - panneau station	BCam - station sign
+BCam - panneau station droite	BCam - station sign right
+BCam - panneau station début	BCam - station sign start
+BCam - panneau station fin secteur	BCam - station sign end sector
+BCam - panneau station gauche	BCam - station sign left
+BCam - panneau station pousser obstacle	BCam - station sign push obstacle
+BCam - panneau station scolo droite	BCam - station sign scolo right
+BCam - panneau station scolo gauche	BCam - station sign scolo left
+BCam - passage secret MM	BCam - secret passage MM
+BCam_1e corniche de varappe	BCam_1e climbing ledge
+BCam_Archer	BCam_Archer
+BCam_Betameche - mauvais chemin (brin d'herbe)	BCam_Betameche - wrong path (blade of grass)
+BCam_Cadenas	BCam_Padlock
+BCam_Cage_seide	BCam_Cage_Séide
+BCam_Darkos	BCam_Darkos
+BCam_Ennemis	BCam_Enemies
+BCam_Halo lumineux scolo	BCam_Halo luminous scolo
+BCam_Moustik	BCam_Moustik
+BCam_Passage_MulMul	BCam_Passage_MulMul
+BCam_Pinpin	BCam_Pinpin
+BCam_Porte_Jardin	BCam_Garden Door
+BCam_Rayon	BCam_Ray
+BCam_Step268 - porte sas08-09	BCam_Step268 - airlock door 08-09
+BCam_Step38 - betameche devant la porte de sortie du secteur	BCam_Step38 - Betameche in front of the sector exit door
+BCam_bouchon de dalle	BCam_plug of slab
+BCam_bétamèche, échec saut longueur	BCam_Betameche, fail jump length
+BCam_casse_noix	BCam_crack_nut
+BCam_clef	BCam_key
+BCam_ennemis	BCam_enemies
+BCam_escaliers	BCam_stairs
+BCam_fleur_de_sauvegarde	BCam_save_flower
+BCam_grille lettre	BCam_grate letter
+BCam_grille_sac_a_oeuf	BCam_grate egg_bag
+BCam_marques de bloc	BCam_block marks
+BCam_moustik Z Cage	BCam_mosquito Z Cage
+BCam_moustique	BCam_mosquito
+BCam_panneau_MM	BCam_sign_MM
+BCam_passage secret MM varappe	BCam_secret passage MM climbing
+BCam_porte_spawn	BCam_spawn door
+BCam_sac a oeuf	BCam_egg_bag
+BCam_start_varappe	BCam_start_climbing
+BCam_varappe	BCam_climbing
+BCam_vers SAS S09	BCam_to airlock S09
+BCam_vers_le_S05	BCam_to_S05
+Balise caméra Step 843	Beacon camera Step 843
+Balise caméra Step 844	Beacon camera Step 844
+Balise de caméra - Grillage_Varappe	Camera beacon - Fence_Climbing
+Balise de caméra - position initiale PPE	Camera beacon - initial position PPE
+Balise de caméra - rocher de la gare	Camera beacon - rock of the station
+Balise de caméra Abeille 03	Camera beacon Bee 03
+Balise de caméra Sentinelles	Camera beacon Sentinels
+Balise de caméra brindille 1	Camera beacon twig 1
+Balise de caméra brindille 2	Camera beacon twig 2
+Balise de caméra brindille 3	Camera beacon twig 3
+Balise de caméra de l'évolution	Camera beacon of the evolution
+Balise de caméra de la varappe	Camera beacon of the climbing
+Balise de caméra du passage secret	Camera beacon of the secret passage
+Balise de caméra du passage secret Mul-mul	Camera beacon of the secret passage Mul-mul
+Balise de caméra du sac d'oeufs 02	Camera beacon of the bag of eggs 02
+Balise de caméra passage secret mul-mul	Camera beacon secret passage mul-mul
+Balise_Cam_Coccinelle	Beacon_Cam_Ladybug
+Balise_Cam_Deuxieme_Barre	Beacon_Cam_Second_Bar
+Balise_Caméra_Porte	Beacon_Camera_Door
+Balise_camera_Cage	Beacon_camera_Cage
+Balise_camera_Clef	Beacon_camera_Key
+Balise_camera_fin_varappe	Beacon_camera_end_climbing
+Bcam_araignée	Bcam_spider
+BdC_Varappe01	BdC_Climbing01
+BdC_Varappe02	BdC_Climbing02
+BdC_Varappe03	BdC_Climbing03
+Bestiole moins insignifiante que nous	Bug less insignificant than us
+Bestiole venimeuse mais moins que ce jeu	Bug venomous but less than this game
+Bestiole_Sas_S01-S02	Bug_Airlock_S01-S02
+Brutasse MES	Brute MES
+Brutasse_Cinématique	Brute_Cinematic
+CKDropZone	CKDropZone
+Catapulte_ennemi_GAME_OVER	Catapult_enemy_GAME_OVER
+Darkos 01	Darkos 01
+Darkos 02	Darkos 02
+Darkos 03	Darkos 03
+Driver	Driver
+Driver - step 131- entre et part	Driver - step 131 - between and leave
+Driver - step 133 - groseille sur moustik	Driver - step 133 - currant on moustik
+Driver_mm	Driver_mm
+Fake du Mul-mul info 02	Fake du Mul-mul info 02
+Faux sac d'oeufs	Fake bag of eggs
+Faux séide 1	Fake séide 1
+Faux séide 2	Fake séide 2
+Faux séide 3	Fake séide 3
+Faux volant	Fake flying
+Fleche looping 1	Arrow loop 1
+Fleche looping 2	Arrow loop 2
+Fleche looping 3	Arrow loop 3
+Fleche looping 4	Arrow loop 4
+Fleche looping 5	Arrow loop 5
+Fleche trefle	Arrow clover
+Fourmi de la zone mul-mul 01	Ant from mul-mul zone 01
+Fourmi de la zone mul-mul 02	Ant from mul-mul zone 02
+Fourmi du couloir 01	Ant from corridor 01
+Fourmi du couloir 02	Ant from corridor 02
+Fourmi du couloir 03	Ant from corridor 03
+Fourmi du sas 01	Ant from airlock 01
+Fourmi du sas 02	Ant from airlock 02
+Fourmi du sas 03	Ant from airlock 03
+GDE 01 -tobogan-	LARGE 01 -slide-
+GDE 01 bis	LARGE 01 bis
+GDE 02 -event-	LARGE 02 -event-
+GDE 03 -event-	LARGE 03 -event-
+GDE 06 -goulotte-	LARGE 06 -slide-
+Garde	Guard
+Garde 01	Guard 01
+Garde 02	Guard 02
+Garde 1	Guard 1
+Garde 2	Guard 2
+Garde droite	Right Guard
+Garde gauche	Left Guard
+Garde spear 01 A	Guard Spear 01 A
+Garde spear 01 B	Guard Spear 01 B
+Garde spear 02 A	Guard Spear 02 A
+Garde spear 02 B	Guard Spear 02 B
+Garde_arc	Guard_Arc
+Garde_lance	Guard_Lance
+Gringalet_Darkos	Weakling_Darkos
+Groseille - step 133 - groseille	Currant - step 133 - currant
+Groseille beta	Currant beta
+Hoist_01 B	Hoist_01 B
+Hoist_01_A	Hoist_01_A
+L03S08_Zone_MulMul	L03S08_Zone_MulMul
+Le joueur a vu la sortie	The player saw the exit
+Lombric_Diagonal	Worm_Diagonal

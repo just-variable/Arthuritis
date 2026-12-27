@@ -1,0 +1,25 @@
+class 13 48
+# Hot spot: place in a menu where texts and objects are drawn
+u32 count2d
+repeat count2d
+  ref shown2d 13
+  f32 x
+  f32 y
+  u8 unk0
+  u8 unk1
+  u8 unk2
+  u8 unk3
+end
+u32 count3d
+repeat count3d
+  ref shown3d 11
+  f32 x3
+  f32 y3
+  f32 unkZ
+  u8 unk4
+  u8 unk5
+  u8 unk6
+  u8 unk7
+end
+ref menuPart 13
+ref flashUi 13 27

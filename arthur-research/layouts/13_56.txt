@@ -1,0 +1,11 @@
+class 13 56
+# Surface particles ("Rendable de particules de surface")
+# first two always empty, the target class is therefore unknown
+ref unk0
+ref unk4
+u32 unk8
+ref geometry 10 2
+u8 colorR
+u8 colorG
+u8 colorB
+u8 colorA

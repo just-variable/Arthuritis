@@ -1,0 +1,13 @@
+class 2 104
+# Hero activator (Activateur simple)
+use base/hook.txt
+vec3 position
+ref detector 12 156
+event event1
+event event2
+event event3
+u32 unkId
+u8 unkA
+u8 unkB
+u8 unkC
+u32 unkD

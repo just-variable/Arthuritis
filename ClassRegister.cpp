@@ -16,6 +16,15 @@
 #include "GameClasses/CKGameX2.h"
 #include "GameClasses/CKGameOG.h"
 
+namespace
+{
+	// Registers classes whose own fields are unknown: the fields of Base are read, the rest is kept as bytes.
+	template<class Base, int... Ids> void addPartlyUnknown(KEnvironment& kenv)
+	{
+		(kenv.addFactory<CKPartlyUnknown<Base, Ids>>(), ...);
+	}
+}
+
 void ClassRegister::registerClassesForXXL1PC(KEnvironment& kenv)
 {
 	// XXL1 PC/GC Original+Romaster
@@ -1228,7 +1237,12 @@ static void registerClassesForArthur(KEnvironment& kenv)
 	kenv.addFactory<GameOG::CKHkCrapombeBall>();
 	kenv.addFactory<GameOG::CKHkLaunchQuakeCamera>();
 
-	//kenv.addFactory<CKGroupRoot>();
+	// Arthur: hooks and groups without their own class yet. They must at least be a CKHook/CKGroup,
+	// else the Hooks window (which follows the root group) would read CKUnknown objects as hooks.
+	addPartlyUnknown<CKHook, 10, 11, 15, 16, 17, 25, 26, 28, 30, 32, 34, 37, 38, 40, 42, 43, 46, 48, 51, 55, 56, 58, 63, 65, 66, 68, 69, 70, 74, 75, 76, 79, 81, 83, 85, 87, 92, 99, 100, 213>(kenv);
+	addPartlyUnknown<CKGroup, 5, 6, 10, 17, 18, 19, 20, 82>(kenv);
+
+	kenv.addFactory<CKGroupRoot>();
 	kenv.addFactory<CKGrpSquadX2>();
 	kenv.addFactory<CKGrpPoolSquad>();
 	kenv.addFactory<CKGrpBonusPool>();

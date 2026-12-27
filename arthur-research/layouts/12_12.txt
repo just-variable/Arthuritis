@@ -1,0 +1,3 @@
+class 12 12
+# Blur node effect: always an empty link
+ref node

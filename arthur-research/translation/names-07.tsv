@@ -1,0 +1,205 @@
+Pole01	Pole01
+Pole02	Pole02
+Pole03	Pole03
+Pont tiroir_bonus	Sliding Bridge Bonus
+Pont tiroir_debut module 1	Sliding Bridge Start Module 1
+Pont tiroir_fin module 1	Sliding Bridge End Module 1
+Pont_tiroir_B	Sliding Bridge B
+Pont_tiroir_Debut	Sliding Bridge Start
+Pont_tiroir_Fin	Sliding Bridge End
+Pont_tiroir_Tobogan	Sliding Bridge Toboggan
+Pont_tiroir_des_dalles	Sliding Bridge of Slabs
+Pontoon	Pontoon
+Pontoon 02	Pontoon 02
+Porte - 2e totem, 1e salle	Door - 2nd Totem, 1st Room
+Porte - 2e totem, 2e salle	Door - 2nd Totem, 2nd Room
+Porte - 2e totem, 3e salle	Door - 2nd Totem, 3rd Room
+Porte - 2e totem, 4e salle	Door - 2nd Totem, 4th Room
+Porte - accès bloc	Door - Access Block
+Porte - barre	Door - Bar
+Porte - dalle	Door - Slab
+Porte - fin secteur02 vers sas02-03	Door - end of sector02 to airlock02-03
+Porte - fin secteur03 vers sas03-04	Door - end of sector03 to airlock03-04
+Porte - fin secteur05 vers sas05-06	Door - end of sector05 to airlock05-06
+Porte - sas01-02 vers sect01	Door - airlock01-02 to sector01
+Porte - sas01-02 vers sect02	Door - airlock01-02 to sector02
+Porte - sas01-02 vers secteur02	Door - airlock01-02 to sector02
+Porte - sas03-04 vers sect03	Door - airlock03-04 to sector03
+Porte - sas03-04 vers sect04	Door - airlock03-04 to sector04
+Porte - sas03-04 vers secteur04	Door - airlock03-04 to sector04
+Porte - sas05-06 vers secteur05	Door - airlock05-06 to sector05
+Porte - sas06-11 vers sect06	Door - airlock06-11 to sector06
+Porte - sas06-11 vers sect11	Door - airlock06-11 to sector11
+Porte - sas07-08 vers secteur07	Door - airlock07-08 to sector07
+Porte - sas07-08 vers secteur08	Door - airlock07-08 to sector08
+Porte - sortie	Door - exit
+Porte - sortie salle totem	Door - exit totem room
+Porte - sortie totem, entrée sas01-02	Door - exit totem, entry airlock01-02
+Porte 01	Door 01
+Porte 02	Door 02
+Porte 03	Door 03
+Porte Bétamèche - accès grenier	Betameche Door - Attic Access
+Porte Combat MM factory	Combat Door MM Factory
+Porte Combat_Darkos	Combat_Darkos Door
+Porte Fausse Exit	False Exit Door
+Porte M	M Door
+Porte fin secteur04	Sector04 End Door
+Porte lettre minimoy	Minimoy Letter Door
+Porte passage secret	Secret Passage Door
+Porte sas02-03 vers secteur03	AIRLOCK02-03 Door to Sector03
+Porte sortie bar	Bar Exit Door
+Porte vers sas 03->02	Door to AIRLOCK03->02
+Porte, sas01-02 -> sect01	AIRLOCK01-02 Door -> Sector01
+Porte, sas01-02 -> sect02	AIRLOCK01-02 Door -> Sector02
+Porte, sas03-04 -> sect03	AIRLOCK03-04 Door -> Sector03
+Porte, sas03-04 -> sect04	AIRLOCK03-04 Door -> Sector04
+Porte, sas04-05 -> sect04	AIRLOCK04-05 Door -> Sector04
+Porte, sas04-05 -> sect05	AIRLOCK04-05 Door -> Sector05
+Porte, sas06-07 -> sect06	AIRLOCK06-07 Door -> Sector06
+Porte, sas06-07-> sect07	AIRLOCK06-07 Door -> Sector07
+Porte_Double_totem	Double_Totem Door
+Porte_Fin_S02	Door_End_S02
+Porte_Sortie_glisse	Sliding Exit Door
+Porte_anti retour	Anti-Return Door
+Porte_anti_spawn	Anti-Spawn Door
+Porte_aux_totem	Totem Door
+Porte_beta_face_A	Beta Face_A Door
+Porte_de_la_barricade	Barricade Door
+Porte_du_gardien	Guardian's Door
+Porte_gamoul	Gamoul Door
+Porte_grille_entree	Grate Entrance Door
+Porte_mul_mul	Mul-Mul Door
+Porte_sortie_poupee vers sas 02->03	Exit Door for Doll to Airlock 02->03
+Porte_spawn_ennemi	Enemy Spawn Door
+Pousser obstacle 01	Push Obstacle 01
+Pousser obstacle 02	Push Obstacle 02
+Pousser obstacle bloque rayon	Push Obstacle Blocked Ray
+Pousser obstacle de l'ascenseur	Push Elevator Obstacle
+Pousser obstacle plateforme 1	Push Platform 1 Obstacle
+Pousser obstacle plateforme 2	Push Platform 2 Obstacle
+Pousser obstacle sas 01-05	Push Airlock 01-05 Obstacle
+Pousser obstacle sas02-03	Push obstacle airlock02-03
+Pousser obstacle sas03-04	Push obstacle airlock03-04
+Pousser obstacle sas05-06	Push obstacle airlock05-06
+Pousser obstacle sas07-08	Push obstacle airlock07-08
+Pousser obstacle, sas03-04	Push obstacle, airlock03-04
+Pousser obstacle, sas04-05	Push obstacle, airlock04-05
+Pousser obstacle, sas06-07	Push obstacle, airlock06-07
+Pousser-Empiler - milieu fake	Push-Stack - middle fake
+Pousser-Empiler 01	Push-Stack 01
+Pousser-Empiler 02	Push-Stack 02
+Pousser-Empiler 1	Push-Stack 1
+Pousser-Empiler 2	Push-Stack 2
+Pousser-Empiler depart	Push-Stack start
+Pousser-Empiler du passe-bloc	Push-Stack from block-pass
+Pousser_obstacle_4-2-4_no_fall_A	Push_obstacle_4-2-4_no_fall_A
+Pousser_obstacle_4-2-4_no_fall_B	Push_obstacle_4-2-4_no_fall_B
+Rayon de lumière de la salle au trésor	Light ray of the treasure room
+Rayon de lumière du miroir orientable Arthur	Light ray of the adjustable mirror Arthur
+Rayon de lumière du miroir relais 2	Light ray of the relay mirror 2
+Rayon de lumière entrant Miroir orientable Arthur	Incoming light ray Adjustable mirror Arthur
+Rayon de lumière entrant Miroir orientable Bétamèche	Ray of light entering Adjustable mirror Bétamèche
+Rayon de lumière sortant du miroir Arthur	Ray of light exiting mirror Arthur
+Rayon de lumière sortant du miroir Bétamèche	Ray of light exiting mirror Bétamèche
+Receptacle trésor 1	Receptacle treasure 1
+Receptacle trésor 2	Receptacle treasure 2
+Receptacle trésor 3	Receptacle treasure 3
+Receptacle_Final	Receptacle_Final
+Receptacle_Intermediaire	Receptacle_Intermediate
+Réceptacle de lumière suspendu	Suspended light receptacle
+Réceptacle lumière caché 1	Hidden light receptacle 1
+Réceptacle lumière caché 2	Hidden light receptacle 2
+S03_Dalle pression droite	S03_Pressure slab right
+S03_Dalle pression gauche	S03_Pressure slab left
+Sas bouton à cran	Airlock button with ratchet
+Save_point_le_marche	Save_point_le_marche
+Scene_Object_Echaffaudage_zf_Darkos	Scene_Object_Scaffolding_zf_Darkos
+Scene_Object_poutre_zf_Darkos	Scene_Object_beam_zf_Darkos
+Scolopendre	Centipede
+Selenia_c'est par ici	Sélénia_it's this way
+Selenia_c'est par ici 2	Sélénia_it's this way 2
+Selenia_porte ouverte c'est par ici	Selenia_door open is here
+Sentinelle A	Sentinel A
+Sentinelle B	Sentinel B
+Sentinelle C	Sentinel C
+Sentinelle de la porte	Sentinel of the door
+Sentinelle_1er	Sentinel_1st
+Sentinelle_D	Sentinel_D
+Sentinelle_mul_mul_factory_A	Sentinel_mul_mul_factory_A
+Sentinelle_mul_mul_factory_B	Sentinel_mul_mul_factory_B
+Slates	Slates
+Spawner de Balle 01	Spawner of Ball 01
+Spawner de Balle 02	Spawner of Ball 02
+Spawner de Balle 03	Spawner of Ball 03
+Spawner de Balle 04	Spawner of Ball 04
+Spawner de Balle de 11 secondes	Spawner of Ball of 11 seconds
+Spawner de Balle_pont_tiroir	Ball Spawner_sliding_bridge
+Spawner de Balle_sortie	Spawner of Ball_exit
+Step240 - abeille intro secteur (objet ref)	Step240 - bee intro sector (object ref)
+Step249 - abeille ciné IG (objet ref)	Step249 - bee cinematic IG (object ref)
+Step252a - abeille passe devant arthur (objet ref)	Step252a - bee passes front Arthur (object ref)
+Step252b - abeille passe devant arthur (objet ref)	Step252b - bee walks in front of arthur (object ref)
+Step253 - abeille qui tape le pissenlit (objet ref)	Step253 - bee that hits the dandelion (object ref)
+Step255 - abeille qui passe devant arthur (porte B) (objet ref)	Step255 - bee that walks in front of arthur (door B) (object ref)
+Step267b - sac d'oeufs	Step267b - bag of eggs
+Step269 - se dépêcher	Step269 - hurry up
+Step29 - arthur	Step29 - arthur
+Step43 - balise arthur	Step43 - beacon arthur
+Sélénia montre le chemin 1	Sélénia shows the path 1
+Sélénia montre le chemin 2	Sélénia shows the path 2
+Sélénia montre le chemin 3	Sélénia shows the path 3
+Sélénia parcourt tout le chemin 1	Sélénia walks along the entire path 1
+Sélénia parcourt tout le chemin 2	Sélénia walks along the entire path 2
+Sélénia parcourt tout le chemin 3	Sélénia walks along the entire path 3
+Sélénia parcourt tout le chemin 4	Sélénia walks along the entire path 4
+Sélénia parcourt tout le chemin 5	Sélénia walks along the entire path 5
+Sélénia part dans la direction opposée	Sélénia goes in the opposite direction
+Sélénia se met près de la dalle	Sélénia stands near the slab
+Sélénia, et si on allait par là	Sélénia, what if we go that way
+Visage de la poupée	Face of the doll
+Véhicule terrestre	Land vehicle
+Wreck_rain_100%_Normal	Wreck_rain_100%_Normal
+Wreck_rain_100%_ultra_dense	Wreck_rain_100%_ultra_dense
+Wreck_rain_Aleatoire	Wreck_rain_random
+Wreck_rain_Sequence	Wreck_rain_Sequence
+Wreck_rain_Sequence_A	Wreck_rain_Sequence_A
+Wreck_rain_Sequence_B	Wreck_rain_Sequence_B
+Wreck_rain_aleatoire A	Wreck_rain_random A
+Wreck_rain_aleatoire B	Wreck_rain_random B
+Wreck_rain_aleatoire C	Wreck_rain_random C
+ZF - mousse/moustique écrasé	ZF - crushed mosquito
+ZF - traces au sol	ZF - ground traces
+ZF PF A	ZF PF A
+ZF PF B	ZF PF B
+ZF PF C	ZF PF C
+ZF Passage Secret MulMul	ZF Secret Passage MulMul
+ZF escalier	ZF staircase
+ZF ground echaffaudage detruit	ZF ground destroyed scaffolding
+ZF ground maison sur pilotis	ZF ground house on stilts
+ZF_Arthur_evolution varappe	ZF_Arthur_evolution climbing
+ZF_Betameche_Boussole à lettres	ZF_Betameche_Compass à letters
+ZF_Boreal_Evo_Arthur	ZF_Boreal_Evo_Arthur
+ZF_Boreale_Evo_Selenia	ZF_Boreal_Evo_Selenia
+ZF_Casse_noix_lettre_minimoy	ZF_Nut_Cracker_Letter_Minimoy
+ZF_Crashed_moustik	ZF_Crashed_Moustik
+ZF_Crashed_moustik_ombre	ZF_Crashed_Moustik_Shadow
+ZF_Darkos	ZF_Darkos
+ZF_Escalier_Cage	ZF_Staircase_Cage
+ZF_Evo_contre attaque	ZF_Evo_Countersurprise
+ZF_Evo_flip_arthur	ZF_Evo_Flip_Arthur
+ZF_FX_Lock_slates	ZF_FX_Lock_Slates
+ZF_Passage_secret_obligatoire	ZF_Obligatory_Secret_Passage
+ZF_SAS 05 - 06 A	ZF_Airlock 05 - 06 A
+ZF_SAS 05 - 06 B	ZF_Airlock 05 - 06 B
+ZF_SAS 05 - 06 C	ZF_Airlock 05 - 06 C
+ZF_bouchon_dalle_pont_tiroir	ZF_Plug_Slab_Sliding Bridge
+ZF_casse_noix_lettre_minimoy	ZF_Nut_Cracker_Letter_Minimoy
+ZF_escalier	ZF_Staircase
+ZF_ground	ZF_Ground
+ZF_obstacle A 03	ZF_Obstacle A 03
+ZF_obstacle A 04	ZF_Obstacle A 04
+ZF_obstacle A 05	ZF_obstacle A 05
+ZF_obstacle A 06	ZF_obstacle A 06
+ZF_obstacle A 07	ZF_obstacle A 07
+ZF_obstacle A 08	ZF_obstacle A 08
+ZF_obstacle B 01	ZF_obstacle B 01

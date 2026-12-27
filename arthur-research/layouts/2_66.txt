@@ -1,0 +1,128 @@
+class 2 66
+# Spider (Araignee)
+use base/hook.txt
+ref unk18 9 1
+ref unk1C 9 4
+ref unk20 9 1
+ref unk24 9 1
+ref unk28 9 1
+ref unk2C 12 173
+ref unk30 12 173
+ref unk34 12 173
+ref unk38 12 173
+ref unk3C 12 173
+ref unk40 12 173
+ref unk44 12 173
+ref unk48 12 173
+ref unk4C 12 173
+u8 unk50
+ref unk51 12 18
+ref unk55 11 3
+ref unk59 12 18
+ref unk5D 11 3
+ref unk61 12 18
+ref unk65 11 3
+ref unk69 12 18
+ref unk6D 11 3
+ref unk71 11 3
+u32 unk75
+u32 unk79
+event event7D
+event event8D
+ref unk99
+ref unk9D 12 23
+ref unkA1 11 9
+ref unkA5 11 21
+ref unkA9 12 19
+ref unkAD 12 19
+ref unkB1 12 19
+ref unkB5 12 173
+f32 unkB9
+f32 unkBD
+ref unkC1 7 1
+f32 unkC5
+f32 unkC9
+f32 unkCD
+f32 unkD1
+u32 unkD5
+u32 unkD9
+u32 unkDD
+u32 unkE1
+f32 unkE5
+ref unkE9 11 8
+ref unkED 11 3
+ref unkF1 11 3
+ref unkF5 11 3
+ref unkF9 11 3
+ref unkFD 11 3
+ref unk101 11 3
+ref unk105 12 173
+ref unk109 12 173
+ref unk10D 12 173
+ref unk111 12 173
+ref unk115 12 173
+ref unk119 12 173
+ref unk11D 12 173
+ref unk121 12 173
+ref unk125 12 173
+ref unk129 12 173
+ref unk12D 12 173
+ref unk131 12 173
+f32 unk135
+f32 unk139
+f32 unk13D
+f32 unk141
+u8 unk145
+f32 unk146
+f32 unk14A
+f32 unk14E
+f32 unk152
+f32 unk156
+f32 unk15A
+f32 unk15E
+f32 unk162
+u32 unk166
+f32 unk16A
+f32 unk16E
+f32 unk172
+u32 unk176
+u32 unk17A
+f32 unk17E
+f32 unk182
+f32 unk186
+f32 unk18A
+u32 unk18E
+u32 unk192
+u32 unk196
+u32 unk19A
+u32 unk19E
+f32 unk1A2
+ref unk1A6 6 18
+ref unk1AA 6 53
+f32 unk1AE
+f32 unk1B2
+f32 unk1B6
+f32 unk1BA
+ref unk1BE 11 3
+ref unk1C2 11 3
+ref unk1C6 11 3
+ref unk1CA 11 3
+ref unk1CE 11 3
+ref unk1D2 11 3
+ref unk1D6 11 3
+ref unk1DA 11 3
+ref unk1DE 6 18
+ref unk1E2 12 147
+f32 unk1E6
+f32 unk1EA
+ref unk1EE 12 173
+ref unk1F2 12 173
+ref unk1F6 12 173
+ref unk1FA 12 173
+ref unk1FE 12 173
+ref unk202 12 173
+ref unk206 12 173
+ref unk20A 12 173
+ref unk20E 12 173
+ref unk212 12 173
+event event216

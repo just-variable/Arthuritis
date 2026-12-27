@@ -1,0 +1,57 @@
+class 12 88
+# Profile menu
+# common start of the menu classes
+ref game 12 22
+ref flashUi 13 27
+# list of (name hash, menu part)
+u32 partCount
+repeat partCount
+  u8 hash0
+  u8 hash1
+  u8 hash2
+  u8 hash3
+  ref part 13
+end
+ref hotSpot 13 48
+ref textBox 13 23
+repeat 16
+  ref hotSpot2 13 48
+  ref billboard 13 15
+end
+repeat 2
+  u32 unkN
+end
+repeat 3
+  ref unkRef
+end
+ref message 13 33
+repeat 2
+  ref unkRef2
+end
+repeat 3
+  ref message2 13 33
+end
+ref unkRef3
+repeat 4
+  ref message3 13 33
+end
+ref unkRef4
+repeat 15
+  ref text 13 31
+end
+repeat 9
+  ref button 13 34
+end
+ref unkRef5
+u32 videoCount
+repeat videoCount
+  ref onVideo 13 33
+  ref frameRange 13 54
+  u32 frame
+end
+repeat 2
+  u32 unkN2
+end
+repeat 6
+  str soundName
+end

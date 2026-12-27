@@ -1,0 +1,77 @@
+class 2 99
+# Sequence manager
+use base/hook.txt
+u32 sequenceCount
+repeat sequenceCount
+  f32 seqF1
+  f32 seqF2
+  repeat 4
+    ref mainAnim 9 1
+    f32 mainUnk1
+    u8 mainUnk2
+    u32 mainUnk3
+    i32 mainUnk4
+  end
+  u32 extraCount
+  repeat extraCount
+    ref extraAnim 9 1
+    f32 extraUnk1
+    u8 extraUnk2
+    u32 extraUnk3
+    i32 extraUnk4
+  end
+  u32 soundCount
+  repeat soundCount
+    ref soundDict 9 4
+    u8 soundUnk1
+    f32 soundUnk2
+    f32 soundUnk3
+    u32 soundUnk4
+  end
+  i32 seqU1
+  i32 seqU2
+  u8 seqU3
+  u8 seqHash1
+  u8 seqHash2
+  u8 seqHash3
+  u8 seqHash4
+  u32 seqU4
+  u32 seqU5
+  u32 seqU6
+  i32 seqU7
+  u8 seqU8
+  u8 seqU9
+  f32 seqF3
+  f32 seqF4
+  u8 seqU10
+  f32 seqU11
+  f32 seqF5
+  u32 seqU12
+end
+u32 phaseCount
+repeat phaseCount
+  u8 phaseUnk1
+  ref phaseNode 11 21
+  u32 phaseUnk2
+end
+ref camera 7 1
+repeat 5
+  ref sound 12 173
+end
+event event1
+event event2
+event event3
+event event4
+event event5
+ref unkEnd1 12 279
+ref unkEnd2 12 131
+ref unkEnd3 12 131
+ref unkEnd4 12 131
+f32 unkEnd5
+f32 unkEnd6
+f32 unkEnd7
+f32 unkEnd8
+f32 unkEnd9
+f32 unkEnd10
+u32 unkEnd11
+ref soundDictMain 9 4

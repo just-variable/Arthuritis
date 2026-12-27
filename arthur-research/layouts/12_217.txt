@@ -1,0 +1,10 @@
+class 12 217
+# Camera shake settings
+f32 duration
+u32 count
+repeat count
+  ref shake 6 34
+  u32 unkA
+  f32 unkB
+  f32 unkC
+end

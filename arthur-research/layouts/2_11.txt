@@ -1,0 +1,213 @@
+class 2 11
+# Moustik, the mosquito the player rides
+use base/hook.txt
+ref unk18 11 9
+ref unk1C 11 9
+ref unk20 11 3
+ref unk24 11 3
+ref unk28 11 3
+ref unk2C 11 21
+ref unk30 11 3
+ref unk34 11 21
+ref unk38 11 3
+ref unk3C 11 3
+ref unk40 9 1
+u8 unk44
+ref unk45 13 53
+u8 count49
+repeat count49
+  ref item49 13 53
+end
+f32 unk5A
+f32 unk5E
+f32 unk62
+f32 unk66
+f32 unk6A
+f32 unk6E
+f32 unk72
+f32 unk76
+f32 unk7A
+f32 unk7E
+f32 unk82
+f32 unk86
+f32 unk8A
+ref unk8E 9 1
+u8 unk92
+ref unk93 9 1
+ref unk97 11 8
+ref unk9B 11 14
+f32 unk9F
+ref unkA3 7 5
+ref unkA7 9 4
+u8 unkAB
+f32 unkAC
+f32 unkB0
+u32 unkB4
+f32 unkB8
+f32 unkBC
+f32 unkC0
+f32 unkC4
+f32 unkC8
+f32 unkCC
+f32 unkD0
+f32 unkD4
+f32 unkD8
+f32 unkDC
+f32 unkE0
+f32 unkE4
+f32 unkE8
+f32 unkEC
+u32 unkF0
+f32 unkF4
+f32 unkF8
+f32 unkFC
+f32 unk100
+f32 unk104
+f32 unk108
+f32 unk10C
+f32 unk110
+f32 unk114
+f32 unk118
+f32 unk11C
+f32 unk120
+f32 unk124
+f32 unk128
+f32 unk12C
+f32 unk130
+f32 unk134
+f32 unk138
+f32 unk13C
+f32 unk140
+f32 unk144
+f32 unk148
+f32 unk14C
+f32 unk150
+f32 unk154
+f32 unk158
+f32 unk15C
+f32 unk160
+u32 unk164
+f32 unk168
+f32 unk16C
+f32 unk170
+f32 unk174
+f32 unk178
+f32 unk17C
+f32 unk180
+u8 unk184
+ref unk185 2 10
+ref unk189 9 1
+u8 unk18D
+f32 unk18E
+f32 unk192
+f32 unk196
+f32 unk19A
+ref unk19E 11 3
+ref unk1A2 12 120
+ref unk1A6 12 120
+f32 unk1AA
+f32 unk1AE
+u32 unk1B2
+f32 unk1B6
+f32 unk1BA
+f32 unk1BE
+f32 unk1C2
+f32 unk1C6
+f32 unk1CA
+u8 unk1CE
+f32 unk1CF
+f32 unk1D3
+ref unk1D7 12 173
+ref unk1DB 12 173
+ref unk1DF 12 173
+u8 unk1E3
+ref unk1E4 12 173
+ref unk1E8 12 173
+ref unk1EC 12 173
+u32 rushCount
+repeat rushCount
+  f32 rushA
+  f32 rushB
+  u8 rushC
+end
+u8 routeCount
+repeat routeCount
+  u8 routePathCount
+  repeat routePathCount
+    ref routePath 12 23
+    u8 routePathFlag
+  end
+  u8 routeMarkerCount
+  repeat routeMarkerCount
+    ref routeMarker 12 214
+  end
+end
+ref unk3CF 11 3
+ref unk3D3 11 3
+ref unk3D7 11 3
+ref unk3DB 11 3
+ref unk3DF 11 3
+ref unk3E3 11 3
+ref unk3E7 11 19
+ref unk3EB 11 27
+ref unk3EF
+ref unk3F3
+f32 unk3F7
+ref unk3FB 12 106
+ref unk3FF 12 147
+f32 unk403
+u32 unk407
+f32 unk40B
+ref unk40F 7 6
+f32 unk413
+f32 unk417
+f32 unk41B
+f32 unk41F
+f32 unk423
+u32 unk427
+u32 unk42B
+f32 unk42F
+f32 unk433
+f32 unk437
+f32 unk43B
+f32 unk43F
+f32 unk443
+f32 unk447
+f32 unk44B
+f32 unk44F
+ref unk453 6 32
+f32 unk457
+f32 unk45B
+f32 unk45F
+f32 unk463
+f32 unk467
+ref unk46B 11 19
+ref unk46F 11 19
+ref unk473 11 19
+u32 unk477
+f32 unk47B
+f32 unk47F
+f32 unk483
+f32 unk487
+f32 unk48B
+f32 unk48F
+f32 unk493
+f32 unk497
+f32 unk49B
+ref unk49F 12 51
+ref unk4A3 12 51
+ref unk4A7 2 81
+ref unk4AB 2 81
+ref unk4AF 2 81
+f32 unk4B3
+f32 unk4B7
+f32 unk4BB
+ref unk4BF 11 19
+ref unk4C3 13 51
+ref unk4C7 12 68
+ref unk4CB 12 10
+event event4CF
+event event4E3
+event event4EB
+event event4FF
+ref unk50F 6 53

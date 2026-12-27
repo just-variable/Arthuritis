@@ -1,0 +1,10 @@
+class 2 85
+# Crumbling platform (CKHkArSpCrumblyZone)
+use base/hook.txt
+u32 typeIndex
+ref group 4 20
+ref clone1 11 12
+ref clone2 11 12
+ref box 11 18
+ref sounds 9 4
+ref dynGround 12 19

@@ -1,0 +1,77 @@
+class 2 32
+# Enemy riding a Moustik
+use base/hook.txt
+u8 count18
+repeat count18
+  ref item18 6 14
+end
+u8 unk41
+u8 unk42
+u8 unk43
+u8 unk44
+u8 unk45
+u8 unk46
+u8 unk47
+u8 unk48
+u8 unk49
+u8 count4A
+repeat count4A
+  ref item4A 11 14
+end
+u8 unk5F
+u8 unk60
+u8 unk61
+u8 unk62
+u8 unk63
+u8 unk64
+u8 unk65
+u8 unk66
+u8 unk67
+u8 unk68
+u8 unk69
+u8 unk6A
+u8 unk6B
+u8 unk6C
+u8 unk6D
+u8 unk6E
+u32 unk6F
+u8 count73
+repeat count73
+  ref item73 11 19
+end
+u32 unk84
+u32 unk88
+u8 unk8C
+ref unk8D 11 27
+u8 unk91
+u8 unk92
+ref unk93
+ref unk97
+f32 unk9B
+f32 unk9F
+f32 unkA3
+f32 unkA7
+u32 unkAB
+f32 unkAF
+u8 unkB3
+u8 unkB4
+u8 unkB5
+u8 unkB6
+f32 unkB7
+f32 unkBB
+ref unkBF
+f32 unkC3
+f32 unkC7
+f32 unkCB
+f32 unkCF
+f32 unkD3
+f32 unkD7
+u32 unkDB
+u32 unkDF
+u32 unkE3
+u32 unkE7
+ref unkEB 6 18
+u8 offsetCount
+repeat offsetCount
+  vec3 offset
+end

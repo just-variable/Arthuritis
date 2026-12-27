@@ -1,0 +1,40 @@
+class 4 9
+# Group of push blocks
+use base/group.txt
+u32 unk24
+ref unk28 9 1
+ref unk2C 11 22
+ref unk30 11 22
+ref unk34 11 22
+ref unk38 9 1
+ref unk3C 9 1
+ref unk40 9 1
+ref unk44 9 4
+ref unk48 12 173
+ref unk4C 12 173
+ref unk50 12 173
+ref unk54 12 173
+ref unk58 12 173
+ref unk5C 12 173
+ref unk60 12 173
+ref unk64 12 173
+ref unk68 12 173
+ref unk6C 12 173
+ref unk70 12 173
+ref unk74 12 173
+ref unk78 12 173
+ref unk7C 12 173
+ref unk80 12 173
+ref unk84 11 19
+ref unk88 11 19
+ref unk8C 11 3
+u32 unk90
+u32 unk94
+u32 unk98
+u8 unk9C
+f32 unk9D
+u32 unkA1
+f32 unkA5
+u32 unkA9
+f32 unkAD
+f32 unkB1

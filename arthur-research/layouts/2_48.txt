@@ -1,0 +1,55 @@
+class 2 48
+# Water drop zone (CKDropZone)
+use base/hook.txt
+f32 unk18
+f32 unk1C
+f32 unk20
+f32 unk24
+f32 unk28
+f32 unk2C
+f32 unk30
+f32 unk34
+f32 unk38
+u32 unk3C
+f32 unk40
+u32 unk44
+u8 unk48
+ref unk49 4 82
+ref unk4D 9 4
+u8 unk51
+u8 unk52
+f32 unk53
+u8 unk57
+f32 unk58
+f32 unk5C
+f32 unk60
+f32 unk64
+f32 unk68
+f32 unk6C
+f32 unk70
+f32 unk74
+u8 unk78
+u8 unk79
+f32 unk7A
+u8 unk7E
+u8 unk7F
+u8 unk80
+f32 unk81
+f32 unk85
+f32 unk89
+u8 unk8D
+f32 unk8E
+f32 unk92
+f32 unk96
+u8 unk9A
+f32 unk9B
+f32 unk9F
+f32 unkA3
+f32 unkA7
+f32 unkAB
+u32 unkAF
+u32 unkB3
+u8 unkB7
+f32 unkB8
+ref unkBC 12 214
+f32 unkC0

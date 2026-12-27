@@ -4,6 +4,7 @@
 #include "EditorWidgets.h"
 #include "ImGuiMemberListener.h"
 #include "PropFlagsEditor.h"
+#include "EnglishNames.h"
 
 #include "KEnvironment.h"
 #include "CoreClasses/CKHook.h"
@@ -26,7 +27,7 @@ namespace
 
 		if (!group)
 			return;
-		bool gopen = ImGui::TreeNodeEx(group, (ui.selectedGroup == group && ui.viewGroupInsteadOfHook) ? ImGuiTreeNodeFlags_Selected : 0, "%s %s", group->getClassName(), kenv.getObjectName(group));
+		bool gopen = ImGui::TreeNodeEx(group, (ui.selectedGroup == group && ui.viewGroupInsteadOfHook) ? ImGuiTreeNodeFlags_Selected : 0, "%s", EnglishNames::label(kenv, group).c_str());
 		IGObjectDragDropSource(ui, group);
 		if (ImGui::IsItemClicked()) {
 			ui.selectedGroup = group;
@@ -35,7 +36,7 @@ namespace
 		if (gopen) {
 			IGEnumGroup(ui, group->childGroup.get());
 			for (CKHook* hook = group->childHook.get(); hook; hook = hook->next.get()) {
-				bool b = ImGui::TreeNodeEx(hook, ImGuiTreeNodeFlags_Leaf | ((ui.selectedHook == hook && !ui.viewGroupInsteadOfHook) ? ImGuiTreeNodeFlags_Selected : 0), "%s %s", hook->getClassName(), kenv.getObjectName(hook));
+				bool b = ImGui::TreeNodeEx(hook, ImGuiTreeNodeFlags_Leaf | ((ui.selectedHook == hook && !ui.viewGroupInsteadOfHook) ? ImGuiTreeNodeFlags_Selected : 0), "%s", EnglishNames::label(kenv, hook).c_str());
 				IGObjectDragDropSource(ui, hook);
 				if (ImGui::IsItemClicked()) {
 					ui.selectedHook = hook;
@@ -48,6 +49,37 @@ namespace
 		}
 		IGEnumGroup(ui, group->nextGroup.get());
 	}
+
+	// Flat list of all hooks and groups that match the search text
+	void IGFoundHooks(EditorUI::EditorInterface& ui, const char* searchText)
+	{
+		using namespace EditorUI;
+		auto& kenv = ui.kenv;
+		int numFound = 0;
+		for (int cat : { CKHook::CATEGORY, CKGroup::CATEGORY }) {
+			for (auto& cl : kenv.levelObjects.categories[cat].type) {
+				for (CKObject* obj : cl.objects) {
+					if (!EnglishNames::matches(kenv, obj, searchText))
+						continue;
+					++numFound;
+					const bool isGroup = cat == CKGroup::CATEGORY;
+					const bool selected = ui.viewGroupInsteadOfHook == isGroup && (isGroup ? (CKObject*)ui.selectedGroup.get() : (CKObject*)ui.selectedHook.get()) == obj;
+					ImGui::PushID(obj);
+					if (ImGui::Selectable(EnglishNames::label(kenv, obj).c_str(), selected)) {
+						if (isGroup)
+							ui.selectedGroup = obj->cast<CKGroup>();
+						else
+							ui.selectedHook = obj->cast<CKHook>();
+						ui.viewGroupInsteadOfHook = isGroup;
+					}
+					IGObjectDragDropSource(ui, obj);
+					ImGui::PopID();
+				}
+			}
+		}
+		if (numFound == 0)
+			ImGui::TextDisabled("Nothing found");
+	}
 }
 
 void EditorUI::IGHookEditor(EditorInterface& ui)
@@ -56,14 +88,24 @@ void EditorUI::IGHookEditor(EditorInterface& ui)
 	auto& kenv = ui.kenv;
 
 	ImGui::Columns(2);
+	static char searchText[128] = "";
+	ImGui::SetNextItemWidth(-1.0f);
+	ImGui::InputTextWithHint("##HookSearch", "Search by name or type, e.g. door", searchText, sizeof(searchText));
 	ImGui::BeginChild("HookTree");
-	IGEnumGroup(ui, kenv.levelObjects.getFirst<CKGroupRoot>());
+	if (searchText[0])
+		IGFoundHooks(ui, searchText);
+	else
+		IGEnumGroup(ui, kenv.levelObjects.getFirst<CKGroupRoot>());
 	ImGui::EndChild();
 	ImGui::NextColumn();
 	ImGui::BeginChild("HookInfo");
 	CKHook* selectedHook = ui.selectedHook.get();
 	CKGroup* selectedGroup = ui.selectedGroup.get();
 	if (selectedHook && !ui.viewGroupInsteadOfHook) {
+		if (const char* type = EnglishNames::typeName(kenv, selectedHook))
+			ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.6f, 1.0f), "%s", type);
+		if (const std::string& english = EnglishNames::translate(kenv, kenv.getObjectName(selectedHook)); !english.empty())
+			ImGui::TextWrapped("%s", english.c_str());
 		ImGui::Text("%p %s", selectedHook, selectedHook->getClassName());
 		IGObjectDragDropSource(ui, selectedHook);
 		ImGui::Separator();

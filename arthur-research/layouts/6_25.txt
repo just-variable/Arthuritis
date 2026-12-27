@@ -1,0 +1,3 @@
+class 6 25
+# One reference to a particle effect
+ref particles 11 19

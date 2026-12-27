@@ -1,0 +1,56 @@
+class 2 12
+# Block to push and stack, type 0 (Pousser-Empiler)
+use base/hook.txt
+u8 unk18
+u32 unk19
+u32 unk1D
+u32 unk21
+f32 unk25
+f32 unk29
+f32 unk2D
+f32 unk31
+f32 unk35
+f32 unk39
+f32 unk3D
+f32 unk41
+f32 unk45
+f32 unk49
+f32 unk4D
+f32 unk51
+u8 unk55
+f32 unk56
+f32 unk5A
+f32 unk5E
+f32 unk62
+ref unk66 4 9
+ref unk6A 9 4
+ref unk6E
+ref unk72 12 19
+ref unk76 11 19
+ref unk7A 11 19
+ref unk7E 11 19
+ref unk82 2 12
+ref unk86 11 9
+ref unk8A 12 173
+ref unk8E
+ref unk92
+event event96
+event event9A
+event event9E
+event eventA2
+event eventA6   # always empty, placed between events
+event eventAA
+event eventB2   # always empty, placed between events
+event eventB6
+event eventBE
+f32 unkC2
+f32 unkC6
+f32 unkCA
+f32 unkCE
+f32 unkD2
+f32 unkD6
+f32 unkDA
+f32 unkDE
+f32 unkE2
+ref unkE6 6 18
+ref unkEA 6 53

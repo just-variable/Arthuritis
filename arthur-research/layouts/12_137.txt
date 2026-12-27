@@ -1,0 +1,43 @@
+class 12 137
+# On-screen display of the corvette (vehicle level)
+# common start of the menu classes
+ref unkRef0 12 22
+ref flashUi 13 27
+# list of (name hash, menu part)
+u32 partCount
+repeat partCount
+  u8 hash0
+  u8 hash1
+  u8 hash2
+  u8 hash3
+  ref part 13
+end
+u32 unk1
+u32 unk2
+repeat 5
+  ref particles 11 19
+  u32 unk3
+  u32 unk4
+  u32 linkCount
+  repeat linkCount
+    ref particleLink
+  end
+end
+ref unkM1
+ref unkM2
+ref unkM3
+ref unkM4
+ref unkM5
+ref onHidden 13 33
+ref unkM6
+ref anim1 13 30
+ref anim2 13 30
+repeat 5
+  ref checkpointText 13 31
+end
+repeat 3
+  ref button 13 34
+end
+u32 unkB1
+u32 unkB2
+ref vehicle 2

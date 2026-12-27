@@ -1,0 +1,6 @@
+class 12 145
+# Owner of one chain of (12,151)
+ref node 11 3
+ref firstItem 12 151
+# number of items in the chain
+u32 count

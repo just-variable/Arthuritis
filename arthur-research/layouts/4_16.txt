@@ -1,0 +1,44 @@
+class 4 16
+# Group of the surprise slugs (Escargot surprise)
+use base/group.txt
+u32 unk24
+u32 poolCount
+ref poolFirst 2 67   # also in the list below
+repeat poolCount
+  ref poolItem 2 67
+end
+u8 unk60
+f32 unk61
+u8 unk65
+u32 unk66
+u8 unk6A
+f32 unk6B
+f32 unk6F
+f32 unk73
+f32 unk77
+f32 unk7B
+f32 unk7F
+f32 unk83
+f32 unk87
+f32 unk8B
+ref unk8F 12 106
+ref unk93 11 19
+ref unk97 11 19
+ref unk9B 11 19
+ref unk9F 11 19
+ref unkA3 6 42
+f32 unkA7
+u32 countAB
+repeat countAB
+  ref itemAB 6 21
+end
+u32 curveCount
+repeat curveCount
+  f32 curveX
+  f32 curveY
+end
+ref unk107 11 3
+ref unk10B 12 106
+ref unk10F 2 22
+event event113
+event event11B

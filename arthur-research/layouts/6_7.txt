@@ -1,0 +1,16 @@
+class 6 7
+# Light mechanisms
+ref fogBox1 11 26
+ref fogBox2 11 26
+ref fogBox3 11 26
+ref fogBox4 11 26
+ref fogBox5 11 26
+ref fogBox6 11 26
+ref fogBox7 11 26
+ref fogBox8 11 26
+ref fogBox9 11 26
+ref fogBox10 11 26
+ref glow 11 11
+f32 unk2C
+u8 unk30
+u8 unk31

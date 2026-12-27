@@ -2,6 +2,7 @@
 
 #include "EditorInterface.h"
 #include "EditorWidgets.h"
+#include "EnglishNames.h"
 
 #include "KEnvironment.h"
 #include "CoreClasses/CKService.h"
@@ -9,20 +10,98 @@
 
 #include <imgui/imgui.h>
 
+namespace
+{
+	using namespace EditorUI;
+
+	std::string englishOrOriginal(const KEnvironment& kenv, CKObject* obj)
+	{
+		if (!obj)
+			return "(nothing)";
+		const std::string& english = EnglishNames::translate(kenv, kenv.getObjectName(obj));
+		if (!english.empty())
+			return english;
+		return EnglishNames::withoutPath(kenv.getObjectName(obj));
+	}
+
+	// One line per condition, indented by depth
+	void describeCondition(const KEnvironment& kenv, CKConditionNode* node, int depth)
+	{
+		static const char* combiners[5] = { "ALL of these are true:", "NOT all of these are true:", "AT LEAST ONE of these is true:", "NONE of these is true:", "exactly ONE of these is true:" };
+		static const char* comparators[6] = { "is at most", "is less than", "is at least", "is more than", "is", "is not" };
+		const std::string indent(depth * 4, ' ');
+		if (!node)
+			ImGui::Text("%s(nothing)", indent.c_str());
+		else if (CKCombiner* comb = node->dyncast<CKCombiner>()) {
+			const unsigned int type = comb->condNodeType >> 1;
+			ImGui::Text("%s%s", indent.c_str(), type < 5 ? combiners[type] : "(unknown rule)");
+			for (auto& child : comb->condNodeChildren)
+				describeCondition(kenv, child.get(), depth + 1);
+		}
+		else if (CKComparator* cmp = node->dyncast<CKComparator>()) {
+			const unsigned int type = cmp->condNodeType >> 1;
+			ImGui::TextWrapped("%s\"%s\" %s %s", indent.c_str(), englishOrOriginal(kenv, cmp->leftCmpData.get()).c_str(),
+				type < 6 ? comparators[type] : "?", englishOrOriginal(kenv, cmp->rightCmpData.get()).c_str());
+		}
+	}
+
+	void describeTrigger(EditorInterface& ui, CKTrigger* trigger)
+	{
+		auto& kenv = ui.kenv;
+		ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.6f, 1.0f), "WHEN");
+		if (trigger->condition)
+			describeCondition(kenv, trigger->condition.get(), 1);
+		else
+			ImGui::TextUnformatted("    (no condition)");
+		ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.6f, 1.0f), "DO");
+		if (trigger->actions.empty())
+			ImGui::TextUnformatted("    (nothing)");
+		for (auto& act : trigger->actions) {
+			CKObject* target = act.target.bound ? act.target.get() : nullptr;
+			const nlohmann::json* jsEvent = target ? ui.g_encyclo.getEventJson(target->getClassHierarchy(), act.event) : nullptr;
+			const char* type = EnglishNames::typeName(kenv, target);
+			ImGui::TextWrapped("    Send \"%s\" to %s%s%s", ui.g_encyclo.getEventName(jsEvent, act.event).c_str(),
+				type ? type : "", type ? ": " : "", englishOrOriginal(kenv, target).c_str());
+		}
+	}
+
+	bool domainHasMatch(const KEnvironment& kenv, CKTriggerDomain* domain, const char* searchText)
+	{
+		for (const auto& trigger : domain->triggers)
+			if (EnglishNames::matches(kenv, trigger.get(), searchText))
+				return true;
+		for (const auto& subdom : domain->subdomains)
+			if (domainHasMatch(kenv, subdom.get(), searchText))
+				return true;
+		return false;
+	}
+}
+
 void EditorUI::IGTriggerEditor(EditorInterface& ui)
 {
 	auto& kenv = ui.kenv;
 	CKSrvTrigger* srvTrigger = kenv.levelObjects.getFirst<CKSrvTrigger>();
 	if (!srvTrigger) return;
 	ImGui::Columns(2);
+	static char searchText[128] = "";
+	ImGui::SetNextItemWidth(-1.0f);
+	ImGui::InputTextWithHint("##TriggerSearch", "Search by name, e.g. door", searchText, sizeof(searchText));
 	ImGui::BeginChild("TriggerTree");
 	auto enumDomain = [&ui, &kenv](CKTriggerDomain* domain, const auto& rec) -> void {
-		bool open = ImGui::TreeNode(domain, "%s", kenv.getObjectName(domain));
+		if (searchText[0]) {
+			if (!domainHasMatch(kenv, domain, searchText))
+				return;
+			ImGui::SetNextItemOpen(true);
+		}
+		bool open = ImGui::TreeNode(domain, "%s", EnglishNames::label(kenv, domain, false).c_str());
 		if (open) {
 			for (const auto& subdom : domain->subdomains)
 				rec(subdom.get(), rec);
 			for (const auto& trigger : domain->triggers) {
-				bool open = ImGui::TreeNodeEx(trigger.get(), ImGuiTreeNodeFlags_Leaf, "%s", kenv.getObjectName(trigger.get()));
+				if (searchText[0] && !EnglishNames::matches(kenv, trigger.get(), searchText))
+					continue;
+				bool open = ImGui::TreeNodeEx(trigger.get(), ImGuiTreeNodeFlags_Leaf | (ui.selectedTrigger.get() == trigger.get() ? ImGuiTreeNodeFlags_Selected : 0),
+					"%s", EnglishNames::label(kenv, trigger.get(), false).c_str());
 				if (ImGui::IsItemClicked())
 					ui.selectedTrigger = trigger.get();
 				if (open)
@@ -34,6 +113,8 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 			ImGui::TreePop();
 		}
 		};
+	if (searchText[0] && !domainHasMatch(kenv, srvTrigger->rootDomain.get(), searchText))
+		ImGui::TextDisabled("Nothing found");
 	enumDomain(srvTrigger->rootDomain.get(), enumDomain);
 	ImGui::EndChild();
 	ImGui::NextColumn();
@@ -56,6 +137,8 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 		};
 
 		IGObjectNameInput("Name", ui.selectedTrigger.get(), kenv);
+		if (ImGui::CollapsingHeader("In plain words", ImGuiTreeNodeFlags_DefaultOpen))
+			describeTrigger(ui, ui.selectedTrigger.get());
 		static ImDrawListSplitter splitter;
 		splitter.Split(ImGui::GetWindowDrawList(), 3);
 		splitter.SetCurrentChannel(ImGui::GetWindowDrawList(), 2);

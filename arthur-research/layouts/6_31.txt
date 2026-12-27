@@ -1,0 +1,11 @@
+class 6 31
+# Blend controllers of the heroes
+ref controller1 13 53
+ref controller2 13 53
+ref controller3 13 53
+ref controller4 13 53
+ref controller5 13 53
+ref controller6 13 53
+ref controller7 13 53
+ref controller8 13 53
+ref controller9 13 53

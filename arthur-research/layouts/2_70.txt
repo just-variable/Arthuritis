@@ -1,0 +1,8 @@
+class 2 70
+# Obstacle that can be spawned (CKHkArSpawnableObstacle)
+use base/hook.txt
+u32 typeIndex
+ref group 4 17
+ref clone 11 12
+ref box 11 18
+ref sounds 9 4

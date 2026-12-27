@@ -1,0 +1,59 @@
+class 2 87
+# Balance manager for the three-hero balance
+use base/hook.txt
+ref unk18 12 173
+ref unk1C 12 173
+ref unk20
+ref unk24 9 1
+ref unk28 9 1
+ref unk2C 9 1
+f32 unk30
+f32 unk34
+f32 unk38
+f32 unk3C
+f32 unk40
+f32 unk44
+f32 unk48
+ref unk4C 12 106
+ref unk50 6 31
+ref unk54 6 53
+ref unk58 11 3
+ref unk5C 11 3
+ref unk60 11 3
+ref unk64 11 3
+ref unk68 11 3
+f32 unk6C
+f32 unk70
+f32 unk74
+f32 unk78
+f32 unk7C
+u32 unk80
+f32 unk84
+f32 unk88
+f32 unk8C
+f32 unk90
+f32 unk94
+u8 colour1R
+u8 colour1G
+u8 colour1B
+u8 colour1A
+u8 colour2R
+u8 colour2G
+u8 colour2B
+u8 colour2A
+u8 colour3R
+u8 colour3G
+u8 colour3B
+u8 colour3A
+f32 unkA4
+f32 unkA8
+ref unkAC 12 279
+ref unkB0 12 279
+ref unkB4 12 279
+ref unkB8 12 279
+u8 unkBC
+f32 unkBD
+f32 unkC1
+f32 unkC5
+f32 unkC9
+f32 unkCD

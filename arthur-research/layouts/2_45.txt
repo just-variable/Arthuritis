@@ -1,0 +1,33 @@
+class 2 45
+# Drawer bridge (Pont tiroir)
+use base/hook.txt
+u8 drawerCount
+repeat drawerCount
+  ref drawerGroundA 12 19
+  ref drawerNode 11 3
+  ref drawerGroundB 12 19
+end
+f32 unkA1
+f32 unkA2
+f32 unkA3
+f32 unkA4
+f32 unkA5
+u32 partCount
+repeat partCount
+  ref partGround 12 19
+  ref partNode 11 3
+end
+ref sounds 9 4
+event event1
+event event2
+event event3
+u8 unkA6
+u8 unkA7
+f32 unkA8
+ref unkA9 12 2
+ref unkA10 12 2
+ref unkA11 12 2
+ref unkA12 12 2
+u8 unkA13
+ref unkA14 12 18
+f32 unkA15

@@ -1,0 +1,4 @@
+class 12 185
+# Flash play sound event
+ref msg 13 33
+u32 unk4

@@ -1,0 +1,15 @@
+class 12 104
+# Screen filter ("Filtre 2D")
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+f32 unk5
+u8 red
+u8 green
+u8 blue
+u8 alpha
+u32 unk13
+str texture
+u8 unkA
+u8 unkB
+f32 unkC

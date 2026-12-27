@@ -1,0 +1,8 @@
+class 2 76
+# Spring bonus of the vehicle level (CKHkArVehicleSpringBonus)
+use base/hook.txt
+u32 typeIndex
+ref group 4 19
+ref clone 11 12
+ref particles 11 19
+ref sounds 9 4

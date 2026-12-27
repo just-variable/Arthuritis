@@ -1,0 +1,25 @@
+class 2 4
+# Light receptacle
+use base/hook.txt
+u8 unk18
+f32 unk19
+f32 unk1D
+f32 range
+f32 unk25
+ref component 6 7
+ref sound1 12 173
+ref sound2 12 173
+ref otherLightObject 2
+event event1
+event event2
+ref mainNode 11 3
+u8 nodeCount
+repeat nodeCount
+  ref ringNode 11 3
+  f32 ringValue
+end
+u8 unkA
+f32 unkB
+ref sphere 11 14
+u8 unkC
+ref soundDict 9 4

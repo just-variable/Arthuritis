@@ -1,0 +1,72 @@
+class 2 88
+# Pollen ball (Boule de pollen)
+use base/hook.txt
+ref unk18 12 281
+ref unk1C 9 4
+ref unk20 11 15
+ref unk24
+ref unk28 11 19
+ref unk2C 11 19
+ref unk30 11 27
+u8 colour1R
+u8 colour1G
+u8 colour1B
+u8 colour1A
+u8 colour2R
+u8 colour2G
+u8 colour2B
+u8 colour2A
+f32 unk3C
+f32 unk40
+f32 unk44
+f32 unk48
+f32 unk4C
+f32 unk50
+f32 unk54
+f32 unk58
+f32 unk5C
+f32 unk60
+f32 unk64
+f32 unk68
+f32 unk6C
+f32 unk70
+f32 unk74
+f32 unk78
+f32 unk7C
+f32 unk80
+f32 unk84
+f32 unk88
+f32 unk8C
+f32 unk90
+f32 unk94
+f32 unk98
+f32 unk9C
+f32 unkA0
+f32 unkA4
+f32 unkA8
+f32 unkAC
+f32 unkB0
+f32 unkB4
+f32 unkB8
+u32 unkBC
+f32 unkC0
+f32 unkC4
+f32 unkC8
+f32 unkCC
+f32 unkD0
+f32 unkD4
+f32 unkD8
+f32 unkDC
+f32 unkE0
+f32 unkE4
+u32 unkE8
+f32 unkEC
+event eventF0
+event eventF4
+event eventF8
+event event100
+f32 unk104
+u32 unk108
+ref unk10C 6 18
+f32 unk110
+f32 unk114

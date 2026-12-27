@@ -1,0 +1,27 @@
+class 12 240
+# Water splash effect settings
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+f32 unk5
+# curves of (time, value), stored with leftover memory (cd cd ...) in some objects
+u32 count1
+repeat count1
+  f32 time1
+  f32 value1
+end
+u32 count2
+repeat count2
+  f32 time2
+  f32 value2
+end
+u32 count3
+repeat count3
+  f32 time3
+  f32 value3
+end
+u32 count4
+repeat count4
+  f32 time4
+  f32 value4
+end

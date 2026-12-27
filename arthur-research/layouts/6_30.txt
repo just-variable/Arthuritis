@@ -1,0 +1,8 @@
+class 6 30
+# Ball spawners
+u8 ballCount
+repeat ballCount
+  ref ball 2 88
+end
+ref particles1 11 19
+ref particles2 11 19

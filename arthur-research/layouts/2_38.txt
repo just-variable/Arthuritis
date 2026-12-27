@@ -1,0 +1,97 @@
+class 2 38
+# Trapeze vine (Liane trapeze)
+use base/hook.txt
+event event18
+event event20
+ref unk2C 9 1
+ref unk30 9 1
+ref unk34 9 1
+ref unk38
+ref unk3C
+ref unk40 9 4
+f32 unk44
+ref unk48 12 173
+ref unk4C 12 173
+ref unk50 12 173
+ref unk54 12 173
+ref unk58 12 173
+ref unk5C
+ref unk60
+ref unk64 12 173
+ref unk68 12 173
+ref unk6C 12 173
+ref unk70
+ref unk74
+ref unk78 11 14
+f32 unk7C
+ref unk80 11 27
+ref unk84 12 131
+f32 unk88
+f32 unk8C
+f32 unk90
+f32 unk94
+f32 unk98
+f32 unk9C
+f32 unkA0
+f32 unkA4
+f32 unkA8
+f32 unkAC
+f32 unkB0
+f32 unkB4
+f32 unkB8
+ref unkBC 7 1
+u32 unkC0
+f32 unkC4
+u32 unkC8
+f32 unkCC
+f32 unkD0
+f32 unkD4
+f32 unkD8
+f32 unkDC
+f32 unkE0
+f32 unkE4
+u32 unkE8
+f32 unkEC
+f32 unkF0
+u8 unkF4
+f32 unkF5
+f32 unkF9
+f32 unkFD
+f32 unk101
+f32 unk105
+f32 unk109
+u8 unk10D
+f32 unk10E
+ref unk112 11 3
+f32 unk116
+f32 unk11A
+u8 unk11E
+f32 unk11F
+f32 unk123
+f32 unk127
+f32 unk12B
+f32 unk12F
+f32 unk133
+f32 unk137
+f32 unk13B
+f32 unk13F
+f32 unk143
+u8 unk147
+f32 unk148
+ref unk14C 2 38
+u8 unk150
+f32 unk151
+ref unk155
+u8 unk159
+f32 unk15A
+ref unk15E
+u8 unk162
+f32 unk163
+ref unk167
+u32 curveCount
+repeat curveCount
+  f32 curveX
+  f32 curveY
+end
+f32 unk1BF
+u32 unk1C3

@@ -1,0 +1,30 @@
+class 2 5
+# Fixed mirror that relays light rays
+use base/hook.txt
+u8 unk18
+f32 unk19
+f32 unk1D
+f32 range
+f32 unk25
+ref component 6 7
+ref sound1 12 173
+ref sound2 12 173
+ref otherLightObject 2
+event event1
+event event2
+ref ray1 2 3
+ref ray2 2 3
+f32 unkAngle
+ref sphere 11 14
+ref node1 11 3
+ref node2 11 3
+ref mirror 2
+u32 unkA
+u32 unkB
+u32 unkC
+f32 unkD
+f32 unkE
+f32 unkF
+f32 unkG
+f32 unkH
+ref soundDict 9 4

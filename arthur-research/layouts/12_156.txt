@@ -1,0 +1,6 @@
+class 12 156
+# CKDetectorBase
+u32 flags
+ref geometry
+ref detected
+u32 sectorIndex

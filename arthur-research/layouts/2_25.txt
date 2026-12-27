@@ -1,0 +1,84 @@
+class 2 25
+# Enemy: Seide soldier
+use base/hook.txt
+u8 lookCount
+repeat lookCount
+  ref look 6 14
+end
+u8 setACount
+repeat setACount
+  u8 setAKind
+  u8 setAValue
+end
+u8 setBCount
+repeat setBCount
+  u8 setBKind
+  u8 setBValue
+end
+u8 setBEnd
+u8 modelCount
+repeat modelCount
+  ref model
+end
+repeat 9
+  u8 code
+end
+u8 tag
+repeat 40
+  if tag == 4
+    u8 tagValue
+    u8 tag
+  end
+end
+u8 effectCount
+repeat effectCount
+  ref effect
+end
+repeat 22
+  u8 unkZero
+end
+u8 pair1Kind
+u8 pair1Value
+u8 pair2Kind
+u8 pair2Value
+u8 unkB
+u8 unkB
+if setBCount == 2
+  u8 unkB
+  u8 unkB
+end
+if setBCount == 1
+  repeat 12
+    u8 unkB
+  end
+end
+u8 unkC
+ref sphere 11 27
+u8 unkD
+u8 enemyKind
+ref unkE
+ref unkF
+vec3 position
+f32 unkG
+u32 unkH
+f32 unkI
+u8 unkJ1
+u8 unkJ2
+u8 unkJ3
+u8 unkJ4
+f32 unkK
+f32 unkL
+ref unkM
+vec3 homePosition
+f32 dirX
+f32 dirY
+f32 dirZ
+vec3 unkN
+u32 unkO
+ref shadow 6 18
+u8 offsetCount
+repeat offsetCount
+  vec3 offset
+end
+ref node3 11 3
+u8 unkEnd

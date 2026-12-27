@@ -1,0 +1,37 @@
+class 12 268
+# "Press Start" screen
+# common start of the menu classes
+ref unkRef0 12 22
+ref flashUi 13 27
+# list of (name hash, menu part)
+u32 partCount
+repeat partCount
+  u8 hash0
+  u8 hash1
+  u8 hash2
+  u8 hash3
+  ref part 13
+end
+u32 unk1
+u32 unk2
+ref unkM1
+ref unkM2
+ref unkM3
+ref onClosingAnimEnd 13 33
+ref onDelayAction 13 33
+ref unkM4
+repeat 3
+  ref message 13 33
+end
+ref pressStart 13 31
+ref title 13 31
+u32 unkB1
+u32 unkB2
+ref titleVideo 13 41
+ref colorEffect 13 51
+ref unkRefA 12 68
+ref unkRefB 12 68
+f32 unkB3
+u32 textId1
+u32 textId2
+u32 textId3

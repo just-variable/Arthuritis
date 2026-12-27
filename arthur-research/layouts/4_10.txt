@@ -1,0 +1,83 @@
+class 4 10
+# Group of the Mul-Mul cages
+use base/group.txt
+u32 unk24
+u32 poolCount
+ref poolFirst 2 43   # also in the list below
+repeat poolCount
+  ref poolItem 2 43
+end
+u8 unk34
+f32 unk35
+u8 unk39
+u8 unk3A
+f32 unk3B
+f32 unk3F
+f32 unk43
+f32 unk47
+f32 unk4B
+f32 unk4F
+f32 unk53
+f32 unk57
+f32 unk5B
+f32 unk5F
+f32 unk63
+f32 unk67
+f32 unk6B
+f32 unk6F
+f32 unk73
+f32 unk77
+f32 unk7B
+f32 unk7F
+f32 unk83
+f32 unk87
+f32 unk8B
+f32 unk8F
+f32 unk93
+u32 unk97
+f32 unk9B
+u8 unk9F
+ref unkA0 11 9
+ref unkA4 12 120
+ref unkA8 9 4
+ref unkAC 11 19
+ref unkB0 11 19
+ref unkB4 11 19
+ref unkB8 11 19
+ref unkBC 9 1
+u8 zoneCountA
+u8 zoneCountB
+repeat zoneCountA
+  ref zoneA 2 51
+end
+repeat zoneCountB
+  ref zoneB 2 51
+end
+u32 pool1Count
+ref pool1First 11 12
+repeat pool1Count
+  ref pool1Item 11 12
+end
+u32 pool2Count
+ref pool2First
+repeat pool2Count
+  ref pool2Item
+end
+u32 pool3Count
+ref pool3First 11 22
+repeat pool3Count
+  ref pool3Item 11 22
+end
+u32 pool4Count
+ref pool4First 11 14
+repeat pool4Count
+  ref pool4Item 11 14
+end
+u32 pool5Count
+ref pool5First 2 46
+repeat pool5Count
+  ref pool5Item 2 46
+end
+ref sekens 6 53
+ref camera 2 22
+event event1

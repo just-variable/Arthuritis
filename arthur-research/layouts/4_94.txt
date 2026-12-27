@@ -1,0 +1,63 @@
+class 4 94
+# Enemy group
+use base/group.txt
+u32 unk24
+f32 unk28
+u32 unk2C
+f32 unk30
+u8 unk34
+f32 unk35
+f32 unk39
+f32 unk3D
+u8 unk41
+f32 unk42
+f32 unk46
+f32 unk4A
+u8 unk4E
+ref unk4F 4 99
+u32 count53
+repeat count53
+  ref item53 4 100
+end
+u32 count7F
+repeat count7F
+  ref item7F 11 9
+end
+u32 typeCount
+repeat typeCount
+  ref typeSquad 4 95
+  ref typeCage 2 28
+  ref typeDoor 2 56
+  ref typeUnkGroup 4 24
+  ref typeCamera1 7 1
+  ref typeCamera2 7 1
+  ref typeUnkRef
+  ref typeParams1 12 187
+  ref typeParams2 12 187
+  ref typeParams3 12 187
+  f32 typeF1
+  f32 typeF2
+  f32 typeF3
+  f32 typeF4
+  f32 typeF5
+  f32 typeF6
+  f32 typeF7
+  f32 typeF8
+  u8 typeFlag1
+  u8 typeFlag2
+  ref typeCentipede1 2 99
+  ref typeCentipede2 2 99
+  ref typeList1 12 153
+  ref typeList2 12 153
+end
+repeat 5
+  u32 number
+end
+repeat 23
+  u8 code
+end
+repeat 33
+  event events
+end
+ref camera 2 22
+f32 unkEnd1

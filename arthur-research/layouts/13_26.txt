@@ -1,0 +1,15 @@
+class 13 26
+# Background manager
+ref next
+ref unkRef4
+u32 unk8
+u8 count
+# one background per sector
+repeat count
+  ref background 11 10
+  f32 unkA
+  f32 unkB
+  f32 unkC
+  f32 unkD
+  u32 unkE
+end

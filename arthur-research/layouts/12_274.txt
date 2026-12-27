@@ -1,0 +1,8 @@
+class 12 274
+# Shock wave trail settings
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+repeat 64
+  f32 value
+end

@@ -1,0 +1,47 @@
+class 12 320
+# Main menu
+# common start of the menu classes
+ref unkRef0 12 22
+ref flashUi 13 27
+# list of (name hash, menu part)
+u32 partCount
+repeat partCount
+  u8 hash0
+  u8 hash1
+  u8 hash2
+  u8 hash3
+  ref part 13
+end
+ref hotSpot 13 48
+ref textBox 13 23
+u32 unk1
+u32 unk2
+ref unkM1
+ref unkM2
+ref unkM3
+ref onClosingAnimEnd 13 33
+ref onDelayAction 13 33
+ref unkM4
+repeat 4
+  ref message 13 33
+end
+ref unkRefA
+ref onQuit 13 33
+repeat 4
+  ref onSelect 13 33
+end
+ref unkRefB
+ref onSelectQuit 13 33
+ref explanation 13 31
+# menu video: message, frame range (13,54), frame number
+u32 videoCount
+repeat videoCount
+  ref onVideo 13 33
+  ref frameRange 13 54
+  u32 frame
+end
+u32 unkB
+repeat 6
+  u32 textId
+end
+ref creditsVideo 13 41

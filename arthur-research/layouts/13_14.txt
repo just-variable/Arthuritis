@@ -1,0 +1,10 @@
+class 13 14
+# Post rendering effect
+# common start of drawable graphics (IKRenderable in the editor)
+ref next
+ref unkRef4
+u32 unk8
+ref buffer1 13 13
+ref distortion 13 49
+u32 unk20
+u32 unk24

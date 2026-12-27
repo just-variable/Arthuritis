@@ -1,0 +1,3 @@
+class 6 42
+# One reference to a camera shake
+ref shake 12 217

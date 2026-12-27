@@ -1,0 +1,26 @@
+class 12 196
+# Shock wave effect ("Onde de Choc")
+# same constant as in (12,131)
+u32 unk0
+u8 unk4
+f32 unk5
+f32 unk9
+# three curves
+u32 count1
+repeat count1
+  f32 time1
+  f32 value1
+end
+u32 count2
+repeat count2
+  f32 time2
+  f32 value2
+end
+u32 count3
+repeat count3
+  f32 time3
+  f32 value3
+end
+u8 unk73
+f32 unk74
+f32 unk78

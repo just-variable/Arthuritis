@@ -1,0 +1,227 @@
+class 2 34
+# Land vehicle of level 14
+use base/hook.txt
+ref unk18 11 3
+ref unk1C 11 3
+ref unk20 11 3
+ref unk24 11 3
+ref unk28 11 3
+ref unk2C 11 21
+ref unk30 11 3
+ref unk34 11 21
+ref unk38 11 21
+ref unk3C 11 21
+ref unk40 12 279
+ref unk44 12 173
+ref unk48 12 173
+ref unk4C 12 173
+ref unk50 12 173
+ref unk54 12 173
+f32 unk58
+f32 unk5C
+ref unk60 12 23
+f32 unk64
+f32 unk68
+f32 unk6C
+f32 unk70
+u32 unk74
+f32 unk78
+ref unk7C
+f32 unk80
+ref unk84 11 8
+f32 unk88
+f32 unk8C
+f32 unk90
+f32 unk94
+f32 unk98
+u32 unk9C
+f32 unkA0
+f32 unkA4
+f32 unkA8
+ref unkAC 11 15
+f32 unkB0
+f32 unkB4
+f32 unkB8
+ref unkBC 11 15
+f32 unkC0
+f32 unkC4
+f32 unkC8
+ref unkCC 11 15
+u32 unkD0
+f32 unkD4
+f32 unkD8
+ref unkDC 11 15
+f32 unkE0
+f32 unkE4
+f32 unkE8
+f32 unkEC
+f32 unkF0
+f32 unkF4
+f32 unkF8
+f32 unkFC
+f32 unk100
+f32 unk104
+f32 unk108
+f32 unk10C
+u32 unk110
+f32 unk114
+f32 unk118
+f32 unk11C
+f32 unk120
+f32 unk124
+f32 unk128
+f32 unk12C
+f32 unk130
+f32 unk134
+f32 unk138
+f32 unk13C
+f32 unk140
+f32 unk144
+f32 unk148
+f32 unk14C
+f32 unk150
+f32 unk154
+f32 unk158
+f32 unk15C
+f32 unk160
+f32 unk164
+f32 unk168
+f32 unk16C
+f32 unk170
+f32 unk174
+f32 unk178
+f32 unk17C
+f32 unk180
+u8 unk184
+f32 unk185
+f32 unk189
+f32 unk18D
+f32 unk191
+f32 unk195
+f32 unk199
+u8 unk19D
+u8 unk19E
+f32 unk19F
+u32 unk1A3
+u32 unk1A7
+u32 unk1AB
+f32 unk1AF
+f32 unk1B3
+f32 unk1B7
+f32 unk1BB
+f32 unk1BF
+f32 unk1C3
+f32 unk1C7
+f32 unk1CB
+f32 unk1CF
+f32 unk1D3
+f32 unk1D7
+f32 unk1DB
+f32 unk1DF
+u32 unk1E3
+u32 pointCount
+repeat pointCount
+  vec3 point
+end
+f32 unk29F
+u32 unk2A3
+u32 unk2A7
+f32 unk2AB
+ref unk2AF 11 19
+ref unk2B3 11 19
+ref unk2B7 11 19
+ref unk2BB 11 19
+ref unk2BF 11 19
+ref unk2C3 11 19
+ref unk2C7 11 19
+ref unk2CB 11 19
+ref unk2CF 11 19
+ref unk2D3 12 106
+ref unk2D7 12 106
+ref unk2DB 6 18
+ref unk2DF 9 4
+ref unk2E3 11 27
+ref unk2E7 12 10
+ref unk2EB 12 10
+ref unk2EF 12 147
+ref unk2F3 9 1
+ref unk2F7 9 1
+ref unk2FB 9 1
+f32 unk2FF
+u32 unk303
+event event307
+event event30F
+event event317
+ref unk327 9 1
+u8 unk32B
+u32 unk32C
+u8 unk330
+f32 unk331
+f32 unk335
+f32 unk339
+f32 unk33D
+ref unk341 11 3
+ref unk345 11 3
+ref unk349 11 3
+ref unk34D 11 3
+ref unk351 11 3
+f32 unk355
+f32 unk359
+u32 unk35D
+u32 unk361
+u32 unk365
+u32 unk369
+u32 unk36D
+u32 unk371
+u8 count375
+repeat count375
+  ref item375 12 92
+end
+f32 unk38E
+f32 unk392
+f32 unk396
+u8 count39A
+repeat count39A
+  ref item39A 12 173
+end
+f32 unk3BB
+f32 unk3BF
+ref unk3C3 12 106
+f32 unk3C7
+f32 unk3CB
+f32 unk3CF
+f32 unk3D3
+f32 unk3D7
+f32 unk3DB
+f32 unk3DF
+f32 unk3E3
+f32 unk3E7
+u32 unk3EB
+f32 unk3EF
+u32 unk3F3
+f32 unk3F7
+u32 unk3FB
+f32 unk3FF
+f32 unk403
+f32 unk407
+ref unk40B 13 51
+ref unk40F 12 68
+ref unk413 12 10
+ref unk417 12 106
+ref unk41B 6 42
+ref unk41F 6 42
+f32 unk423
+ref unk427 7 1
+f32 unk42B
+f32 unk42F
+f32 unk433
+f32 unk437
+f32 unk43B
+ref unk43F 12 11
+f32 unk443
+f32 unk447
+f32 unk44B
+ref unk44F 12 51
+ref unk453 12 51
+ref unk457 12 51
+ref unk45B 12 51

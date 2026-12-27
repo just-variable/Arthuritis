@@ -1,0 +1,14 @@
+class 13 52
+# Message box of the menus
+ref flashUi 13 27
+ref hotSpot 13 48
+ref frameAnim1 13 30
+ref frameAnim2 13 30
+repeat 7
+  ref button 13 34
+end
+repeat 3
+  ref buttonText 13 31
+  ref confirmMsg 13 33
+end
+ref textBox 13 23

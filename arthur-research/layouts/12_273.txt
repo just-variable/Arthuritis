@@ -1,0 +1,7 @@
+class 12 273
+# Set of three particle nodes
+ref unkRef0
+ref particles1 11 19
+ref particles2 11 19
+ref particles3 11 19
+f32 unk16

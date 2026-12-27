@@ -1,0 +1,34 @@
+class 13 27
+# Menu file (Flash / Maestro): lists of all its parts, then the drawing data
+u32 animCount
+repeat animCount
+  ref anim 13 30
+end
+u32 textCount
+repeat textCount
+  ref text 13 31
+end
+u32 messageInCount
+repeat messageInCount
+  ref messageIn 13 33
+end
+u32 messageOutCount
+repeat messageOutCount
+  ref messageOut 13 34
+end
+u32 userCount
+repeat userCount
+  ref user
+end
+ref sounds 9 4
+u32 unk1
+u32 hotSpotCount
+repeat hotSpotCount
+  ref hotSpot 13 48
+end
+repeat 22
+  i32 unk2
+end
+# RenderWare drawing data (Maestro), starts with chunk 0x1b1.
+# The LAST 4 BYTES are a ref to the sector object (12,4), in all 199 objects
+rest maestro

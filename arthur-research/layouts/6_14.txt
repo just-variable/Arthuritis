@@ -1,0 +1,36 @@
+class 6 14
+# Look of an enemy in one sector
+u8 modelCount
+repeat modelCount
+  ref model 11
+end
+ref animDict1 9 1
+ref animDict2 9 1
+ref unk15
+ref unk19
+if modelCount == 3
+  ref unkR1
+  ref unkR2
+end
+u8 node3Count
+repeat node3Count
+  ref node3 11 3
+end
+u8 soundCount
+repeat soundCount
+  ref sound 12 173
+end
+u8 unkA
+ref soundDict 9 4
+if modelCount == 2
+  u8 unkB
+end
+if modelCount == 3
+  u8 animDictCount
+  repeat animDictCount
+    ref extraAnimDict 9 1
+  end
+  ref unkT1
+  ref unkT2
+  ref unkT3
+end

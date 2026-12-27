@@ -1,0 +1,21 @@
+class 2 91
+# Spawner of pollen balls
+use base/hook.txt
+u8 unk18
+ref unk19 12 173
+ref unk1D 12 18
+ref unk21 6 30
+ref unk25 9 1
+ref unk29 9 4
+ref unk2D 11 14
+event event31
+event event3D
+event event49
+f32 unk51
+f32 unk55
+f32 unk59
+f32 unk5D
+f32 unk61
+f32 unk65
+f32 unk69
+f32 unk6D

@@ -1,0 +1,168 @@
+{
+	"classes": [
+		{
+			"category": 12,
+			"id": 163,
+			"name": "CKTriggerDomain",
+			"events": [
+				{
+					"id": "2200",
+					"name": "Switch on this group of triggers (probably)"
+				},
+				{
+					"id": "2201",
+					"name": "Switch off this group of triggers (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 160,
+			"name": "CKDetectorEvent",
+			"events": [
+				{
+					"id": "1100",
+					"name": "Switch on detector (probably)"
+				},
+				{
+					"id": "1101",
+					"name": "Switch off detector (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 8,
+			"name": "CKCameraSector",
+			"events": [
+				{
+					"id": "0700",
+					"name": "Switch on camera zone (probably)"
+				},
+				{
+					"id": "0701",
+					"name": "Switch off camera zone (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 187,
+			"name": "CKMusicPlayList",
+			"events": [
+				{
+					"id": "0100",
+					"name": "Play music (probably)"
+				},
+				{
+					"id": "0101",
+					"name": "Stop music (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 2,
+			"name": "CKPFGraphTransition",
+			"events": [
+				{
+					"id": "0A00",
+					"name": "Open this path for characters (probably)"
+				},
+				{
+					"id": "0A01",
+					"name": "Close this path for characters (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 101,
+			"name": "CKHkDoor",
+			"events": [
+				{
+					"id": "0996",
+					"name": "Open door (probably)"
+				},
+				{
+					"id": "0997",
+					"name": "Close door (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 233,
+			"name": "CKHkPlatform",
+			"events": [
+				{
+					"id": "099E",
+					"name": "Switch off platform (probably)"
+				},
+				{
+					"id": "099F",
+					"name": "Switch on platform (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 4,
+			"name": "CKSector",
+			"events": [
+				{
+					"id": "1200",
+					"name": "Load sector (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 37,
+			"name": "CKCinematicScene",
+			"events": [
+				{
+					"id": "0500",
+					"name": "Start cutscene (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 61,
+			"name": "CKSekens",
+			"events": [
+				{
+					"id": "2701",
+					"name": "Start dialogue (probably)"
+				}
+			]
+		},
+		{
+			"category": 1,
+			"id": 3,
+			"name": "CKSrvCamera",
+			"events": [
+				{
+					"id": "0603",
+					"name": "Shake camera (probably)"
+				}
+			]
+		},
+		{
+			"category": 4,
+			"id": 5,
+			"name": "Group of the heroes",
+			"events": [
+				{
+					"id": "0C07",
+					"name": "Prepare heroes for a cutscene (probably)"
+				},
+				{
+					"id": "0C08",
+					"name": "Give control back after a cutscene (probably)"
+				}
+			]
+		}
+	]
+}

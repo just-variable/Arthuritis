@@ -1,0 +1,17 @@
+class 6 34
+# Two curves for a camera shake
+f32 unk0
+f32 unk4
+f32 unk8
+u32 curve1Unk
+u32 curve1Count
+repeat curve1Count
+  f32 curve1X
+  f32 curve1Y
+end
+u32 curve2Unk
+u32 curve2Count
+repeat curve2Count
+  f32 curve2X
+  f32 curve2Y
+end

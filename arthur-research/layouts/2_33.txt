@@ -1,0 +1,77 @@
+class 2 33
+# Obstacle the hero pushes (Pousser obstacle)
+use base/hook.txt
+u32 unk18
+event event1C
+event event20
+event event24
+event event2C
+event event38
+event event3C
+event event40
+event event44
+event event4C
+event event54
+ref unk58 12 19
+ref unk5C 12 19
+ref unk60 12 19
+ref unk64 11 17
+ref unk68 11 14
+f32 unk6C
+u8 count70
+repeat count70
+  ref item70 9 1
+end
+ref unk7D 9 1
+ref unk81 9 1
+ref unk85 9 4
+ref unk89 11 3
+ref unk8D
+ref unk91 11 3
+ref unk95 11 3
+ref unk99 11 3
+ref unk9D 12 173
+ref unkA1 12 173
+ref unkA5 12 173
+ref unkA9 12 173
+ref unkAD 12 173
+ref unkB1 12 173
+ref unkB5 12 173
+ref unkB9 12 173
+ref unkBD 12 173
+ref unkC1 12 173
+ref unkC5 12 173
+ref unkC9 12 173
+ref unkCD 11 19
+ref unkD1 11 19
+ref unkD5 11 19
+ref unkD9 12 106
+ref unkDD 6 42
+f32 unkE1
+u8 unkE5
+u8 unkE6
+f32 unkE7
+f32 unkEB
+f32 unkEF
+f32 unkF3
+f32 unkF7
+f32 unkFB
+f32 unkFF
+f32 unk103
+u8 unk107
+u8 unk108
+u8 unk109
+u8 unk10A
+u8 unk10B
+u32 unk10C
+f32 unk110
+f32 unk114
+f32 unk118
+f32 unk11C
+u8 unk120
+u8 unk121
+u8 unk122
+u8 unk123
+u8 unk124
+ref unk125 6 53
+ref unk129 12 51

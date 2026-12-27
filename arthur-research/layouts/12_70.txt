@@ -1,0 +1,39 @@
+class 12 70
+# Pool of rolling or bouncing objects
+u8 count
+f32 unk1
+f32 unk5
+repeat count
+  ref branch 11 9
+  ref clone 11 12
+  ref box 11 18
+  ref sounds 9 4
+end
+ref shadowComponent 6 18
+f32 unkA
+u32 keyCount
+repeat keyCount
+  f32 time
+  f32 scale
+end
+u8 flag0
+u8 flag1
+u8 flag2
+u8 flag3
+u8 flag4
+u8 flag5
+ref explosion 12 106
+repeat 4
+  ref particles 11 19
+end
+f32 unkB
+f32 unkC
+u8 unkD
+u8 unkE
+f32 unkF
+f32 unkG
+f32 unkH
+u32 pointCount
+repeat pointCount
+  vec3 point
+end

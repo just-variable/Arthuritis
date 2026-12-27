@@ -160,6 +160,7 @@
     <ClInclude Include="EditorUI\IGDetectorEditor.h" />
     <ClInclude Include="EditorUI\IGEventEditor.h" />
     <ClInclude Include="EditorUI\IGGroundEditor.h" />
+    <ClInclude Include="EditorUI\EnglishNames.h" />
     <ClInclude Include="EditorUI\IGHookEditor.h" />
     <ClInclude Include="EditorUI\IGLevelInfoEditor.h" />
     <ClInclude Include="EditorUI\IGLineEditor.h" />
@@ -249,6 +250,7 @@
     <ClCompile Include="EditorUI\IGDetectorEditor.cpp" />
     <ClCompile Include="EditorUI\IGEventEditor.cpp" />
     <ClCompile Include="EditorUI\IGGroundEditor.cpp" />
+    <ClCompile Include="EditorUI\EnglishNames.cpp" />
     <ClCompile Include="EditorUI\IGHookEditor.cpp" />
     <ClCompile Include="EditorUI\IGLevelInfoEditor.cpp" />
     <ClCompile Include="EditorUI\IGLineEditor.cpp" />
@@ -346,6 +348,10 @@
     <None Include="resources\Beacons_XXL1.json" />
     <None Include="resources\Beacons_XXL2.json" />
     <None Include="resources\Encyclopedia.json" />
+    <None Include="resources\Names_Arthur.tsv" />
+    <None Include="resources\Types_Arthur.tsv" />
+    <None Include="resources\Words_Arthur.tsv" />
+    <None Include="resources\Events_Arthur.json" />
     <None Include="resources\Events_XXL1.json" />
     <None Include="resources\Events_XXL2.json" />
     <None Include="resources\Events_XXL2Plus.json" />

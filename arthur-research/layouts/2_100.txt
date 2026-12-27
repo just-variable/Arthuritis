@@ -1,0 +1,8 @@
+class 2 100
+# Arrow that points the way (Flèche indicatrice)
+use base/hook.txt
+f32 unk18
+f32 unk1C
+f32 unk20
+f32 unk24
+vec3 position

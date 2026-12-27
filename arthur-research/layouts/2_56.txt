@@ -1,0 +1,73 @@
+class 2 56
+# Combat door (Porte Combat)
+use base/hook.txt
+u8 panelCount
+u8 unk19
+u8 unk1A
+u8 unk1B
+u8 unk1C
+u32 unk1D
+f32 unk21
+f32 unk25
+f32 unk29
+f32 unk2D
+f32 unk31
+f32 unk35
+f32 unk39
+f32 unk3D
+f32 unk41
+f32 unk45
+f32 unk49
+f32 unk4D
+f32 unk51
+f32 unk55
+f32 unk59
+f32 unk5D
+u32 curveCount
+repeat curveCount
+  f32 curveX
+  f32 curveY
+end
+f32 unkAD
+f32 unkB1
+f32 unkB5
+f32 unkB9
+f32 unkBD
+f32 unkC1
+repeat panelCount
+  ref panelNode 11 3
+end
+repeat panelCount
+  ref panelRef 12 18
+end
+ref nodeA 11 3
+ref nodeB 11 3
+repeat unk19
+  ref node 11 3
+end
+repeat unk1A
+  ref animDict 9 1
+end
+repeat panelCount
+  ref sounds 9 4
+end
+ref soundsLast 9 4
+ref sound1 12 173
+ref sound2 12 173
+repeat panelCount
+  ref unkWallA 12 2
+  ref unkWallB 12 2
+end
+repeat 9
+  event events
+end
+ref doorComponent 6 20
+ref triple 6 26
+ref unkEnd1 12 51
+ref sekens 6 53
+ref camera1 2 22
+f32 unkEnd2
+f32 unkEnd3
+ref camera2 2 22
+f32 unkEnd4
+f32 unkEnd5

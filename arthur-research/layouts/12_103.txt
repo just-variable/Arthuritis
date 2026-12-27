@@ -1,0 +1,3 @@
+class 12 103
+# Screen filter effect: link to its billboard
+ref billboard 13 15

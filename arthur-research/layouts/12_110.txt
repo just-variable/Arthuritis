@@ -1,0 +1,116 @@
+class 12 110
+# On-screen display during the game
+# common start of the menu classes
+ref game 12 22
+ref flashUi 13 27
+# list of (name hash, menu part)
+u32 partCount
+repeat partCount
+  u8 hash0
+  u8 hash1
+  u8 hash2
+  u8 hash3
+  ref part 13
+end
+ref hotSpot 13 48
+ref textBox 13 23
+ref hotSpot2 13 48
+ref node 11 3
+repeat 2
+  ref hotSpot3 13 48
+  ref textBox2 13 23
+end
+repeat 3
+  ref hotSpot4 13 48
+  ref node2 11 3
+end
+repeat 9
+  ref hotSpot5 13 48
+  ref billboard 13 15
+end
+repeat 4
+  ref hotSpot6 13 48
+  ref textBox3 13 23
+end
+u32 unkN
+repeat 5
+  ref hotSpot7 13 48
+  ref node3 11 3
+  repeat 2
+    f32 unkF
+  end
+  u32 unkN2
+  repeat 2
+    f32 unkF2
+  end
+  repeat 4
+    u32 unkN3
+  end
+  repeat 5
+    f32 unkF3
+  end
+end
+ref hotSpot8 13 48
+ref node4 11 3
+u32 unkN4
+f32 unkF4
+repeat 2
+  u32 unkN5
+end
+f32 unkF5
+repeat 4
+  u32 unkN6
+end
+f32 unkF6
+u32 unkN7
+repeat 3
+  f32 unkF7
+end
+u32 unkN8
+repeat 8
+  ref particles 11 19
+  u32 unkP1
+  u32 unkP2
+  u32 linkCount1
+  repeat linkCount1
+    ref link
+  end
+end
+repeat 6
+  ref unkRef
+end
+repeat 7
+  ref message 13 33
+end
+repeat 3
+  ref anim 13 30
+end
+repeat 7
+  ref text 13 31
+end
+repeat 22
+  ref button 13 34
+end
+ref text2 13 31
+repeat 2
+  u32 unkN9
+end
+repeat 14
+  f32 unkF8
+end
+repeat 12
+  str soundName
+end
+ref sounds 9 4
+ref unkRef120 12 120
+repeat 10
+  f32 unkF9
+end
+repeat 2
+  ref textBox4 13 23
+end
+repeat 2
+  f32 unkF10
+end
+ref textBox5 13 23
+ref dialogues 6 53

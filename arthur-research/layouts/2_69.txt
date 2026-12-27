@@ -1,0 +1,94 @@
+class 2 69
+# Tongue to hang on (Langue)
+use base/hook.txt
+ref unk18 9 4
+ref unk1C 9 1
+ref unk20 9 1
+u8 count24
+repeat count24
+  ref item24 9 1
+end
+ref unk31 11 21
+ref unk35 11 3
+ref unk39 11 3
+ref unk3D 11 3
+ref unk41 11 3
+ref unk45 11 3
+ref unk49 11 21
+ref unk4D 12 18
+f32 unk51
+f32 unk55
+f32 unk59
+f32 unk5D
+f32 unk61
+f32 unk65
+f32 unk69
+f32 unk6D
+f32 unk71
+f32 unk75
+f32 unk79
+f32 unk7D
+u8 unk81
+f32 unk82
+f32 unk86
+f32 unk8A
+f32 unk8E
+f32 unk92
+f32 unk96
+f32 unk9A
+f32 unk9E
+f32 unkA2
+u32 unkA6
+u8 unkAA
+ref unkAB 11 19
+ref unkAF 12 106
+ref unkB3 12 106
+ref unkB7 11 19
+ref unkBB 12 173
+u8 colour1R
+u8 colour1G
+u8 colour1B
+u8 colour1A
+u8 colour2R
+u8 colour2G
+u8 colour2B
+u8 colour2A
+f32 unkC7
+f32 unkCB
+f32 unkCF
+ref unkD3 12 196
+event eventD7
+ref unkDB 12 106
+f32 unkDF
+f32 unkE3
+f32 unkE7
+ref unkEB 11 3
+str unkText1
+str unkText2
+ref camera 2 22
+u8 unkA1
+u8 unkA2
+u8 unkA3
+u8 unkA4
+f32 unkA5
+f32 unkA6
+u32 unkA7
+u16 unkA8      # 1293, next to 1291 and 1292: a number, not the id (13,20)
+u16 unkA8high
+u32 unkA9
+u32 unkA10
+ref sekens 6 53
+f32 unkA11
+event eventA
+event eventB
+event eventC
+u8 hasEffects
+repeat 11
+  ref effect 11 19
+end
+f32 unkA12
+f32 unkA13
+f32 unkA14
+f32 unkA15
+u32 unkA16
+u32 unkA17

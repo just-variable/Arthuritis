@@ -1,0 +1,6 @@
+class 2 43
+# Stack of cages
+use base/hook.txt
+u32 unk18
+ref group 4 10
+ref dynGround 12 19

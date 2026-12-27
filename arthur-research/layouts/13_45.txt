@@ -1,0 +1,12 @@
+class 13 45
+# Key frame animation controller
+u32 unk0
+ref node 11
+ref keyframes 13 53
+# 128 switches, one per bone. The ones that are on are firstBone .. firstBone + boneCount - 1
+u32 boneMask0
+u32 boneMask1
+u32 boneMask2
+u32 boneMask3
+u8 firstBone
+u8 boneCount

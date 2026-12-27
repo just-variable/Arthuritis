@@ -1,0 +1,8 @@
+class 12 214
+# Position and rotation of a marker
+vec3 position
+# rotation as a quaternion x y z w, length 1 in every object
+f32 rotX
+f32 rotY
+f32 rotZ
+f32 rotW

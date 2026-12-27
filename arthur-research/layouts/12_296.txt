@@ -1,0 +1,13 @@
+class 12 296
+# Chain item link
+u8 unk0
+f32 unk1
+u32 count
+u8 unk9
+u8 unk10
+repeat count
+  u8 unkItem0
+  f32 unkItem1
+end
+ref dialogues 6 53
+ref animDict 9 1

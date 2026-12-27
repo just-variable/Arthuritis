@@ -1,0 +1,87 @@
+class 2 26
+# Sentinel (watching turret)
+use base/hook.txt
+ref unk18 11 21
+ref unk1C 9 1
+ref unk20 11 3
+ref unk24 11 3
+ref unk28 11 3
+ref unk2C 11 3
+ref unk30 11 3
+ref unk34 9 1
+ref unk38 9 4
+u8 zoneCount
+repeat zoneCount
+  ref zoneBoxA 11 18
+  ref zoneBoxB 11 18
+  vec3 zoneVecA
+  vec3 zoneVecB
+end
+repeat zoneCount
+  ref zone2Box 11 18
+  vec3 zone2Vec
+end
+repeat 8
+  ref sound 12 173
+end
+u8 unkA0
+f32 unkB0
+f32 unkB1
+f32 unkB2
+f32 unkB3
+f32 unkB4
+f32 unkB5
+f32 unkB6
+f32 unkB7
+f32 unkB8
+f32 unkB9
+f32 unkB10
+f32 unkB11
+u8 unkC0
+u8 unkC1
+u8 unkC2
+u8 unkC3
+f32 unkD0
+f32 unkD1
+f32 unkD2
+f32 unkD3
+ref unkE0 12 31
+ref path 12 23
+f32 unkE1
+f32 unkE2
+f32 unkE3
+u8 unkE4
+ref unkE5 12 120
+ref unkE6 12 120
+f32 unkE7
+ref unkE8 12 120
+ref effect1 11 19
+ref shadow 6 18
+ref effect2 11 19
+ref unkE9 12 106
+event event1
+f32 unkE10
+ref sphere 11 14
+u8 unkE11
+u8 unkE12
+f32 unkG0
+f32 unkG1
+f32 unkG2
+f32 unkG3
+event event2
+event event3
+event event4
+event event5
+ref effect3 11 19
+f32 unkH0
+f32 unkH1
+f32 unkH2
+ref effect4 11 19
+f32 unkH3
+f32 unkH4
+f32 unkH5
+u8 unkH6
+f32 unkH7
+f32 unkH8
+f32 unkH9
+u8 unkH10

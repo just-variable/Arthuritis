@@ -1,0 +1,19 @@
+class 4 19
+# Spring bonuses of the vehicle level
+use base/group.txt
+u32 unk24
+u32 bonusCount
+ref currentBonus 2 76
+repeat bonusCount
+  ref bonus 2 76
+end
+u8 unk44
+f32 unk45
+u8 unk49
+u32 unk4A
+u8 unk4E
+ref particles 11 19
+f32 unk53
+f32 unk57
+f32 unk5B
+ref hook 2 34

@@ -1,0 +1,13 @@
+class 13 54
+# Frame ranges of a menu animation
+u32 startFrame
+u32 startEnd
+u32 loopFrame
+u32 loopEnd
+# offsets 16 to 35 are the same in all objects, probably leftover memory
+i32 junk0
+f32 junk1
+f32 junk2
+u32 junk3
+u32 junk4
+u32 unk36

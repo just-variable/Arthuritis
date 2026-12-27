@@ -1,0 +1,11 @@
+class 6 23
+# Rain of debris
+ref unk0 12 120
+u8 shadowCount
+repeat shadowCount
+  ref shadow 6 18
+end
+ref shake 6 42
+f32 unkA
+f32 unkB
+ref vibration 12 51

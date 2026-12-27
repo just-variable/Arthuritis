@@ -1,0 +1,13 @@
+class 6 21
+# Settings of the buried snails
+u8 unk0
+f32 unk1
+f32 unk5
+u8 unk9
+u8 unkA
+u32 unkB
+f32 unkF
+f32 unk13
+f32 unk17
+f32 unk1B
+f32 unk1F

@@ -1,0 +1,13 @@
+class 12 10
+# Blur effect
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+ref blurData 13 10
+u8 unk9
+u8 count
+f32 duration
+repeat count
+  f32 time
+  f32 value
+end

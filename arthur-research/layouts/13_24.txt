@@ -1,0 +1,17 @@
+class 13 24
+# Movement of a spawned object (sway of grass)
+u32 count
+repeat count
+  u32 unkA
+  u32 unkB
+  u32 keyCount
+  repeat keyCount
+    f32 time
+    f32 value
+  end
+  u32 kind
+  vec3 axis
+end
+# leftover memory in part of the objects
+u32 junk
+f32 unkC

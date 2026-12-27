@@ -1,0 +1,6 @@
+class 12 229
+# Distortion effect
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+ref distortionData 13 50

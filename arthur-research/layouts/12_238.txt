@@ -1,0 +1,7 @@
+class 12 238
+# Water wave effect settings
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+f32 unk5
+f32 unk9

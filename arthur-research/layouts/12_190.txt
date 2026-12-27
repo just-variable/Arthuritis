@@ -1,0 +1,8 @@
+class 12 190
+# Settings of a special bonus type
+u32 bonusType
+f32 unk4
+f32 unk8
+f32 unk12
+u8 unk16
+f32 unk17

@@ -1,0 +1,11 @@
+class 12 105
+# Particle effects node effect
+ref node
+u32 count
+repeat count
+  # kind 0: (12,176), kind 1: (12,120)
+  ref effect 12
+  u32 kind
+end
+u8 unkA
+ref cameraShake 6 42

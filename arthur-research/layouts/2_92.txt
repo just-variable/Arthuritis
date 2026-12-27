@@ -1,0 +1,50 @@
+class 2 92
+# Centipede (Scolopendre)
+use base/hook.txt
+ref unk18 9 1
+ref unk1C 9 4
+ref unk20 12 173
+ref unk24 11 14
+f32 unk28
+ref unk2C 12 18
+u32 unk30
+u32 unk34
+u8 unk38
+f32 unk39
+f32 unk3D
+f32 unk41
+f32 unk45
+f32 unk49
+f32 unk4D
+f32 unk51
+f32 unk55
+ref unk59 12 156
+f32 unk5D
+f32 unk61
+f32 unk65
+f32 unk69
+f32 unk6D
+u8 unk71
+f32 unk72
+f32 unk76
+f32 unk7A
+f32 unk7E
+f32 unk82
+f32 unk86
+ref unk8A 12 106
+ref unk8E 12 196
+ref unk92 6 18
+ref unk96 6 42
+ref unk9A 2 99
+u32 unk9E
+u32 unkA2
+u32 unkA6
+f32 unkAA
+ref unkAE 11 3
+u32 unkB2
+f32 unkB6
+f32 unkBA
+u32 unkBE
+f32 unkC2
+f32 unkC6
+u8 unkCA

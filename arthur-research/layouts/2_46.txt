@@ -1,0 +1,4 @@
+class 2 46
+use base/hook.txt
+u32 unk18
+ref group 4 10

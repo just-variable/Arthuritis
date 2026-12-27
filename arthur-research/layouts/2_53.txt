@@ -1,0 +1,41 @@
+class 2 53
+# Pusher that kills
+use base/hook.txt
+event event18
+u32 curveCount
+repeat curveCount
+  f32 curveX
+  f32 curveY
+end
+ref unk78 9 4
+u8 unk7C
+f32 unk7D
+f32 unk81
+u8 unk85
+u8 unk86
+f32 unk87
+f32 unk8B
+f32 unk8F
+u8 unk93
+ref unk94 11 18
+u8 unk98
+f32 unk99
+f32 unk9D
+f32 unkA1
+f32 unkA5
+f32 unkA9
+f32 unkAD
+f32 unkB1
+f32 unkB5
+f32 unkB9
+ref unkBD 12 147
+ref unkC1 12 131
+ref unkC5 12 153
+ref unkC9 12 131
+f32 unkCD
+f32 unkD1
+f32 unkD5
+f32 unkD9
+f32 unkDD
+ref unkE1 7 10
+u32 unkE5

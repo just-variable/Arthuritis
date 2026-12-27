@@ -1,0 +1,40 @@
+class 2 17
+# Totem slab (Dalle totem)
+use base/hook.txt
+ref unk18 9 4
+ref unk1C 12 19
+ref unk20 11 3
+ref unk24 11 3
+ref unk28 11 3
+ref unk2C 11 3
+event event30
+event event34
+event event38
+u32 unk3C
+ref unk40 2 12
+ref unk44 2 12
+ref unk48 2 12
+f32 unk4C
+f32 unk50
+f32 unk54
+ref unk58 12 173
+ref unk5C 12 173
+u8 unk60
+ref unk61 6 42
+ref unk65 12 106
+ref unk69 12 131
+f32 unk6D
+f32 unk71
+f32 unk75
+ref unk79 6 53
+ref unk7D 12 51
+u8 unk81
+f32 unk82
+f32 unk86
+f32 unk8A
+f32 unk8E
+f32 unk92
+u8 unk96
+f32 unk97
+f32 unk9B
+f32 unk9F

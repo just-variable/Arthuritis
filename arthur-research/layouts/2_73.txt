@@ -1,0 +1,40 @@
+class 2 73
+# Debris shower (Pluie de debris)
+use base/hook.txt
+f32 unk18
+f32 unk1C
+f32 unk20
+f32 unk24
+f32 unk28
+u8 stepCount
+repeat stepCount
+  f32 stepA
+  f32 stepB
+end
+f32 unkA1
+f32 unkA2
+f32 unkA3
+f32 unkA4
+f32 unkA5
+f32 unkA6
+f32 unkA7
+f32 unkA8
+f32 unkA9
+u8 unkA10
+f32 unkA11
+f32 unkA12
+f32 unkA13
+ref component 6 23
+ref detector 12 156
+vec3 position2
+f32 unkA14
+f32 unkA15
+event eventA
+event eventB
+ref sounds 9 4
+u8 unkA16
+u8 unkA17
+u8 unkA18
+f32 unkA19
+f32 unkA20
+f32 unkA21

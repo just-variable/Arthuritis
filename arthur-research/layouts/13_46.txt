@@ -1,0 +1,21 @@
+class 13 46
+# Manager of the small decoration objects (CSpawnManager)
+ref next
+ref unkRef4
+u32 unk8
+u32 poolCount
+repeat poolCount
+  ref pool 13 47
+end
+u32 movementCount
+repeat movementCount
+  ref movement 13 24
+end
+u32 fadeCount
+repeat fadeCount
+  ref fade 13 57
+end
+u32 heroCount
+repeat heroCount
+  ref hero 11 21
+end
