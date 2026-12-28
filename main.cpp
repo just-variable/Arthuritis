@@ -22,6 +22,9 @@
 #include "HomeInterface.h"
 #include "HexEditor.h"
 #include "GuiUtils.h"
+#ifdef ARTHURITIS
+#include "arthuritis/app/ArthuritisShell.h"
+#endif
 
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
@@ -160,6 +163,11 @@ int wmain()
 	ImGuiImpl_CreateFontsTexture(gfx);
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 	ImGui::GetStyle().WindowRounding = 7.0f;
+#ifdef ARTHURITIS
+	SDL_SetWindowTitle(g_window->getSDLWindow(), "Arthuritis");
+	ImGuiImpl_EnableOutsideWindows(g_window, gfx, "arthuritis-windows.ini");
+	struct SaveAtExit { ~SaveAtExit() { ImGuiImpl_Save(); } } saveAtExit;
+#endif
 
 	// Home screen
 	if (!fileArg.empty()) {
@@ -192,6 +200,7 @@ int wmain()
 			gfx->clearFrame(true, true, 0xFFFF8080);
 			ImGuiImpl_Render(gfx);
 			gfx->endFrame();
+			ImGuiImpl_RenderOutsideWindows();
 		}
 		if (g_window->quitted() || home.quitApp)
 			return 0;
@@ -257,6 +266,10 @@ int wmain()
 	EditorUI::EditorInterface editUI(kenv, g_window, gfx, gameModule);
 	editUI.prepareLevelGfx();
 	editUI.levelNum = initlevel;
+#ifdef ARTHURITIS
+	arthuritis::Shell shell;
+	editUI.shell = &shell;
+#endif
 
 	while (!g_window->quitted()) {
 		// Get window input
@@ -279,6 +292,7 @@ int wmain()
 		editUI.render();
 		ImGuiImpl_Render(gfx);
 		gfx->endFrame();
+		ImGuiImpl_RenderOutsideWindows();
 	}
 
 	return 0;

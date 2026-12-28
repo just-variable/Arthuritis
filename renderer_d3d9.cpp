@@ -1,8 +1,11 @@
+#define NOMINMAX
 #include "renderer.h"
 #include "window.h"
 #include <d3d9.h>
 #include <cassert>
 #include "Image.h"
+#include <algorithm>
+#include <vector>
 
 #define BGRA_TO_RGBA(x) ( (((x)&0xFF)<<16) | (((x)&0xFF0000)>>16) | ((x)&0xFF00FF00) )
 
@@ -61,7 +64,93 @@ struct RIndexBufferD3D9 : public RIndexBuffer
 	}
 };
 
+struct Renderer::WindowTarget {
+	HWND window;
+	int width, height;
+	IDirect3DSwapChain9 *swapChain = nullptr;
+};
+
 struct RendererD3D9 : public Renderer {
+	std::vector<WindowTarget*> windowTargets;
+	IDirect3DSurface9 *mainColor = nullptr, *mainDepth = nullptr;
+
+	void createSwapChain(WindowTarget *target) {
+		D3DPRESENT_PARAMETERS pp = {};
+		pp.Windowed = TRUE;
+		pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
+		pp.hDeviceWindow = target->window;
+		pp.BackBufferWidth = target->width;
+		pp.BackBufferHeight = target->height;
+		pp.BackBufferFormat = D3DFMT_X8R8G8B8;
+		pp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE; // the main window already waits for the screen
+		if (FAILED(ddev->CreateAdditionalSwapChain(&pp, &target->swapChain)))
+			target->swapChain = nullptr;
+	}
+	void releaseSwapChain(WindowTarget *target) {
+		if (target->swapChain)
+			target->swapChain->Release();
+		target->swapChain = nullptr;
+	}
+	// A reset fails as long as other swap chains exist
+	void resetDevice() {
+		for (WindowTarget *target : windowTargets)
+			releaseSwapChain(target);
+		if (SUCCEEDED(ddev->Reset(&dpp)))
+			for (WindowTarget *target : windowTargets)
+				createSwapChain(target);
+	}
+
+	WindowTarget *createWindowTarget(void *nativeWindow, int width, int height) override {
+		WindowTarget *target = new WindowTarget{ (HWND)nativeWindow, std::max(width, 1), std::max(height, 1) };
+		createSwapChain(target);
+		windowTargets.push_back(target);
+		return target;
+	}
+	void resizeWindowTarget(WindowTarget *target, int width, int height) override {
+		width = std::max(width, 1);
+		height = std::max(height, 1);
+		if (target->width == width && target->height == height)
+			return;
+		target->width = width;
+		target->height = height;
+		releaseSwapChain(target);
+		createSwapChain(target);
+	}
+	void deleteWindowTarget(WindowTarget *target) override {
+		releaseSwapChain(target);
+		windowTargets.erase(std::remove(windowTargets.begin(), windowTargets.end(), target), windowTargets.end());
+		delete target;
+	}
+	bool beginWindowTarget(WindowTarget *target, uint32_t color) override {
+		if (!target->swapChain) {
+			if (ddev->TestCooperativeLevel() == D3D_OK)
+				createSwapChain(target);
+			if (!target->swapChain)
+				return false;
+		}
+		IDirect3DSurface9 *surface;
+		if (FAILED(target->swapChain->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &surface)))
+			return false;
+		ddev->GetRenderTarget(0, &mainColor);
+		if (FAILED(ddev->GetDepthStencilSurface(&mainDepth)))
+			mainDepth = nullptr;
+		ddev->SetRenderTarget(0, surface);
+		ddev->SetDepthStencilSurface(nullptr);
+		surface->Release();
+		ddev->Clear(0, NULL, D3DCLEAR_TARGET, BGRA_TO_RGBA(color), 1.0f, 0);
+		ddev->BeginScene();
+		return true;
+	}
+	void endWindowTarget(WindowTarget *target) override {
+		ddev->EndScene();
+		ddev->SetRenderTarget(0, mainColor);
+		ddev->SetDepthStencilSurface(mainDepth);
+		if (mainColor) mainColor->Release();
+		if (mainDepth) mainDepth->Release();
+		mainColor = mainDepth = nullptr;
+		target->swapChain->Present(NULL, NULL, NULL, NULL, 0);
+	}
+
 	Window *_window;
 	IDirect3D9 *d3d9;
 	IDirect3DDevice9 *ddev;
@@ -102,7 +191,7 @@ struct RendererD3D9 : public Renderer {
 		if (r == D3DERR_DEVICELOST) {
 			//printf("Device lost\n");
 			if (ddev->TestCooperativeLevel() == D3DERR_DEVICENOTRESET)
-				ddev->Reset(&dpp);
+				resetDevice();
 			else
 				Sleep(50);
 		}
@@ -113,7 +202,7 @@ struct RendererD3D9 : public Renderer {
 			curHeight = height;
 			dpp.BackBufferWidth = width;
 			dpp.BackBufferHeight = height;
-			HRESULT r = ddev->Reset(&dpp);
+			resetDevice();
 		}
 	}
 	void clearFrame(bool clearColors, bool clearDepth, uint32_t color) override {

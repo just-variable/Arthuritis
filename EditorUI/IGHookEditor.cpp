@@ -5,6 +5,7 @@
 #include "ImGuiMemberListener.h"
 #include "PropFlagsEditor.h"
 #include "EnglishNames.h"
+#include "IGTriggerEditor.h"
 
 #include "KEnvironment.h"
 #include "CoreClasses/CKHook.h"
@@ -18,8 +19,15 @@
 
 #include <imgui/imgui.h>
 
+#include <algorithm>
+#include <vector>
+
 namespace
 {
+	// Hook or group that the tree must open and scroll to, and the groups above it
+	CKObject* g_reveal = nullptr;
+	std::vector<CKGroup*> g_revealParents;
+
 	void IGEnumGroup(EditorUI::EditorInterface& ui, CKGroup* group)
 	{
 		using namespace EditorUI;
@@ -27,7 +35,11 @@ namespace
 
 		if (!group)
 			return;
+		if (g_reveal && std::find(g_revealParents.begin(), g_revealParents.end(), group) != g_revealParents.end())
+			ImGui::SetNextItemOpen(true);
 		bool gopen = ImGui::TreeNodeEx(group, (ui.selectedGroup == group && ui.viewGroupInsteadOfHook) ? ImGuiTreeNodeFlags_Selected : 0, "%s", EnglishNames::label(kenv, group).c_str());
+		if (g_reveal == group)
+			ImGui::SetScrollHereY();
 		IGObjectDragDropSource(ui, group);
 		if (ImGui::IsItemClicked()) {
 			ui.selectedGroup = group;
@@ -37,6 +49,8 @@ namespace
 			IGEnumGroup(ui, group->childGroup.get());
 			for (CKHook* hook = group->childHook.get(); hook; hook = hook->next.get()) {
 				bool b = ImGui::TreeNodeEx(hook, ImGuiTreeNodeFlags_Leaf | ((ui.selectedHook == hook && !ui.viewGroupInsteadOfHook) ? ImGuiTreeNodeFlags_Selected : 0), "%s", EnglishNames::label(kenv, hook).c_str());
+				if (g_reveal == hook)
+					ImGui::SetScrollHereY();
 				IGObjectDragDropSource(ui, hook);
 				if (ImGui::IsItemClicked()) {
 					ui.selectedHook = hook;
@@ -91,11 +105,29 @@ void EditorUI::IGHookEditor(EditorInterface& ui)
 	static char searchText[128] = "";
 	ImGui::SetNextItemWidth(-1.0f);
 	ImGui::InputTextWithHint("##HookSearch", "Search by name or type, e.g. door", searchText, sizeof(searchText));
+	if (ui.jumpToHook)
+		searchText[0] = 0;
+	ui.jumpToHook = false;
 	ImGui::BeginChild("HookTree");
-	if (searchText[0])
+	static CKObject* lastShown = nullptr; // only compared
+	auto selection = [&ui]() { return ui.viewGroupInsteadOfHook ? (CKObject*)ui.selectedGroup.get() : (CKObject*)ui.selectedHook.get(); };
+	if (searchText[0]) {
+		lastShown = nullptr;
 		IGFoundHooks(ui, searchText);
-	else
+	}
+	else {
+		// Open the tree at an object that was selected elsewhere
+		if (selection() != lastShown) {
+			g_reveal = selection();
+			g_revealParents.clear();
+			if (g_reveal)
+				for (CKGroup* group = getParentGroup(kenv, g_reveal); group; group = group->parentGroup.get())
+					g_revealParents.push_back(group);
+		}
 		IGEnumGroup(ui, kenv.levelObjects.getFirst<CKGroupRoot>());
+		g_reveal = nullptr;
+		lastShown = selection();
+	}
 	ImGui::EndChild();
 	ImGui::NextColumn();
 	ImGui::BeginChild("HookInfo");
@@ -109,6 +141,7 @@ void EditorUI::IGHookEditor(EditorInterface& ui)
 		ImGui::Text("%p %s", selectedHook, selectedHook->getClassName());
 		IGObjectDragDropSource(ui, selectedHook);
 		ImGui::Separator();
+		IGObjectLogic(ui, selectedHook);
 		IGObjectNameInput("Name", selectedHook, kenv);
 		ImGui::InputScalar("Hook flags", ImGuiDataType_U32, &selectedHook->unk1, nullptr, nullptr, "%08X", ImGuiInputTextFlags_CharsHexadecimal);
 		if (selectedHook->life) {
@@ -188,6 +221,7 @@ void EditorUI::IGHookEditor(EditorInterface& ui)
 				hmd.doExport(selectedGroup, fpath);
 			}
 		}
+		IGObjectLogic(ui, selectedGroup);
 		IGObjectNameInput("Name", selectedGroup, kenv);
 		if (CKGroup* rgroup = selectedGroup->dyncast<CKGroup>()) {
 			ImGuiMemberListener ml(kenv, ui);

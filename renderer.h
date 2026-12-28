@@ -43,6 +43,14 @@ struct Renderer {
 	virtual void setSize(int width, int height) = 0;
 	virtual void clearFrame(bool clearColors, bool clearDepth, uint32_t color = 0) = 0;
 
+	// Drawing into other windows than the main one, after endFrame. Not every renderer can do it
+	struct WindowTarget;
+	virtual WindowTarget *createWindowTarget(void *nativeWindow, int width, int height) { return nullptr; }
+	virtual void resizeWindowTarget(WindowTarget *target, int width, int height) {}
+	virtual void deleteWindowTarget(WindowTarget *target) {}
+	virtual bool beginWindowTarget(WindowTarget *target, uint32_t color) { return false; }
+	virtual void endWindowTarget(WindowTarget *target) {}
+
 	// State changes
 	virtual void setTransformMatrix(const Matrix &matrix) = 0;
 	virtual void bindTexture(int stage, texture_t texture) = 0;

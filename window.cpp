@@ -1,6 +1,7 @@
 #include "window.h"
 #include <SDL2/SDL.h>
 #include "imgui/imgui.h"
+#include "imguiimpl.h"
 #include <SDL2/SDL_syswm.h>
 
 #ifdef _WIN32
@@ -57,6 +58,17 @@ static void HandleImGui(const SDL_Event &event)
 	case SDL_MOUSEMOTION:
 		igio.MousePos = ImVec2((float)event.motion.x, (float)event.motion.y);
 		break;
+	case SDL_WINDOWEVENT:
+		if (!ImGuiImpl_OutsideWindowsEnabled())
+			break;
+		if (event.window.event == SDL_WINDOWEVENT_LEAVE && !ImGui::IsAnyMouseDown())
+			igio.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
+		if (ImGuiViewport* viewport = ImGui::FindViewportByPlatformHandle(SDL_GetWindowFromID(event.window.windowID)); viewport && viewport != ImGui::GetMainViewport()) {
+			if (event.window.event == SDL_WINDOWEVENT_CLOSE) viewport->PlatformRequestClose = true;
+			if (event.window.event == SDL_WINDOWEVENT_MOVED) viewport->PlatformRequestMove = true;
+			if (event.window.event == SDL_WINDOWEVENT_RESIZED) viewport->PlatformRequestResize = true;
+		}
+		break;
 	case SDL_MOUSEBUTTONDOWN: {
 		int x = igMouseIndex(event.button.button);
 		if (x != -1)
@@ -96,6 +108,36 @@ void * Window::getNativeWindow()
 	return (void*)hWindow;
 }
 
+void Window::setMouseLook(bool enable)
+{
+	if (_mouseLook == enable) return;
+	_mouseLook = enable;
+	SDL_SetRelativeMouseMode(enable ? SDL_TRUE : SDL_FALSE);
+	for (bool& b : _mouseDown)
+		b = false;
+	_mouseDeltaX = _mouseDeltaY = 0;
+	if (ImGui::GetCurrentContext()) {
+		ImGuiIO& io = ImGui::GetIO();
+		for (bool& b : io.MouseDown)
+			b = false;
+		if (enable) {
+			// The windows must not react to the hidden mouse, nor keep the keyboard
+			io.MousePos = ImVec2(-FLT_MAX, -FLT_MAX);
+			ImGui::SetWindowFocus(nullptr);
+		}
+	}
+	if (!enable) {
+		_mouseX = _width / 2;
+		_mouseY = _height / 2;
+		SDL_WarpMouseInWindow(_sw, _mouseX, _mouseY);
+	}
+}
+
+static bool isMouseEvent(const SDL_Event& event)
+{
+	return event.type == SDL_MOUSEMOTION || event.type == SDL_MOUSEBUTTONDOWN || event.type == SDL_MOUSEBUTTONUP || event.type == SDL_MOUSEWHEEL;
+}
+
 void Window::handle()
 {
 	SDL_Event event;
@@ -103,11 +145,13 @@ void Window::handle()
 	for (int i = 0; i < SDL_NUM_SCANCODES; i++)
 		_keyPressed[i] = false;
 	_mouseWheel = 0;
+	_mouseDeltaX = _mouseDeltaY = 0;
+	_middleClicked = false;
 	for (bool &b : _mousePressed)
 		b = false;
 
 	bool igWantsMouse = false, igWantsKeyboard = false;
-	if (imguion) {
+	if (imguion && !_mouseLook) {
 		ImGuiIO &io = ImGui::GetIO();
 		igWantsMouse = io.WantCaptureMouse;
 		igWantsKeyboard = io.WantCaptureKeyboard;
@@ -118,8 +162,25 @@ void Window::handle()
 	_shiftPressed = kmod & KMOD_SHIFT;
 	_altPressed = kmod & KMOD_ALT;
 
+	const Uint32 mainID = SDL_GetWindowID(_sw);
 	while (SDL_PollEvent(&event)) {
-		if (imguion)
+		// Events of the ImGui windows outside of the main window. Mouse positions are made relative to the main window
+		bool outside = false;
+		if (isMouseEvent(event) || event.type == SDL_WINDOWEVENT) {
+			// All these events have the window ID at the same place
+			SDL_Window* other = (event.window.windowID != mainID) ? SDL_GetWindowFromID(event.window.windowID) : nullptr;
+			outside = other != nullptr;
+			if (outside && event.type == SDL_MOUSEMOTION) {
+				int x, y, mainX, mainY;
+				SDL_GetWindowPosition(other, &x, &y);
+				SDL_GetWindowPosition(_sw, &mainX, &mainY);
+				event.motion.x += x - mainX;
+				event.motion.y += y - mainY;
+			}
+			if (ImGuiImpl_OutsideWindowsEnabled() && !_mouseLook && (event.type == SDL_MOUSEBUTTONDOWN || event.type == SDL_MOUSEBUTTONUP))
+				SDL_CaptureMouse(SDL_GetGlobalMouseState(nullptr, nullptr) ? SDL_TRUE : SDL_FALSE);
+		}
+		if (imguion && !(_mouseLook && isMouseEvent(event)))
 			HandleImGui(event);
 		switch (event.type) {
 		case SDL_QUIT:
@@ -128,13 +189,19 @@ void Window::handle()
 		case SDL_KEYDOWN:
 			if (igWantsKeyboard) break;
 			_keyDown[event.key.keysym.scancode] = true;
-			_keyPressed[event.key.keysym.scancode] = true;
+			if (!event.key.repeat)
+				_keyPressed[event.key.keysym.scancode] = true;
 			break;
 		case SDL_KEYUP:
 			_keyDown[event.key.keysym.scancode] = false;
 			break;
 		case SDL_WINDOWEVENT:
-			//printf("window event!!!\n");
+			if (outside) {
+				if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
+					for (bool& b : _keyDown)
+						b = false;
+				break;
+			}
 			switch (event.window.event) {
 			case SDL_WINDOWEVENT_SIZE_CHANGED:
 				_width = event.window.data1;
@@ -143,23 +210,37 @@ void Window::handle()
 				//if (g_gfxRenderer)
 				//	g_gfxRenderer->Reset();
 				break;
+			case SDL_WINDOWEVENT_CLOSE:
+				// SDL only sends SDL_QUIT when no other window is open
+				_quit = true;
+				break;
+			case SDL_WINDOWEVENT_FOCUS_LOST:
+				// Give the mouse back, and do not keep flying
+				setMouseLook(false);
+				for (bool& b : _keyDown)
+					b = false;
+				break;
 			}
 			break;
 		case SDL_MOUSEBUTTONDOWN:
-			if (!igWantsMouse)
+			if (event.button.button == SDL_BUTTON_MIDDLE && !outside)
+				_middleClicked = true;
+			if (!igWantsMouse && !outside)
 				_mouseDown[event.button.button] = true;
 			break;
 		case SDL_MOUSEBUTTONUP:
 			_mouseDown[event.button.button] = false;
-			if (!igWantsMouse)
+			if (!igWantsMouse && !outside)
 				_mousePressed[event.button.button] = true;
 			break;
 		case SDL_MOUSEMOTION:
 			_mouseX = event.motion.x;
 			_mouseY = event.motion.y;
+			_mouseDeltaX += event.motion.xrel;
+			_mouseDeltaY += event.motion.yrel;
 			break;
 		case SDL_MOUSEWHEEL:
-			if (!igWantsMouse)
+			if (!igWantsMouse && !outside)
 				_mouseWheel += event.wheel.y;
 			//printf("mouse wheel %i\n", g_mouseWheel);
 			break;
@@ -169,7 +250,7 @@ void Window::handle()
 	// Pause when the window is minimized, until it is visible again.
 	while (SDL_GetWindowFlags(_sw) & SDL_WINDOW_MINIMIZED) {
 		SDL_WaitEvent(&event);
-		if (event.type == SDL_QUIT) {
+		if (event.type == SDL_QUIT || (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE)) {
 			_quit = true;
 			break;
 		}

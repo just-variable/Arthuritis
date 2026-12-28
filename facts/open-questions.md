@@ -4,17 +4,17 @@ Rewritten 2026-12-27, at the end of phase 1. The full list of checks is in [veri
 
 Remove a question here once a fact file answers it.
 
-**For adding and removing objects (phase 3)**
+**For adding and removing objects (phase 4)**
 - Does the game have fixed limits on the number of objects?
 - Do old saved games still work after objects were added or removed?
 - What do the values in the lists of game steps (12,26) mean?
 
-**For your own content (phase 5)**
+**For your own content (phase 6)**
 - What are the two extra values per animation?
 - Which class are the sounds in the sound dictionary?
 - What is in the end of particle geometry?
 
-**For new levels (phase 6)**
+**For new levels (phase 7)**
 - Is progress in an extra level saved?
 - Can the menu show a new chapter?
 - Does story mode continue into a new level?

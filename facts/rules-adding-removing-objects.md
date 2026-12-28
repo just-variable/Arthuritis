@@ -1,6 +1,6 @@
 # Rules for adding and removing objects
 
-The one place for every rule the editor must follow when objects are added, copied or removed. Phase 3 of the [roadmap](../ROADMAP.md) is built on it. Collected 2026-12-27 and checked on all 14 levels of the disc version, except where a rule says otherwise. **None of it was tried in the game yet.**
+The one place for every rule the editor must follow when objects are added, copied or removed. Phase 4 of the [roadmap](../ROADMAP.md) is built on it. Collected 2026-12-27 and checked on all 14 levels of the disc version, except where a rule says otherwise. **None of it was tried in the game yet.**
 
 ## In plain words
 

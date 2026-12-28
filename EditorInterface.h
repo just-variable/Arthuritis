@@ -60,6 +60,8 @@ struct UISelection {
 	template <class T> T* cast() { return (getTypeID() == T::ID) ? (T*)this : nullptr; }
 };
 
+struct EditorShell;
+
 struct EditorInterface {
 	KEnvironment &kenv;
 	Window *g_window;
@@ -96,7 +98,7 @@ struct EditorInterface {
 	bool showTextures = true, showBeacons = true,
 		showBeaconKlusterBounds = false, showSasBounds = true,
 		showGroundBounds = false, showGrounds = false, showInfiniteWalls = false, showDynamicGrounds = false,
-		showNodes = true, showInvisibleNodes = false, showClones = true,
+		showNodes = true, showInvisibleNodes = false, showClones = true, showBackgrounds = false,
 		showLines = true, showSquadBoxes = false, showSquadChoreos = true,
 		showPFGraph = false, showMarkers = true, showDetectors = true,
 		showLights = false, showMsgActionBoxes = false;
@@ -105,7 +107,9 @@ struct EditorInterface {
 	int showingChoreoKey = 0;
 	bool enableAlphaClip = true;
 
-	int showingSector = 0;
+	// Sectors to show, chosen by the user. Index 0 is the shared one, which is always shown
+	std::vector<bool> shownSectors;
+	int shownSectorsLevel = -1;
 
 	KWeakRef<CKSceneNode> selNode;
 	int selBeaconSector = -1, selBeaconKluster, selBeaconBing, selBeaconIndex;
@@ -117,6 +121,7 @@ struct EditorInterface {
 	KWeakRef<CKHook> selectedHook; KWeakRef<CKGroup> selectedGroup; bool viewGroupInsteadOfHook = false;
 	int selectedEventSequence = 0;
 	KWeakRef<CKTrigger> selectedTrigger;
+	bool jumpToHook = false, jumpToTrigger = false; // the window must show the selection, even while searching
 	int selectedShapeType = -1; size_t selectedShapeIndex = -1;
 	KWeakRef<CKDetectorBase> selectedX2Detector;
 	KWeakRef<CKObject> selectedInspectorObjectRef;
@@ -146,6 +151,7 @@ struct EditorInterface {
 	int guizmoOperation = 0;
 
 	Encyclopedia g_encyclo;
+	EditorShell* shell = nullptr; // other toolbar and windows, see EditorShell.h
 	std::unique_ptr<LocaleEditor> g_localeEditor;
 
 	EditorInterface(KEnvironment &kenv, Window *window, Renderer *gfx, const std::string& gameModule);
@@ -156,6 +162,22 @@ struct EditorInterface {
 	void render();
 
 	GameX2::IKGrpEnemy* getX2PlusEnemyGroup();
+
+	// Select an object and show it in its window
+	void goToHook(CKHook* hook);
+	void goToGroup(CKGroup* group);
+	void goToTrigger(CKTrigger* trigger);
+	// Goes to the hook of a node, or of the nearest node above it. Returns false if there is none
+	bool goToHookOfNode(CKSceneNode* node);
+
+	// In Arthur, every sector contains rough copies of the places around it, which cover the real ones if both are shown
+	bool isSectorShown(int sector) const { return sector <= 0 || sector < (int)shownSectors.size() && shownSectors[sector]; }
+	void showOnlySector(int sector);
+	void resetShownSectors();
+	void IGSectorSelector();
+	int sectorOfNode(CKSceneNode* node);	// 0: shared by all sectors
+	void flyToSector(int sector);
+	void flyToNode(CKSceneNode* node);
 
 private:
 	void IGMain();
