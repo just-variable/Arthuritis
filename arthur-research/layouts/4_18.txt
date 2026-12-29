@@ -1,0 +1,37 @@
+class 4 18
+# Pool of falling flying-level obstacles
+use base/group.txt
+u32 unk24
+u32 poolCount
+ref poolFirst 2 75   # also in the list below
+repeat poolCount
+  ref poolItem 2 75
+end
+u8 unk60
+f32 unk61
+u8 unk65
+u32 unk66
+u8 unk6A
+f32 unk6B
+f32 unk6F
+f32 unk73
+ref unk77 11 19
+ref unk7B 11 19
+ref unk7F 12 120
+u32 unk83
+f32 unk87
+f32 unk8B
+f32 unk8F
+f32 unk93
+f32 unk97
+f32 unk9B
+f32 unk9F
+f32 unkA3
+f32 unkA7
+f32 unkAB
+f32 unkAF
+f32 unkB3
+f32 unkB7
+f32 unkBB
+f32 unkBF
+ref unkC3 2 34

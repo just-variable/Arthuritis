@@ -1,0 +1,18 @@
+class 13 10
+# Blur settings
+u32 unk0
+u8 unk4
+f32 unk5
+f32 unk9
+f32 unk13
+f32 unk17
+f32 unk21
+f32 unk25
+f32 unk29
+f32 unk33
+f32 unk37
+u8 unk41
+u8 red
+u8 green
+u8 blue
+u8 alpha

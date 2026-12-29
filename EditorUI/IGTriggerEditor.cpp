@@ -2,12 +2,341 @@
 
 #include "EditorInterface.h"
 #include "EditorWidgets.h"
+#include "EnglishNames.h"
 
 #include "KEnvironment.h"
 #include "CoreClasses/CKService.h"
 #include "CoreClasses/CKLogic.h"
+#include "CoreClasses/CKHook.h"
+#include "CoreClasses/CKGroup.h"
 
 #include <imgui/imgui.h>
+
+#include <algorithm>
+#include <cstring>
+#include <unordered_set>
+
+namespace
+{
+	using namespace EditorUI;
+
+	std::string englishOrOriginal(const KEnvironment& kenv, CKObject* obj)
+	{
+		if (!obj)
+			return "(nothing)";
+		const std::string& english = EnglishNames::translate(kenv, kenv.getObjectName(obj));
+		if (!english.empty())
+			return english;
+		return EnglishNames::withoutPath(kenv.getObjectName(obj));
+	}
+
+	// The value of a constant in a condition, or nullptr if it is an event or an object property
+	CKComparedData::CmpDataConstant* getConstant(CKComparedData* data)
+	{
+		return data ? std::get_if<CKComparedData::CmpDataConstant>(&data->cmpdatValue) : nullptr;
+	}
+
+	// Side of a comparison as readable text. Constants show their real value, as their name could be outdated
+	std::string operandText(const KEnvironment& kenv, CKComparedData* data)
+	{
+		if (auto* constant = getConstant(data); constant && data->getDataType() == 1) {
+			if (auto* b = std::get_if<uint8_t>(&constant->value))
+				return *b ? "True" : "False";
+			if (auto* i = std::get_if<uint32_t>(&constant->value))
+				return std::to_string((int32_t)*i);
+			if (auto* f = std::get_if<float>(&constant->value)) {
+				char buf[32];
+				snprintf(buf, sizeof(buf), "%g", *f);
+				return buf;
+			}
+		}
+		return englishOrOriginal(kenv, data);
+	}
+
+	// Edits a constant and keeps its name the same as its value. Returns false if this side cannot be edited
+	bool constantEditor(KEnvironment& kenv, CKComparedData* data)
+	{
+		auto* constant = getConstant(data);
+		if (!constant || data->getDataType() != 1 || constant->value.index() == 3)
+			return false;
+		bool modified = false;
+		std::string newName;
+		ImGui::PushID(data);
+		ImGui::SetNextItemWidth(120.0f);
+		if (auto* b = std::get_if<uint8_t>(&constant->value)) {
+			int choice = *b ? 0 : 1;
+			if (ImGui::Combo("##constant", &choice, "True\0False\0")) {
+				*b = choice == 0 ? 1 : 0;
+				modified = true;
+			}
+			newName = *b ? "Vrai" : "Faux";
+		}
+		else if (auto* i = std::get_if<uint32_t>(&constant->value)) {
+			modified = ImGui::InputInt("##constant", (int*)i);
+			newName = operandText(kenv, data);
+		}
+		else if (auto* f = std::get_if<float>(&constant->value)) {
+			modified = ImGui::InputFloat("##constant", f);
+			newName = operandText(kenv, data);
+		}
+		if (modified) {
+			const std::string oldName = kenv.getObjectName(data);
+			const size_t path = oldName.find(" (/");
+			kenv.setObjectName(data, newName + (path != oldName.npos ? oldName.substr(path) : ""));
+		}
+		ImGui::PopID();
+		return true;
+	}
+
+	const char* const g_comparators[6] = { "is at most", "is less than", "is at least", "is more than", "is", "is not" };
+
+	// One line per condition, indented by depth
+	void describeCondition(const KEnvironment& kenv, CKConditionNode* node, int depth)
+	{
+		static const char* combiners[5] = { "ALL of these are true:", "NOT all of these are true:", "AT LEAST ONE of these is true:", "NONE of these is true:", "exactly ONE of these is true:" };
+		const std::string indent(depth * 4, ' ');
+		if (!node)
+			ImGui::Text("%s(nothing)", indent.c_str());
+		else if (CKCombiner* comb = node->dyncast<CKCombiner>()) {
+			const unsigned int type = comb->condNodeType >> 1;
+			ImGui::Text("%s%s", indent.c_str(), type < 5 ? combiners[type] : "(unknown rule)");
+			for (auto& child : comb->condNodeChildren)
+				describeCondition(kenv, child.get(), depth + 1);
+		}
+		else if (CKComparator* cmp = node->dyncast<CKComparator>()) {
+			const unsigned int type = cmp->condNodeType >> 1;
+			ImGui::TextWrapped("%s\"%s\" %s %s", indent.c_str(), operandText(kenv, cmp->leftCmpData.get()).c_str(),
+				type < 6 ? g_comparators[type] : "?", operandText(kenv, cmp->rightCmpData.get()).c_str());
+		}
+	}
+
+	// Value sent with an action, or empty if it says nothing
+	std::string actionValueText(const KEnvironment& kenv, CKTrigger::Action& act, const nlohmann::json* jsEvent)
+	{
+		if (auto* b = std::get_if<uint8_t>(&act.value))
+			return (*b || (jsEvent && jsEvent->contains("parameter"))) ? " " + std::to_string(*b) : "";
+		if (auto* i = std::get_if<uint32_t>(&act.value))
+			return " " + std::to_string((int32_t)*i);
+		if (auto* f = std::get_if<float>(&act.value)) {
+			char buf[32];
+			snprintf(buf, sizeof(buf), " %g", *f);
+			return buf;
+		}
+		auto& ref = std::get<KPostponedRef<CKObject>>(act.value);
+		return (ref.bound && ref.get()) ? " (" + englishOrOriginal(kenv, ref.get()) + ")" : "";
+	}
+
+	void describeTrigger(EditorInterface& ui, CKTrigger* trigger)
+	{
+		auto& kenv = ui.kenv;
+		ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.6f, 1.0f), "WHEN");
+		if (trigger->condition)
+			describeCondition(kenv, trigger->condition.get(), 1);
+		else
+			ImGui::TextUnformatted("    (no condition)");
+		ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.6f, 1.0f), "DO");
+		if (trigger->actions.empty())
+			ImGui::TextUnformatted("    (nothing)");
+		for (auto& act : trigger->actions) {
+			CKObject* target = act.target.bound ? act.target.get() : nullptr;
+			const nlohmann::json* jsEvent = target ? ui.g_encyclo.getEventJson(target->getClassHierarchy(), act.event) : nullptr;
+			const char* type = EnglishNames::typeName(kenv, target);
+			if (target && (target->isSubclassOf<CKHook>() || target->isSubclassOf<CKGroup>())) {
+				ImGui::PushID(&act);
+				if (ImGui::SmallButton(">")) {
+					if (target->isSubclassOf<CKHook>())
+						ui.goToHook(target->cast<CKHook>());
+					else
+						ui.goToGroup(target->cast<CKGroup>());
+				}
+				ImGui::SetItemTooltip("Show it in the Hooks window");
+				ImGui::PopID();
+				ImGui::SameLine(0.0f, 0.0f);
+			}
+			ImGui::TextWrapped("    Send \"%s\"%s to %s%s%s", ui.g_encyclo.getEventName(jsEvent, act.event).c_str(), actionValueText(kenv, act, jsEvent).c_str(),
+				type ? type : "", type ? ": " : "", englishOrOriginal(kenv, target).c_str());
+		}
+	}
+
+	std::string actionText(EditorInterface& ui, CKTrigger::Action& act, CKObject* target)
+	{
+		const nlohmann::json* jsEvent = ui.g_encyclo.getEventJson(target->getClassHierarchy(), act.event);
+		return ui.g_encyclo.getEventName(jsEvent, act.event) + actionValueText(ui.kenv, act, jsEvent);
+	}
+
+	// Finds the events that an object can send
+	struct EventCollector : MemberListener {
+		std::unordered_set<const CKComparedData*> events;
+		void reflect(uint8_t& ref, const char* name) override {}
+		void reflect(uint16_t& ref, const char* name) override {}
+		void reflect(uint32_t& ref, const char* name) override {}
+		void reflect(float& ref, const char* name) override {}
+		void reflectAnyRef(kanyobjref& ref, int clfid, const char* name) override {}
+		void reflect(Vector3& ref, const char* name) override {}
+		void reflect(MarkerIndex& ref, const char* name) override {}
+		void reflect(std::string& ref, const char* name) override {}
+		void reflect(EventNode& ref, const char* name, CKObject* user) override {
+			for (auto& data : ref.enx2.datas)
+				if (data.get())
+					events.insert(data.get());
+		}
+	};
+
+	std::unordered_set<const CKComparedData*> findEvents(KEnvironment& kenv, CKObject* obj)
+	{
+		EventCollector collector;
+		if (CKHook* hook = obj->dyncast<CKHook>())
+			hook->virtualReflectMembers(collector, &kenv);
+		else if (CKGroup* group = obj->dyncast<CKGroup>())
+			group->virtualReflectMembers(collector, &kenv);
+		// Types that are not decoded yet: look for the ids of events in the raw data
+		auto raw = obj->getUndecodedData();
+		auto& all = kenv.levelObjects.getClassType<CKComparedData>().objects;
+		for (size_t i = 0; i + 4 <= raw.size(); ++i) {
+			uint32_t id;
+			memcpy(&id, raw.data() + i, 4);
+			if ((id & 0x1FFFF) == (uint32_t)CKComparedData::FULL_ID && (id >> 17) < all.size())
+				collector.events.insert(all[id >> 17]->cast<CKComparedData>());
+		}
+		return std::move(collector.events);
+	}
+
+	// "Name of the object :: what happened" -> "what happened"
+	std::string withoutOwner(const std::string& text)
+	{
+		const size_t sep = text.find(" :: ");
+		return sep != text.npos ? text.substr(sep + 4) : text;
+	}
+
+	void collectReactions(const KEnvironment& kenv, CKConditionNode* node, CKObject* obj, const std::unordered_set<const CKComparedData*>& events, std::string& text)
+	{
+		if (!node)
+			return;
+		if (CKCombiner* comb = node->dyncast<CKCombiner>()) {
+			for (auto& child : comb->condNodeChildren)
+				collectReactions(kenv, child.get(), obj, events, text);
+		}
+		else if (CKComparator* cmp = node->dyncast<CKComparator>()) {
+			auto isAbout = [&](CKComparedData* data) {
+				if (!data)
+					return false;
+				if (auto* prop = std::get_if<CKComparedData::CmpDataObjectProperty>(&data->cmpdatValue))
+					return prop->cmpdatT0Ref.get() == obj;
+				return std::holds_alternative<CKComparedData::CmpDataEventNode>(data->cmpdatValue) && events.count(data) != 0;
+			};
+			CKComparedData* left = cmp->leftCmpData.get();
+			CKComparedData* right = cmp->rightCmpData.get();
+			if (isAbout(left) || isAbout(right)) {
+				const unsigned int type = cmp->condNodeType >> 1;
+				if (!text.empty())
+					text += ", ";
+				text += "\"" + withoutOwner(operandText(kenv, left)) + "\" " + (type < 6 ? g_comparators[type] : "?") + " " + withoutOwner(operandText(kenv, right));
+			}
+		}
+	}
+
+	bool findTriggerPath(CKTriggerDomain* domain, CKTrigger* trigger, std::vector<CKTriggerDomain*>& path)
+	{
+		path.push_back(domain);
+		for (const auto& trig : domain->triggers)
+			if (trig.get() == trigger)
+				return true;
+		for (const auto& subdom : domain->subdomains)
+			if (findTriggerPath(subdom.get(), trigger, path))
+				return true;
+		path.pop_back();
+		return false;
+	}
+
+	bool domainHasMatch(const KEnvironment& kenv, CKTriggerDomain* domain, const char* searchText)
+	{
+		for (const auto& trigger : domain->triggers)
+			if (EnglishNames::matches(kenv, trigger.get(), searchText))
+				return true;
+		for (const auto& subdom : domain->subdomains)
+			if (domainHasMatch(kenv, subdom.get(), searchText))
+				return true;
+		return false;
+	}
+}
+
+EditorUI::ObjectLogic EditorUI::getObjectLogic(KEnvironment& kenv, CKObject* obj)
+{
+	ObjectLogic logic;
+	const auto events = findEvents(kenv, obj);
+	for (CKObject* trigObj : kenv.levelObjects.getClassType<CKTrigger>().objects) {
+		CKTrigger* trigger = trigObj->cast<CKTrigger>();
+		for (auto& act : trigger->actions)
+			if (act.target.bound && act.target.get() == obj)
+				logic.commands.push_back({ trigger, &act });
+		std::string text;
+		collectReactions(kenv, trigger->condition.get(), obj, events, text);
+		if (!text.empty())
+			logic.reactions.push_back({ trigger, std::move(text) });
+	}
+	return logic;
+}
+
+CKGroup* EditorUI::getParentGroup(KEnvironment& kenv, CKObject* hookOrGroup)
+{
+	if (CKGroup* group = hookOrGroup->dyncast<CKGroup>())
+		return group->parentGroup.get();
+	for (auto& cl : kenv.levelObjects.categories[CKGroup::CATEGORY].type)
+		for (CKObject* obj : cl.objects)
+			if (CKGroup* group = obj->dyncast<CKGroup>())
+				for (CKHook* hook = group->childHook.get(); hook; hook = hook->next.get())
+					if (hook == hookOrGroup)
+						return group;
+	return nullptr;
+}
+
+void EditorUI::IGObjectLogic(EditorInterface& ui, CKObject* obj)
+{
+	auto& kenv = ui.kenv;
+	if (!kenv.hasClass<CKSrvTrigger>() || !ImGui::CollapsingHeader("In plain words", ImGuiTreeNodeFlags_DefaultOpen))
+		return;
+	ImGui::PushID("ObjectLogic");
+	const ImVec4 green(0.6f, 1.0f, 0.6f, 1.0f);
+	const ObjectLogic logic = getObjectLogic(kenv, obj);
+
+	// Line that opens to show the whole trigger
+	auto triggerLine = [&](const void* id, CKTrigger* trigger, const std::string& text) {
+		const std::string name = englishOrOriginal(kenv, trigger);
+		const bool open = ImGui::TreeNodeEx(id, ImGuiTreeNodeFlags_SpanAvailWidth, "%s   (%s)", text.c_str(), name.c_str());
+		ImGui::SetItemTooltip("%s\nTrigger: %s", text.c_str(), name.c_str());
+		if (open) {
+			ImGui::TextWrapped("Trigger: %s", name.c_str());
+			if (ImGui::SmallButton("Open this trigger"))
+				ui.goToTrigger(trigger);
+			describeTrigger(ui, trigger);
+			ImGui::TreePop();
+		}
+	};
+
+	if (!logic.commands.empty()) {
+		ImGui::TextColored(green, "TRIGGERS TELL IT TO (%i)", (int)logic.commands.size());
+		for (auto& [trigger, action] : logic.commands)
+			triggerLine(action, trigger, actionText(ui, *action, obj));
+	}
+	if (!logic.reactions.empty()) {
+		ImGui::TextColored(green, "TRIGGERS WAIT FOR (%i)", (int)logic.reactions.size());
+		for (auto& [trigger, text] : logic.reactions)
+			triggerLine(trigger, trigger, text);
+	}
+	if (logic.commands.empty() && logic.reactions.empty())
+		ImGui::TextWrapped("No trigger uses it directly.");
+
+	if (CKGroup* group = getParentGroup(kenv, obj)) {
+		ImGui::TextColored(green, "PART OF GROUP");
+		if (ImGui::SmallButton(EnglishNames::label(kenv, group).c_str()))
+			ui.goToGroup(group);
+		const ObjectLogic groupLogic = getObjectLogic(kenv, group);
+		if (const size_t uses = groupLogic.commands.size() + groupLogic.reactions.size())
+			ImGui::TextWrapped("Triggers use this group %i times. Click it to see how.", (int)uses);
+	}
+	ImGui::PopID();
+	ImGui::Separator();
+}
 
 void EditorUI::IGTriggerEditor(EditorInterface& ui)
 {
@@ -15,16 +344,46 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 	CKSrvTrigger* srvTrigger = kenv.levelObjects.getFirst<CKSrvTrigger>();
 	if (!srvTrigger) return;
 	ImGui::Columns(2);
+	static char searchText[128] = "";
+	ImGui::SetNextItemWidth(-1.0f);
+	ImGui::InputTextWithHint("##TriggerSearch", "Search by name, e.g. door", searchText, sizeof(searchText));
+	if (ui.jumpToTrigger)
+		searchText[0] = 0;
+	ui.jumpToTrigger = false;
 	ImGui::BeginChild("TriggerTree");
-	auto enumDomain = [&ui, &kenv](CKTriggerDomain* domain, const auto& rec) -> void {
-		bool open = ImGui::TreeNode(domain, "%s", kenv.getObjectName(domain));
+
+	// Open the tree at a trigger that was selected elsewhere
+	static CKTrigger* lastShown = nullptr; // only compared
+	CKTrigger* reveal = nullptr;
+	std::vector<CKTriggerDomain*> revealPath;
+	if (searchText[0])
+		lastShown = nullptr;
+	else if (ui.selectedTrigger.get() != lastShown) {
+		reveal = ui.selectedTrigger.get();
+		if (reveal)
+			findTriggerPath(srvTrigger->rootDomain.get(), reveal, revealPath);
+	}
+	auto enumDomain = [&ui, &kenv, reveal, &revealPath](CKTriggerDomain* domain, const auto& rec) -> void {
+		if (searchText[0]) {
+			if (!domainHasMatch(kenv, domain, searchText))
+				return;
+			ImGui::SetNextItemOpen(true);
+		}
+		else if (std::find(revealPath.begin(), revealPath.end(), domain) != revealPath.end())
+			ImGui::SetNextItemOpen(true);
+		bool open = ImGui::TreeNode(domain, "%s", EnglishNames::label(kenv, domain, false).c_str());
 		if (open) {
 			for (const auto& subdom : domain->subdomains)
 				rec(subdom.get(), rec);
 			for (const auto& trigger : domain->triggers) {
-				bool open = ImGui::TreeNodeEx(trigger.get(), ImGuiTreeNodeFlags_Leaf, "%s", kenv.getObjectName(trigger.get()));
+				if (searchText[0] && !EnglishNames::matches(kenv, trigger.get(), searchText))
+					continue;
+				bool open = ImGui::TreeNodeEx(trigger.get(), ImGuiTreeNodeFlags_Leaf | (ui.selectedTrigger.get() == trigger.get() ? ImGuiTreeNodeFlags_Selected : 0),
+					"%s", EnglishNames::label(kenv, trigger.get(), false).c_str());
 				if (ImGui::IsItemClicked())
 					ui.selectedTrigger = trigger.get();
+				if (reveal == trigger.get())
+					ImGui::SetScrollHereY();
 				if (open)
 					ImGui::TreePop();
 			}
@@ -34,7 +393,11 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 			ImGui::TreePop();
 		}
 		};
+	if (searchText[0] && !domainHasMatch(kenv, srvTrigger->rootDomain.get(), searchText))
+		ImGui::TextDisabled("Nothing found");
 	enumDomain(srvTrigger->rootDomain.get(), enumDomain);
+	if (!searchText[0])
+		lastShown = ui.selectedTrigger.get();
 	ImGui::EndChild();
 	ImGui::NextColumn();
 	ImGui::BeginChild("TriggerView");
@@ -56,6 +419,8 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 		};
 
 		IGObjectNameInput("Name", ui.selectedTrigger.get(), kenv);
+		if (ImGui::CollapsingHeader("In plain words", ImGuiTreeNodeFlags_DefaultOpen))
+			describeTrigger(ui, ui.selectedTrigger.get());
 		static ImDrawListSplitter splitter;
 		splitter.Split(ImGui::GetWindowDrawList(), 3);
 		splitter.SetCurrentChannel(ImGui::GetWindowDrawList(), 2);
@@ -148,11 +513,19 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 						comb->condNodeChildren.emplace_back(added);
 				}
 				else if (CKComparator* cmp = node->dyncast<CKComparator>()) {
-					//ImGuiMemberListener ml{ kenv, *this };
-					ImGui::Bullet(); ImGui::TextUnformatted(trimPath(kenv.getObjectName(cmp->leftCmpData.get())).c_str());
-					//cmp->leftCmpData->virtualReflectMembers(ml, &kenv);
-					ImGui::Bullet(); ImGui::TextUnformatted(trimPath(kenv.getObjectName(cmp->rightCmpData.get())).c_str());
-					//cmp->rightCmpData->virtualReflectMembers(ml, &kenv);
+					auto operand = [&](CKComparedData* data) {
+						ImGui::Bullet();
+						if (!constantEditor(kenv, data))
+							ImGui::TextUnformatted(trimPath(kenv.getObjectName(data)).c_str());
+						};
+					operand(cmp->leftCmpData.get());
+					// How both sides are compared. The lowest bit has another, unknown meaning
+					int comparison = cmp->condNodeType >> 1;
+					ImGui::Bullet();
+					ImGui::SetNextItemWidth(220.0f);
+					if (ImGui::Combo("##comparison", &comparison, comparatorNames, (int)std::size(comparatorNames)))
+						cmp->condNodeType = (comparison << 1) | (cmp->condNodeType & 1);
+					operand(cmp->rightCmpData.get());
 				}
 				ImGui::TreePop();
 			}

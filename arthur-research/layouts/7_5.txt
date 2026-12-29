@@ -1,0 +1,27 @@
+class 7 5
+# FFV camera (Caméra FFV)
+# First 14 fields: CoreClasses/CKCamera.cpp:27-43
+u32 kcamX2Unk0
+u8 kcamX2Unk1
+u8 kcamX2Unk2
+u8 kcamX2Unk3
+f32 farDistance
+f32 fov
+vec3 position
+vec3 lookAt
+ref nextCam 7
+u8 kcamX2Unk4
+ref fogData 12 233
+u8 ogUnk1
+u32 ogUnk2a
+f32 ogUnk3a
+f32 ogUnk4a
+f32 unk3D
+f32 unk41
+f32 unk45
+f32 unk49
+f32 unk4D
+f32 unk51
+f32 unk55
+f32 unk59
+f32 unk5D

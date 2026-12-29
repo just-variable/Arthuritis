@@ -1,0 +1,64 @@
+class 12 121
+# Skill menu
+# common start of the menu classes
+ref game 12 22
+ref flashUi 13 27
+# list of (name hash, menu part)
+u32 partCount
+repeat partCount
+  u8 hash0
+  u8 hash1
+  u8 hash2
+  u8 hash3
+  ref part 13
+end
+repeat 8
+  ref hotSpot 13 48
+  ref textBox 13 23
+end
+repeat 2
+  ref hotSpot2 13 48
+  ref billboard 13 15
+end
+repeat 2
+  u32 unkN
+end
+ref particles 11 19
+u32 unkP1
+u32 unkP2
+u32 linkCount1
+repeat linkCount1
+  ref link
+end
+repeat 3
+  ref unkRef
+end
+ref message 13 33
+repeat 2
+  ref unkRef2
+end
+repeat 3
+  ref message2 13 33
+end
+repeat 8
+  ref text 13 31
+end
+u32 videoCount
+repeat videoCount
+  ref onVideo 13 33
+  ref frameRange 13 54
+  u32 frame
+end
+repeat 30
+  ref frameRange2 13 54
+end
+u32 unkS1
+# 14 skills
+repeat 14
+  u32 skill
+  u32 unkText1
+  u32 unkText2
+  u32 order
+  u32 unkText3
+end
+u32 unkS2

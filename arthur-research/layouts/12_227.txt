@@ -1,0 +1,3 @@
+class 12 227
+# Distortion node effect: always an empty link
+ref node

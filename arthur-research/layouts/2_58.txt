@@ -1,0 +1,180 @@
+class 2 58
+# Betameche activator
+use base/hook.txt
+ref unk18 9 1
+ref unk1C 9 1
+ref unk20 9 1
+ref unk24 9 4
+ref unk28 12 18
+u32 unk2C
+ref unk30 11 3
+ref unk34 11 21
+ref unk38 11 3
+ref unk3C 11 3
+ref unk40 11 3
+ref unk44 11 21
+ref unk48 11 3
+u8 colour1R
+u8 colour1G
+u8 colour1B
+u8 colour1A
+u8 colour2R
+u8 colour2G
+u8 colour2B
+u8 colour2A
+u8 colour3R
+u8 colour3G
+u8 colour3B
+u8 colour3A
+u8 colour4R
+u8 colour4G
+u8 colour4B
+u8 colour4A
+ref unk5C 11 19
+f32 unk60
+ref unk64 11 3
+f32 unk68
+f32 unk6C
+f32 unk70
+f32 unk74
+ref unk78 11 3
+ref unk7C 7 1
+f32 unk80
+f32 unk84
+ref unk88
+ref unk8C 12 173
+ref unk90 12 173
+ref unk94 12 173
+ref unk98 12 173
+ref unk9C 12 173
+ref unkA0 12 173
+ref unkA4 12 173
+ref unkA8 12 173
+ref unkAC 12 173
+ref unkB0 12 173
+ref unkB4 12 173
+ref unkB8 12 173
+u8 unkBC
+ref unkBD 11 3
+ref unkC1 11 3
+ref unkC5 11 3
+ref unkC9 11 3
+ref unkCD 11 3
+ref unkD1 11 3
+ref unkD5 11 3
+ref unkD9 12 173
+ref unkDD 12 173
+ref unkE1 12 173
+ref unkE5 12 173
+ref unkE9 12 173
+ref unkED 12 173
+ref unkF1 12 173
+ref unkF5 12 173
+ref unkF9 12 10
+event eventFD
+event event105
+event event115
+event event12D   # always empty, placed between events
+event event131
+event event135
+event event139
+u32 unk13D
+u32 unk141
+u32 unk145
+u8 unk149
+f32 unk14A
+f32 unk14E
+f32 unk152
+f32 unk156
+f32 unk15A
+f32 unk15E
+u32 unk162
+f32 unk166
+f32 unk16A
+f32 unk16E
+f32 unk172
+u32 unk176
+u32 unk17A
+f32 unk17E
+f32 unk182
+f32 unk186
+f32 unk18A
+u32 unk18E
+f32 unk192
+f32 unk196
+f32 unk19A
+f32 unk19E
+f32 unk1A2
+f32 unk1A6
+f32 unk1AA
+f32 unk1AE
+f32 unk1B2
+f32 unk1B6
+f32 unk1BA
+f32 unk1BE
+f32 unk1C2
+f32 unk1C6
+u32 unk1CA
+f32 unk1CE
+u32 unk1D2
+f32 unk1D6
+f32 unk1DA
+f32 unk1DE
+f32 unk1E2
+f32 unk1E6
+u8 unk1EA
+u8 unk1EB
+f32 unk1EC
+f32 unk1F0
+u32 unk1F4
+f32 unk1F8
+f32 unk1FC
+f32 unk200
+f32 unk204
+f32 unk208
+u32 curveCount
+repeat curveCount
+  f32 curveX
+  f32 curveY
+end
+f32 unk238
+f32 unk23C
+u8 unk240
+f32 unk241
+f32 unk245
+f32 unk249
+f32 unk24D
+u32 unk251
+f32 unk255
+f32 unk259
+f32 unk25D
+ref unk261 7 1
+f32 unk265
+u8 unk269
+ref unk26A 12 61
+ref unk26E 12 61
+ref unk272 12 61
+ref unk276 12 61
+ref unk27A 12 61
+ref unk27E 12 61
+ref unk282 12 61
+ref unk286 12 61
+f32 unk28A
+f32 unk28E
+f32 unk292
+f32 unk296
+f32 unk29A
+u8 unk29E
+f32 unk29F
+f32 unk2A3
+ref unk2A7 11 19
+f32 unk2AB
+f32 unk2AF
+ref unk2B3 11 19
+f32 unk2B7
+u32 unk2BB
+f32 unk2BF
+ref unk2C3 12 279
+ref unk2C7 12 279
+ref unk2CB 12 279
+ref unk2CF 12 279

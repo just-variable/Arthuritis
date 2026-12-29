@@ -1,0 +1,78 @@
+class 2 42
+# Seesaw for three (Basculer)
+use base/hook.txt
+ref unk18 12 18
+ref unk1C 12 18
+ref unk20 12 18
+ref unk24 12 173
+ref unk28 12 173
+ref unk2C 12 173
+ref unk30
+ref unk34
+ref unk38 9 1
+ref unk3C 9 1
+ref unk40 9 1
+ref unk44
+ref unk48
+ref unk4C 9 4
+f32 unk50
+f32 unk54
+f32 unk58
+f32 unk5C
+f32 unk60
+event event64
+event event6C
+event event74
+event event78
+event event7C
+u32 unk80
+f32 unk84
+f32 unk88
+f32 unk8C
+f32 unk90
+f32 unk94
+f32 unk98
+f32 unk9C
+f32 unkA0
+f32 unkA4
+f32 unkA8
+f32 unkAC
+u32 unkB0
+u32 unkB4
+u32 unkB8
+f32 unkBC
+f32 unkC0
+f32 unkC4
+f32 unkC8
+ref unkCC 12 2
+ref unkD0 12 2
+ref unkD4 12 2
+ref unkD8 12 2
+u8 unkDC
+ref unkDD 11 8
+ref unkE1 7 1
+ref unkE5 6 42
+u8 unkE9
+u8 unkEA
+u8 unkEB
+u8 unkEC
+u8 unkED
+u8 unkEE
+u8 unkEF
+u8 unkF0
+u8 unkF1
+u32 unkF2
+ref unkF6
+f32 unkFA
+u32 unkFE
+ref unk102 12 131
+ref unk106 12 131
+ref unk10A 12 131
+ref unk10E 12 131
+u32 unk112
+u32 unk116
+f32 unk11A
+f32 unk11E
+ref unk122 6 31
+ref unk126 6 53
+ref unk12A 12 51

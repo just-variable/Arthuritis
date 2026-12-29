@@ -1,0 +1,15 @@
+class 13 47
+# Spawn pool
+u32 count1
+repeat count1
+  ref params 13 24
+end
+u32 count2
+repeat count2
+  ref fade 13 57
+end
+u32 count3
+repeat count3
+  ref node 11
+end
+u32 unkA

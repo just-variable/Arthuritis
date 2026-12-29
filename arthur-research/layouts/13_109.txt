@@ -1,0 +1,6 @@
+class 13 109
+# Lens flare effect
+# common start of drawable graphics (IKRenderable in the editor)
+ref next
+ref unkRef4
+u32 unk8

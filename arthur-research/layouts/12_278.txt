@@ -1,0 +1,3 @@
+class 12 278
+# Button icon effect: link to its scene node
+ref node 11

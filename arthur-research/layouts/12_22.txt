@@ -1,0 +1,87 @@
+class 12 22
+# Game manager ("Arthur et les Minimoys")
+ref unkGroup 4 94
+ref enemies 4 5
+ref mechanisms 4 6
+ref unkGroup2 4 92
+ref unkGroup3 4 89
+event onEvent0
+# menus of the game, empty if the level does not have one
+ref newProfileMenu 12 90
+ref profileMenu 12 88
+ref chapterMenu 12 83
+ref storyMenu 12 263
+ref emptyMenu1
+ref mainMenu 12 320
+ref emptyMenu2
+ref languageMenu 12 267
+ref pressStart 12 268
+ref mulmulMenu 12 79
+ref alphabetMenu 12 72
+ref emptyMenu3
+ref optionsMenu 12 318
+ref emptyMenu4
+ref bonusMenu 12 75
+ref pauseMenu 12 39
+ref skillMenu 12 121
+ref videosMenu 12 122
+ref extrasMenu 12 266
+ref emptyMenu5
+ref objectivesMenu 12 303
+ref emptyMenu6
+ref displayInGame 12 110
+ref displayMoustik 12 133
+ref displayCorvette 12 137
+ref displayActivator 12 256
+ref displayCatapult 12 302
+ref colorEffect1 13 51
+ref unkHook 2 77
+repeat 14
+  event onEvent
+end
+repeat 3
+  ref animDict 9 1
+end
+ref sounds 9 4
+ref gameOverDialogue 12 187
+f32 unkA1
+f32 unkA2
+ref camera1 7 1
+ref unkA3
+ref unkA4
+ref unkA5
+ref colorEffect2 13 51
+ref unkB1 12 68
+f32 unkB2
+ref camera2 7 1
+f32 unkB3
+f32 unkB4
+f32 unkB5
+ref filter1 12 104
+ref filter2 12 104
+ref hdrEffect 12 60
+ref unkC1
+ref unkC2
+ref unkC3
+f32 unkC4
+f32 unkC5
+ref camera3 7 1
+ref blur 12 10
+ref particles1 11 19
+ref particles2 11 19
+ref unkD1
+ref unkD2
+ref unkD3
+ref colorEffect3 13 51
+ref unkE1 12 68
+ref cameraShake 6 42
+f32 unkE2
+ref camera4 7 1
+f32 unkE3
+f32 unkE4
+f32 unkE5
+ref unkE6
+ref colorEffect4 13 51
+ref unkF1 12 68
+ref menuSounds 9 4
+ref trailer 12 61

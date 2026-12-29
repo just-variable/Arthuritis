@@ -1,0 +1,40 @@
+class 2 68
+# Button, also with steps (bouton a cran)
+use base/hook.txt
+ref unk18 9 4
+ref unk1C 11 3
+ref unk20 11 3
+ref unk24 11 3
+ref unk28 12 19
+ref unk2C 12 19
+u32 unk30
+u8 unk34
+u8 unk35
+u8 unk36
+u8 unk37
+u8 unk38
+u8 unk39
+u8 unk3A
+f32 unk3B
+f32 unk3F
+f32 unk43
+f32 unk47
+f32 unk4B
+f32 unk4F
+f32 unk53
+f32 unk57
+f32 unk5B
+u32 curveCount
+repeat curveCount
+  f32 curveX
+  f32 curveY
+end
+event eventD3
+event eventDB
+event eventE3
+event eventEB
+event eventF3
+event eventFB
+event event103
+event event10B
+u32 unk113

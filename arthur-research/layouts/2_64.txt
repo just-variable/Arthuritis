@@ -1,0 +1,46 @@
+class 2 64
+# Linked beacon that a companion walks to
+use base/hook.txt
+vec3 position
+f32 dirX
+f32 dirY
+f32 dirZ
+f32 unk30
+u8 unk34
+u8 unk35
+ref link1 2 64
+ref link2 2 64
+f32 unk3E
+f32 unk42
+f32 unk46
+f32 unk4A
+f32 unk4E
+event event1
+event event2
+event event3
+event event4
+event event5
+ref unk66
+if x2UnkA & 0x10
+  ref unk6A 12 296
+  u8 unk6E
+  f32 unk6F
+end
+u32 countA
+repeat countA
+  ref itemA 12 296
+end
+u32 detectorCount
+repeat detectorCount
+  ref detector 12 156
+  u8 detType
+  u8 detUnk1
+  u8 detUnk2
+  u8 detUnk3
+  u8 detUnk4
+end
+u8 unkEnd1
+f32 unkEnd2
+u8 unkEnd3
+vec3 position2
+f32 unkEnd4

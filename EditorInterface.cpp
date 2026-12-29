@@ -1,4 +1,5 @@
 #include "EditorInterface.h"
+#include "EditorUI/EnglishNames.h"
 #include "KEnvironment.h"
 #include "imguiimpl.h"
 #include "rwrenderer.h"
@@ -61,6 +62,7 @@
 
 #include "imgui/imgui.h"
 #include "imgui/ImGuizmo.h"
+#include "EditorShell.h"
 #include <SDL2/SDL.h>
 #include <nlohmann/json.hpp>
 #include <fmt/format.h>
@@ -74,9 +76,12 @@ namespace {
 		return isXXL2 ? ((node->unk1 & 4) && !(node->unk1 & 0x10)) : (node->unk1 & 2);
 	}
 
-	void DrawSceneNode(CKSceneNode *node, const Matrix &transform, Renderer *gfx, ProGeoCache &geocache, ProTexDict *texdict, CCloneManager *clm, bool showTextures, bool showInvisibles, bool showClones, std::map<CSGBranch*, int> &nodeCloneIndexMap, bool isXXL2)
+	void DrawSceneNode(CKSceneNode *node, const Matrix &transform, Renderer *gfx, ProGeoCache &geocache, ProTexDict *texdict, CCloneManager *clm, bool showTextures, bool showInvisibles, bool showClones, bool showBackgrounds, std::map<CSGBranch*, int> &nodeCloneIndexMap, bool isXXL2)
 	{
 		for (; node; node = node->next.get()) {
+			// Far away scenery, which the game draws behind the level
+			if (!showBackgrounds && node->isSubclassOf<CSGBkgRootNode>())
+				continue;
 			Matrix nodeTransform = node->transform;
 			nodeTransform.m[0][3] = nodeTransform.m[1][3] = nodeTransform.m[2][3] = 0.0f;
 			nodeTransform.m[3][3] = 1.0f;
@@ -107,9 +112,9 @@ namespace {
 					}
 				}
 				if (node->isSubclassOf<CSGBranch>())
-					DrawSceneNode(node->cast<CSGBranch>()->child.get(), globalTransform, gfx, geocache, texdict, clm, showTextures, showInvisibles, showClones, nodeCloneIndexMap, isXXL2);
+					DrawSceneNode(node->cast<CSGBranch>()->child.get(), globalTransform, gfx, geocache, texdict, clm, showTextures, showInvisibles, showClones, showBackgrounds, nodeCloneIndexMap, isXXL2);
 				if (CAnyAnimatedNode *anyanimnode = node->dyncast<CAnyAnimatedNode>())
-					DrawSceneNode(anyanimnode->branchs.get(), globalTransform, gfx, geocache, texdict, clm, showTextures, showInvisibles, showClones, nodeCloneIndexMap, isXXL2);
+					DrawSceneNode(anyanimnode->branchs.get(), globalTransform, gfx, geocache, texdict, clm, showTextures, showInvisibles, showClones, showBackgrounds, nodeCloneIndexMap, isXXL2);
 			}
 		}
 	}
@@ -745,6 +750,7 @@ EditorInterface::~EditorInterface() = default;
 
 void EditorInterface::prepareLevelGfx()
 {
+	resetShownSectors();
 	if (kenv.hasClass<CTextureDictionary>()) {
 		protexdict.reset(kenv.levelObjects.getObject<CTextureDictionary>(0));
 		str_protexdicts.clear();
@@ -787,25 +793,57 @@ void EditorInterface::iter()
 	camera.aspect = (float)g_window->getWidth() / g_window->getHeight();
 	camera.updateMatrix();
 	float camspeed = _camspeed * (nowTicks - lastTicks) / 1000.0f;
-	if (ImGui::GetIO().KeyShift)
-		camspeed *= 0.5f;
-	Vector3 camside = camera.direction.cross(Vector3(0, 1, 0)).normal();
-	Vector3 camuxs = -camside.cross(Vector3(0, 1, 0)).normal();
-	if (g_window->getKeyDown(SDL_SCANCODE_UP) || g_window->getKeyDown(SDL_SCANCODE_W))
-		camera.position += (ImGui::GetIO().KeyCtrl ? camuxs : camera.direction) * camspeed;
+
+	// Middle mouse button: camera mode (mouse turns the camera) <-> cursor mode
+	if (g_window->getMiddleClicked())
+		g_window->setMouseLook(!g_window->isMouseLook());
+	else if (g_window->isMouseLook() && g_window->getKeyPressed(SDL_SCANCODE_ESCAPE))
+		g_window->setMouseLook(false);
+
+	// Flying as in Minecraft: WASD stay level, Space up, Shift down, double tap forward to go fast
+	static constexpr float FAST_FACTOR = 4.0f;
+	static constexpr uint32_t DOUBLE_TAP_TIME = 300;
+	static uint32_t lastForwardTap = 0;
+	static bool flyingFast = false;
+	const bool forwardDown = g_window->getKeyDown(SDL_SCANCODE_UP) || g_window->getKeyDown(SDL_SCANCODE_W);
+	if (g_window->getKeyPressed(SDL_SCANCODE_UP) || g_window->getKeyPressed(SDL_SCANCODE_W)) {
+		if (lastForwardTap != 0 && nowTicks - lastForwardTap <= DOUBLE_TAP_TIME)
+			flyingFast = true;
+		lastForwardTap = nowTicks;
+	}
+	if (!forwardDown)
+		flyingFast = false;
+	if (flyingFast)
+		camspeed *= FAST_FACTOR;
+
+	const Vector3 camforward(-sin(camera.orientation.y), 0.0f, cos(camera.orientation.y));
+	const Vector3 camside = camforward.cross(Vector3(0, 1, 0)).normal();
+	if (forwardDown)
+		camera.position += camforward * camspeed;
 	if (g_window->getKeyDown(SDL_SCANCODE_DOWN) || g_window->getKeyDown(SDL_SCANCODE_S))
-		camera.position -= (ImGui::GetIO().KeyCtrl ? camuxs : camera.direction) * camspeed;
+		camera.position -= camforward * camspeed;
 	if (g_window->getKeyDown(SDL_SCANCODE_RIGHT) || g_window->getKeyDown(SDL_SCANCODE_D))
 		camera.position += camside * camspeed;
 	if (g_window->getKeyDown(SDL_SCANCODE_LEFT) || g_window->getKeyDown(SDL_SCANCODE_A))
 		camera.position -= camside * camspeed;
+	if (g_window->getKeyDown(SDL_SCANCODE_SPACE))
+		camera.position.y += camspeed;
+	if (g_window->getKeyDown(SDL_SCANCODE_LSHIFT) || g_window->getKeyDown(SDL_SCANCODE_RSHIFT))
+		camera.position.y -= camspeed;
 	lastTicks = nowTicks;
 
 	// Camera rotation
 	static bool rotating = false;
 	static int rotStartX, rotStartY;
 	static Vector3 rotOrigOri;
-	if (g_window->getKeyDown(SDL_SCANCODE_KP_0) || g_window->getMouseDown(SDL_BUTTON_RIGHT)) {
+	if (g_window->isMouseLook()) {
+		static constexpr float LOOK_SPEED = 0.003f;
+		static constexpr float MAX_PITCH = 1.55f;
+		camera.orientation.y += g_window->getMouseDeltaX() * LOOK_SPEED;
+		camera.orientation.x = std::clamp(camera.orientation.x - g_window->getMouseDeltaY() * LOOK_SPEED, -MAX_PITCH, MAX_PITCH);
+		rotating = false;
+	}
+	else if (g_window->getKeyDown(SDL_SCANCODE_KP_0) || g_window->getMouseDown(SDL_BUTTON_RIGHT)) {
 		if (!rotating) {
 			rotStartX = g_window->getMouseX();
 			rotStartY = g_window->getMouseY();
@@ -824,8 +862,8 @@ void EditorInterface::iter()
 
 	camera.updateMatrix();
 
-	// Mouse ray selection
-	if (g_window->getMousePressed(SDL_BUTTON_LEFT)) {
+	// Mouse ray selection. Letting go of a dragged object must not select another one
+	if (g_window->getMousePressed(SDL_BUTTON_LEFT) && !(g_window->isMouseLook() && ImGuizmo::IsUsing())) {
 		checkMouseRay();
 		if (nearestRayHit) {
 			nearestRayHit->onSelected();
@@ -852,7 +890,24 @@ void EditorInterface::iter()
 	if (g_window->getKeyPressed(SDL_SCANCODE_R)) guizmoOperation = 1;
 	if (g_window->getKeyPressed(SDL_SCANCODE_T)) guizmoOperation = 2;
 	if (!ImGuizmo::IsUsing())
-		gzoperation = (g_window->isCtrlPressed() || guizmoOperation == 1) ? ImGuizmo::ROTATE : ((g_window->isShiftPressed() || guizmoOperation == 2) ? ImGuizmo::SCALE : ImGuizmo::TRANSLATE);
+		gzoperation = (g_window->isCtrlPressed() || guizmoOperation == 1) ? ImGuizmo::ROTATE : ((guizmoOperation == 2) ? ImGuizmo::SCALE : ImGuizmo::TRANSLATE);
+
+	// In camera mode the crosshair takes the place of the mouse, but only for the gizmo
+	static bool crosshairWasDown = false;
+	auto& io = ImGui::GetIO();
+	const ImVec2 oldMousePos = io.MousePos;
+	const bool oldMouseDown = io.MouseDown[0];
+	const float oldMouseDuration = io.MouseDownDuration[0];
+	const bool crosshairActive = g_window->isMouseLook();
+	if (crosshairActive) {
+		const bool down = g_window->getMouseDown(SDL_BUTTON_LEFT);
+		io.MousePos = ImVec2(g_window->getWidth() * 0.5f, g_window->getHeight() * 0.5f);
+		io.MouseDown[0] = down;
+		io.MouseDownDuration[0] = !down ? -1.0f : (crosshairWasDown ? 1.0f : 0.0f);
+		crosshairWasDown = down;
+	}
+	else
+		crosshairWasDown = false;
 	ImGuizmo::BeginFrame();
 	ImGuizmo::SetRect(0.0f, 0.0f, (float)g_window->getWidth(), (float)g_window->getHeight());
 
@@ -869,6 +924,29 @@ void EditorInterface::iter()
 		ImGuizmo::Manipulate(camera.viewMatrix.v, camera.projMatrix.v, (ImGuizmo::OPERATION)gzoperation, ImGuizmo::WORLD, gzmat.v, nullptr, snap);
 		if (gzmat != originalMat)
 			selection->setTransform(gzmat);
+	}
+
+	if (crosshairActive) {
+		io.MousePos = oldMousePos;
+		io.MouseDown[0] = oldMouseDown;
+		io.MouseDownDuration[0] = oldMouseDuration;
+
+		ImDrawList* draw = ImGui::GetForegroundDrawList(ImGui::GetMainViewport());
+		const float cx = std::floor(g_window->getWidth() * 0.5f), cy = std::floor(g_window->getHeight() * 0.5f);
+		for (const auto& [size, thickness, color] : { std::tuple(11.0f, 2.0f, IM_COL32(0, 0, 0, 160)), std::tuple(10.0f, 1.0f, IM_COL32(255, 255, 255, 230)) }) {
+			draw->AddRectFilled(ImVec2(cx - size, cy - thickness), ImVec2(cx + size, cy + thickness), color);
+			draw->AddRectFilled(ImVec2(cx - thickness, cy - size), ImVec2(cx + thickness, cy + size), color);
+		}
+	}
+	{
+		const char* help = crosshairActive
+			? "CAMERA MODE   Middle mouse: cursor   WASD: fly   2x W: fast   Space/Shift: up/down   Left click: select, drag"
+			: "CURSOR MODE   Middle mouse: camera   WASD: fly   2x W: fast   Space/Shift: up/down   Right mouse: look around";
+		const ImVec2 size = ImGui::CalcTextSize(help);
+		const ImVec2 pos((g_window->getWidth() - size.x) * 0.5f, g_window->getHeight() - size.y - 6.0f);
+		ImDrawList* draw = ImGui::GetBackgroundDrawList(ImGui::GetMainViewport());
+		draw->AddRectFilled(ImVec2(pos.x - 6.0f, pos.y - 3.0f), ImVec2(pos.x + size.x + 6.0f, pos.y + size.y + 3.0f), IM_COL32(0, 0, 0, 140), 3.0f);
+		draw->AddText(pos, IM_COL32(255, 255, 255, 220), help);
 	}
 
 	// Menu bar
@@ -901,6 +979,9 @@ void EditorInterface::iter()
 		ImGui::SetTooltip("Resize toolbar icons");
 	ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(respos.x + reslen * 0.5f, respos.y + reslen * 0.5f), reslen * ((toolbarIconSize >= 48.0f) ? 0.35f : 0.2f), -1);
 	ImGui::Spacing();
+	if (shell)
+		ImGui::Text("%s, FPS: %i", shell->title(), lastFps);
+	else
 #ifdef XEC_APPVEYOR
 	ImGui::Text("XXL Editor v" XEC_APPVEYOR " (" __DATE__ ") by AdrienTD, FPS %i", lastFps);
 #else
@@ -978,6 +1059,7 @@ void EditorInterface::iter()
 		ImVec2 minCorner = ImVec2(0.0f, ImGui::GetTextLineHeightWithSpacing() + 2.0f);
 		ImVec2 tbSize = ImVec2((float)g_window->getWidth(), BUTTON_SIZE + 16.0f + ImGui::GetTextLineHeightWithSpacing());
 		ImVec2 maxCorner = ImVec2(minCorner.x + tbSize.x, minCorner.y + tbSize.y);
+		ImGui::SetNextWindowViewport(ImGui::GetMainViewport()->ID);
 		ImGui::SetNextWindowPos(minCorner, ImGuiCond_Always);
 		ImGui::SetNextWindowSize(tbSize, ImGuiCond_Always);
 		ImVec4 bgndcolor = ImGui::GetStyleColorVec4(ImGuiCol_MenuBarBg);
@@ -988,6 +1070,9 @@ void EditorInterface::iter()
 		ImGui::PopStyleVar(1);
 		ImGui::PopStyleColor(1);
 		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 2.0f));
+		if (shell)
+			shell->toolbar(*this, ToolbarTools{ toolbarButton, toolbarGroupStart, toolbarGroupEnd, toolbarSeparator });
+		else {
 		toolbarGroupStart("General");
 		toolbarButton("Main", &wndShowMain, 0, "Load and save level, manage the camera and view");
 		toolbarButton("Scene graph", &wndShowSceneGraph, 1, "View the Scene Graph and manipulate the Scene Nodes\n - Add new scene nodes\n - Import/export of rendered geometry");
@@ -1048,6 +1133,7 @@ void EditorInterface::iter()
 			ImGui::EndPopup();
 		}
 		toolbarGroupEnd();
+		}
 		ImGui::PopStyleVar();
 		ImGui::End();
 	}
@@ -1114,11 +1200,176 @@ void EditorInterface::iter()
 		igwindow("Sekens (dialogue)", &wndShowSekens, [](EditorInterface* ui) { IGSekensEditor(*ui); });
 	igwindow("Object inspector", &wndShowObjInspector, [](EditorInterface* ui) { IGObjectInspector(*ui); });
 	igwindow("Animation viewer", &wndShowAnimViewer, [](EditorInterface* ui) { IGAnimationViewer(*ui); });
+	if (shell)
+		shell->windows(*this);
 
 #ifndef XEC_RELEASE
 	if (showImGuiDemo)
 		ImGui::ShowDemoWindow(&showImGuiDemo);
 #endif
+}
+
+static void showWindow(const char* name, bool& flag)
+{
+	flag = true;
+	ImGui::SetWindowCollapsed(name, false);
+	ImGui::SetWindowFocus(name);
+}
+
+void EditorInterface::goToHook(CKHook* hook)
+{
+	selectedHook = hook;
+	viewGroupInsteadOfHook = false;
+	jumpToHook = true;
+	showWindow("Hooks", wndShowHooks);
+}
+
+void EditorInterface::goToGroup(CKGroup* group)
+{
+	selectedGroup = group;
+	viewGroupInsteadOfHook = true;
+	jumpToHook = true;
+	showWindow("Hooks", wndShowHooks);
+}
+
+void EditorInterface::goToTrigger(CKTrigger* trigger)
+{
+	selectedTrigger = trigger;
+	jumpToTrigger = true;
+	showWindow("Triggers", wndShowTriggers);
+}
+
+int EditorInterface::sectorOfNode(CKSceneNode* node)
+{
+	while (node && !node->isSubclassOf<CSGSectorRoot>())
+		node = node->parent.get();
+	for (int s = 0; node && s < (int)kenv.numSectors; ++s)
+		if (kenv.sectorObjects[s].getFirst<CSGSectorRoot>() == node)
+			return s + 1;
+	return 0;
+}
+
+void EditorInterface::showOnlySector(int sector)
+{
+	shownSectors.assign(kenv.numSectors + 1, false);
+	if (sector >= 0 && sector < (int)shownSectors.size())
+		shownSectors[sector] = true;
+}
+
+// After loading: loading the same level again keeps the choice
+void EditorInterface::resetShownSectors()
+{
+	if (shownSectorsLevel == levelNum && shownSectors.size() == kenv.numSectors + 1)
+		return;
+	shownSectorsLevel = levelNum;
+	if (kenv.version == KEnvironment::KVERSION_ARTHUR)
+		showOnlySector(1);
+	else
+		shownSectors.assign(kenv.numSectors + 1, true);
+}
+
+void EditorInterface::flyToNode(CKSceneNode* node)
+{
+	camera.position = node->getGlobalMatrix().getTranslationVector() - camera.direction * 8.0f;
+	if (const int sector = sectorOfNode(node); !isSectorShown(sector))
+		showOnlySector(sector);
+}
+
+// To the object that is closest to the middle of the sector
+void EditorInterface::flyToSector(int sector)
+{
+	std::vector<std::pair<CKSceneNode*, Vector3>> nodes;
+	Vector3 middle(0.0f, 0.0f, 0.0f);
+	for (auto& hkclass : kenv.levelObjects.categories[CKHook::CATEGORY].type)
+		for (CKObject* obj : hkclass.objects)
+			if (CKHook* hook = obj->dyncast<CKHook>(); hook && hook->node.bound && hook->node.get() && sectorOfNode(hook->node.get()) == sector) {
+				nodes.push_back({ hook->node.get(), hook->node->getGlobalMatrix().getTranslationVector() });
+				middle += nodes.back().second;
+			}
+	if (!nodes.empty()) {
+		middle = middle * (1.0f / nodes.size());
+		flyToNode(std::min_element(nodes.begin(), nodes.end(), [&](auto& a, auto& b) { return (a.second - middle).sqlen3() < (b.second - middle).sqlen3(); })->first);
+	}
+	else if (sector >= 1 && sector <= (int)kenv.numSectors)
+		if (CKMeshKluster* kluster = kenv.sectorObjects[sector - 1].getFirst<CKMeshKluster>())
+			for (auto& ground : kluster->grounds)
+				if (!ground->vertices.empty()) {
+					camera.position = ground->vertices[0] - camera.direction * 8.0f;
+					break;
+				}
+}
+
+void EditorInterface::IGSectorSelector()
+{
+	const int count = (int)shownSectors.size() - 1;
+	if (count < 1)
+		return;
+	ImGui::PushID("SectorSelector");
+	const float right = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
+	const ImVec2 size(26.0f, 22.0f);
+	for (int sector = 1; sector <= count; ++sector) {
+		ImGui::PushID(sector);
+		if (sector > 1 && ImGui::GetItemRectMax().x + ImGui::GetStyle().ItemSpacing.x + size.x < right)
+			ImGui::SameLine();
+		const bool on = shownSectors[sector];
+		ImGui::PushStyleColor(ImGuiCol_Button, on ? 0xFF3C9C3C : 0xFF403830);
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, on ? 0xFF50B850 : 0xFF605850);
+		ImGui::PushStyleColor(ImGuiCol_Text, on ? 0xFFFFFFFF : 0xFFA0A0A0);
+		if (ImGui::Button(std::to_string(sector).c_str(), size))
+			shownSectors[sector] = !on;
+		ImGui::PopStyleColor(3);
+		if (ImGui::IsItemHovered()) {
+			// The level designers described the sectors in the names of their trigger groups: "S02_Secteur_02 - arthur apprend le moustik"
+			std::string description;
+			if (kenv.hasClass<CKTriggerDomain>())
+				for (CKObject* domain : kenv.levelObjects.getClassType<CKTriggerDomain>().objects) {
+					const std::string name = kenv.getObjectName(domain);
+					if (name.starts_with(fmt::format("S{:02}_", sector)) && (name.find("ecteur") != name.npos))
+						if (const size_t dash = name.find(" - "); dash != name.npos) {
+							const std::string& english = EditorUI::EnglishNames::translate(kenv, name.c_str());
+							const size_t englishDash = english.find(" - ");
+							description = "\n" + (englishDash != english.npos ? english.substr(englishDash + 3) : name.substr(dash + 3, name.find(" (") - dash - 3));
+							break;
+						}
+				}
+			ImGui::SetTooltip("Sector %i%s\n\nClick: show or hide it\nRight-click: more", sector, description.c_str());
+		}
+		if (ImGui::BeginPopupContextItem("menu")) {
+			if (ImGui::MenuItem(fmt::format("Show only sector {}", sector).c_str()))
+				showOnlySector(sector);
+			if (ImGui::MenuItem(fmt::format("Show only sector {} and fly there", sector).c_str())) {
+				showOnlySector(sector);
+				flyToSector(sector);
+			}
+			ImGui::EndPopup();
+		}
+		ImGui::PopID();
+	}
+	if (ImGui::GetItemRectMax().x + 60.0f < right)
+		ImGui::SameLine();
+	const bool all = std::find(shownSectors.begin() + 1, shownSectors.end(), false) == shownSectors.end();
+	ImGui::BeginDisabled(all);
+	if (ImGui::Button("All", ImVec2(36.0f, size.y)))
+		shownSectors.assign(count + 1, true);
+	ImGui::EndDisabled();
+	ImGui::SetItemTooltip("Show the whole level. Sectors contain rough copies of each other, which can cover the real places.");
+	ImGui::PopID();
+}
+
+bool EditorInterface::goToHookOfNode(CKSceneNode* node)
+{
+	for (; node && !node->isSubclassOf<CSGSectorRoot>() && !node->isSubclassOf<CSGRootNode>(); node = node->parent.get()) {
+		for (auto& hkclass : kenv.levelObjects.categories[CKHook::CATEGORY].type) {
+			for (CKObject* obj : hkclass.objects) {
+				CKHook* hook = obj->dyncast<CKHook>();
+				if (hook && hook->node.bound && hook->node.get() == node) {
+					goToHook(hook);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
 }
 
 void EditorInterface::render()
@@ -1145,16 +1396,14 @@ void EditorInterface::render()
 	if (showNodes && kenv.hasClass<CSGSectorRoot>() && kenv.hasClass<CKGeometry>()) {
 		CSGSectorRoot *rootNode = kenv.levelObjects.getObject<CSGSectorRoot>(0);
 		bool isXXL2 = kenv.version >= 2;
-		DrawSceneNode(rootNode, camera.sceneMatrix, gfx, progeocache, &protexdict, clm, showTextures, showInvisibleNodes, showClones, nodeCloneIndexMap, isXXL2);
-		int showingStream = showingSector - 1;
-		if (showingStream < 0) {
+		DrawSceneNode(rootNode, camera.sceneMatrix, gfx, progeocache, &protexdict, clm, showTextures, showInvisibleNodes, showClones, showBackgrounds, nodeCloneIndexMap, isXXL2);
+		{
 			for (int str = 0; str < (int)kenv.numSectors; str++) {
+				if (!isSectorShown(str + 1))
+					continue;
 				CSGSectorRoot * strRoot = kenv.sectorObjects[str].getObject<CSGSectorRoot>(0);
-				DrawSceneNode(strRoot, camera.sceneMatrix, gfx, progeocache, &str_protexdicts[str], clm, showTextures, showInvisibleNodes, showClones, nodeCloneIndexMap, isXXL2);
+				DrawSceneNode(strRoot, camera.sceneMatrix, gfx, progeocache, &str_protexdicts[str], clm, showTextures, showInvisibleNodes, showClones, showBackgrounds, nodeCloneIndexMap, isXXL2);
 			}
-		} else if(showingStream < (int)kenv.numSectors) {
-			CSGSectorRoot * strRoot = kenv.sectorObjects[showingStream].getObject<CSGSectorRoot>(0);
-			DrawSceneNode(strRoot, camera.sceneMatrix, gfx, progeocache, &str_protexdicts[showingStream], clm, showTextures, showInvisibleNodes, showClones, nodeCloneIndexMap, isXXL2);
 		}
 	}
 
@@ -1291,14 +1540,10 @@ void EditorInterface::render()
 	if (kenv.hasClass<CKBeaconKluster>()) {
 		for (CKBeaconKluster *bk = kenv.levelObjects.getFirst<CKBeaconKluster>(); bk; bk = bk->nextKluster.get())
 			drawBeaconKluster(bk);
-		int showingStream = showingSector - 1;
-		if(showingStream < 0)
-			for (auto &str : kenv.sectorObjects)
-				for (CKBeaconKluster *bk = str.getFirst<CKBeaconKluster>(); bk; bk = bk->nextKluster.get())
+		for (int str = 0; str < (int)kenv.numSectors; str++)
+			if (isSectorShown(str + 1))
+				for (CKBeaconKluster *bk = kenv.sectorObjects[str].getFirst<CKBeaconKluster>(); bk; bk = bk->nextKluster.get())
 					drawBeaconKluster(bk);
-		else if(showingStream < (int)kenv.numSectors)
-			for (CKBeaconKluster *bk = kenv.sectorObjects[showingStream].getFirst<CKBeaconKluster>(); bk; bk = bk->nextKluster.get())
-				drawBeaconKluster(bk);
 	}
 
 	if (showSasBounds && kenv.hasClass<CKSas>()) {
@@ -1328,14 +1573,10 @@ void EditorInterface::render()
 		};
 		for (CKObject* obj : kenv.levelObjects.getClassType<CGround>().objects)
 			drawGroundBounds(obj->cast<CGround>());
-		int showingStream = showingSector - 1;
-		if (showingStream < 0)
-			for (auto &str : kenv.sectorObjects)
-				for (CKObject *obj : str.getClassType<CGround>().objects)
+		for (int str = 0; str < (int)kenv.numSectors; str++)
+			if (isSectorShown(str + 1))
+				for (CKObject *obj : kenv.sectorObjects[str].getClassType<CGround>().objects)
 					drawGroundBounds(obj->cast<CGround>());
-		else if(showingStream < (int)kenv.numSectors)
-			for (CKObject *obj : kenv.sectorObjects[showingStream].getClassType<CGround>().objects)
-				drawGroundBounds(obj->cast<CGround>());
 	}
 
 	if (showGrounds && kenv.hasClass<CGround>()) {
@@ -1348,7 +1589,7 @@ void EditorInterface::render()
 		};
 
 		for (int sectorIndex = 0; sectorIndex <= kenv.numSectors; ++sectorIndex) {
-			if (sectorIndex == 0 || showingSector == 0 || sectorIndex == showingSector) {
+			if (isSectorShown(sectorIndex)) {
 				auto& objlist = (sectorIndex == 0) ? kenv.levelObjects : kenv.sectorObjects[sectorIndex - 1];
 				for (const auto& gnd : objlist.getClassType<CGround>().objects) {
 					drawGround(gnd->cast<CGround>());
@@ -1377,7 +1618,7 @@ void EditorInterface::render()
 				}
 				};
 			for (int sectorIndex = 0; sectorIndex <= kenv.numSectors; ++sectorIndex) {
-				if (sectorIndex == 0 || showingSector == 0 || sectorIndex == showingSector) {
+				if (isSectorShown(sectorIndex)) {
 					for (const auto& wall : kenv.levelObjects.getFirst<CKLevel>()->sectors[sectorIndex]->meshKluster->walls) {
 						drawWall(wall.get());
 					}
@@ -1462,7 +1703,7 @@ void EditorInterface::render()
 	if (kenv.version >= KEnvironment::KVERSION_XXL2 && showSquadBoxes) {
 		if (auto* grpEnemy = getX2PlusEnemyGroup()) {
 			for (int str = 0; str <= kenv.numSectors; ++str) {
-				if (str == showingSector || str == 0 || showingSector == 0) {
+				if (isSectorShown(str)) {
 					for (CKGroup* fightZoneBp = grpEnemy->fightZoneGroups[str]->childGroup.get(); fightZoneBp; fightZoneBp = fightZoneBp->nextGroup.get()) {
 						auto* fightZone = fightZoneBp->cast<GameX2::CKGrpFightZone>();
 						drawBox(fightZone->zonePos1 - fightZone->zoneSize1 * 0.5f, fightZone->zonePos1 + fightZone->zoneSize1 * 0.5f, 0xFFFF4080);
@@ -1711,8 +1952,7 @@ void EditorInterface::render()
 			int strid = -2;
 			for (CKObject* osector : kenv.levelObjects.getClassType<CKSectorDetector>().objects) {
 				++strid;
-				int showingStream = showingSector - 1;
-				if (!(showingStream < 0 || strid == -1 || strid == showingStream))
+				if (!isSectorShown(strid + 1))
 					continue;
 				gfx->setTransformMatrix(camera.sceneMatrix);
 				CKSectorDetector* sector = osector->cast<CKSectorDetector>();
@@ -1920,12 +2160,18 @@ void EditorInterface::IGMain()
 		ImGui::TextDisabled("nothing selected");
 	}
 	ImGui::Separator();
-	ImGui::InputInt("Show sector", &showingSector);
+	ImGui::TextUnformatted("Sectors:");
+	IGSectorSelector();
 	ImGui::Checkbox("Scene nodes", &showNodes); ImGui::SameLine();
 	ImGui::Checkbox("Textures", &showTextures); ImGui::SameLine();
 	ImGui::Checkbox("Alpha clip", &enableAlphaClip);
 	ImGui::Checkbox("Invisible nodes", &showInvisibleNodes); ImGui::SameLine();
 	ImGui::Checkbox("Clone nodes", &showClones);
+	if (kenv.hasClass<CSGBkgRootNode>()) {
+		ImGui::Checkbox("Far background", &showBackgrounds);
+		if (ImGui::IsItemHovered())
+			ImGui::SetTooltip("Sky and scenery that is far away in the game.\nThe editor shows it inside the level, so it is hidden at first.");
+	}
 	ImGui::Checkbox("Beacons", &showBeacons); ImGui::SameLine();
 	ImGui::Checkbox("Beacon kluster bounds", &showBeaconKlusterBounds); //ImGui::SameLine();
 	ImGui::Checkbox("Grounds", &showGrounds); ImGui::SameLine();
@@ -1961,6 +2207,8 @@ void EditorInterface::IGLocaleEditor()
 void EditorInterface::checkNodeRayCollision(CKSceneNode * node, const Vector3 &rayDir, const Matrix &matrix)
 {
 	for(; node; node = node->next.get()) {
+		if (!showBackgrounds && node->isSubclassOf<CSGBkgRootNode>())
+			continue;
 		Matrix nodeTransform = node->transform;
 		nodeTransform.m[0][3] = nodeTransform.m[1][3] = nodeTransform.m[2][3] = 0.0f;
 		nodeTransform.m[3][3] = 1.0f;
@@ -2096,12 +2344,9 @@ void EditorInterface::checkMouseRay()
 	};
 
 	checkOnSector(kenv.levelObjects);
-	int showingStream = showingSector - 1;
-	if (showingStream < 0)
-		for (auto &str : kenv.sectorObjects)
-			checkOnSector(str);
-	else if (showingStream < (int)kenv.numSectors)
-		checkOnSector(kenv.sectorObjects[showingStream]);
+	for (int str = 0; str < (int)kenv.numSectors; str++)
+		if (isSectorShown(str + 1))
+			checkOnSector(kenv.sectorObjects[str]);
 
 	// Squads
 	if (showSquadChoreos && kenv.hasClass<CKGrpEnemy>()) {
@@ -2142,7 +2387,7 @@ void EditorInterface::checkMouseRay()
 	if (showSquadChoreos) {
 		if (auto* grpEnemy = getX2PlusEnemyGroup()) {
 			for (int sectorIndex = 0; sectorIndex <= kenv.numSectors; ++sectorIndex) {
-				if (sectorIndex == 0 || showingSector == 0 || sectorIndex == showingSector) {
+				if (isSectorShown(sectorIndex)) {
 					auto* fightZoneRoot = grpEnemy->fightZoneGroups.at(sectorIndex).get();
 					for (CKGroup* grp1 = fightZoneRoot->childGroup.get(); grp1; grp1 = grp1->nextGroup.get()) {
 						if (auto* fightZone = grp1->dyncast<GameX2::CKGrpFightZone>()) {
@@ -2250,10 +2495,9 @@ void EditorInterface::checkMouseRay()
 	// XXL2 Detectors
 	if (showDetectors && kenv.hasClass<CKSectorDetector>()) {
 		int strid = -2;
-		int showingStream = showingSector - 1;
 		for (CKObject* osector : kenv.levelObjects.getClassType<CKSectorDetector>().objects) {
 			++strid;
-			if (!(showingStream < 0 || strid == -1 || strid == showingStream))
+			if (!isSectorShown(strid + 1))
 				continue;
 			CKSectorDetector* sector = osector->cast<CKSectorDetector>();
 			for (auto& detector : sector->sdDetectors) {

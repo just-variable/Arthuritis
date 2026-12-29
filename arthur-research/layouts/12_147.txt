@@ -1,0 +1,23 @@
+class 12 147
+# Sparks settings
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+f32 unk5
+str texture
+u8 unkA
+repeat 12
+  f32 valueA
+end
+u8 unkB
+repeat 19
+  f32 valueB
+end
+repeat 4
+  u8 red
+  u8 green
+  u8 blue
+  u8 alpha
+end
+u8 unkC
+u8 unkD

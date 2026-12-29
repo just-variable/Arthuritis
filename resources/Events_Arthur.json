@@ -1,0 +1,381 @@
+{
+	"classes": [
+		{
+			"category": 12,
+			"id": 163,
+			"name": "CKTriggerDomain",
+			"events": [
+				{
+					"id": "2200",
+					"name": "Switch on this group of triggers (probably)"
+				},
+				{
+					"id": "2201",
+					"name": "Switch off this group of triggers (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 160,
+			"name": "CKDetectorEvent",
+			"events": [
+				{
+					"id": "1100",
+					"name": "Switch on detector (probably)"
+				},
+				{
+					"id": "1101",
+					"name": "Switch off detector (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 8,
+			"name": "CKCameraSector",
+			"events": [
+				{
+					"id": "0700",
+					"name": "Switch on camera zone (probably)"
+				},
+				{
+					"id": "0701",
+					"name": "Switch off camera zone (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 187,
+			"name": "CKMusicPlayList",
+			"events": [
+				{
+					"id": "0100",
+					"name": "Play music (probably)"
+				},
+				{
+					"id": "0101",
+					"name": "Stop music (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 2,
+			"name": "CKPFGraphTransition",
+			"events": [
+				{
+					"id": "0A00",
+					"name": "Open this path for characters (probably)"
+				},
+				{
+					"id": "0A01",
+					"name": "Close this path for characters (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 101,
+			"name": "CKHkDoor",
+			"events": [
+				{
+					"id": "0996",
+					"name": "Open door"
+				},
+				{
+					"id": "0997",
+					"name": "Close door"
+				}
+			],
+			"properties": {
+				"ckhdUnk0": "Opening distance",
+				"ckhdNonFinalFloat": "Speed (opening and closing)",
+				"ckhdUnk3": "Sounds",
+				"ckhdGround": "Ground (barrier, probably)",
+				"ckhdUnk6": "Second leaf",
+				"ckhdUnk9": {
+					"name": "Opening",
+					"elbName": "Ouverture"
+				},
+				"ckhdUnk10": {
+					"name": "Closing",
+					"elbName": "Fermeture"
+				}
+			}
+		},
+		{
+			"category": 2,
+			"id": 233,
+			"name": "CKHkPlatform",
+			"events": [
+				{
+					"id": "099E",
+					"name": "Switch off platform (probably)"
+				},
+				{
+					"id": "099F",
+					"name": "Switch on platform (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 4,
+			"name": "CKSector",
+			"events": [
+				{
+					"id": "1200",
+					"name": "Load sector (probably)"
+				},
+				{
+					"id": "1201",
+					"name": "Safety step after loading the sector (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 37,
+			"name": "CKCinematicScene",
+			"events": [
+				{
+					"id": "0500",
+					"name": "Start cutscene (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 61,
+			"name": "CKSekens",
+			"events": [
+				{
+					"id": "2701",
+					"name": "Start dialogue (probably)"
+				}
+			]
+		},
+		{
+			"category": 1,
+			"id": 3,
+			"name": "CKSrvCamera",
+			"events": [
+				{
+					"id": "0603",
+					"name": "Shake camera (probably)"
+				}
+			]
+		},
+		{
+			"category": 4,
+			"id": 5,
+			"name": "Group of the heroes",
+			"events": [
+				{
+					"id": "0C07",
+					"name": "Prepare heroes for a cutscene (probably)"
+				},
+				{
+					"id": "0C08",
+					"name": "Give control back after a cutscene (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 21,
+			"name": "CKHkPressionStone",
+			"properties": {
+				"ckhpsUnk9": "Sounds",
+				"ckhpsUnk10": {
+					"name": "Pressed",
+					"elbName": "Activation"
+				},
+				"ckhpsUnk12": {
+					"name": "Pressed by a hero",
+					"elbName": "Activation par un héros"
+				},
+				"ogEvent4": {
+					"name": "Pressed by a mechanism",
+					"elbName": "Activation par un mécanisme"
+				},
+				"ogEvent5": {
+					"name": "Released",
+					"elbName": "Désactivation"
+				}
+			}
+		},
+		{
+			"category": 4,
+			"id": 24,
+			"name": "CKGrpSquad",
+			"events": [
+				{
+					"id": "0D00",
+					"name": "Switch squad to state number",
+					"parameter": "State number"
+				},
+				{
+					"id": "0D02",
+					"name": "Use list of respawn times number (probably)",
+					"parameter": "List number"
+				},
+				{
+					"id": "0D07",
+					"name": "Remove the enemies of this squad (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 26,
+			"name": "CKGameModule",
+			"events": [
+				{
+					"id": "0200",
+					"name": "Mark game step as finished or not finished (probably)",
+					"parameter": "Finished"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 208,
+			"name": "CKHkMovableCharacter",
+			"events": [
+				{
+					"id": "0496",
+					"name": "Switch on (1) or off (0) (probably)",
+					"parameter": "On"
+				},
+				{
+					"id": "0497",
+					"name": "Start moving (probably)"
+				},
+				{
+					"id": "0498",
+					"name": "Show (1) or hide (0) (probably)",
+					"parameter": "Visible"
+				},
+				{
+					"id": "0499",
+					"name": "Back to the start of its path (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 35,
+			"name": "CKGameSpawnPoint",
+			"events": [
+				{
+					"id": "0202",
+					"name": "Make this the current start point"
+				},
+				{
+					"id": "0203",
+					"name": "Travel to this start point (loads its level)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 106,
+			"name": "CKExplosionFxData",
+			"events": [
+				{
+					"id": "1B00",
+					"name": "Play this effect at an object (probably)",
+					"parameter": "Object"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 131,
+			"name": "CKParticlesFx",
+			"events": [
+				{
+					"id": "1B01",
+					"name": "Play these particles at an object (probably)",
+					"parameter": "Object"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 251,
+			"name": "CKHkParticlesSequencer",
+			"events": [
+				{
+					"id": "0900",
+					"name": "Play particle sequence number (probably)",
+					"parameter": "Sequence number"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 64,
+			"name": "CKHkLinkedBeacon",
+			"events": [
+				{
+					"id": "099F",
+					"name": "Switch on this beacon (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 11,
+			"name": "CKHkFlyingVehicle",
+			"events": [
+				{
+					"id": "0928",
+					"name": "Set speed to number in its speed list (probably)",
+					"parameter": "Speed number"
+				}
+			]
+		},
+		{
+			"category": 4,
+			"id": 94,
+			"name": "CKGrpEnemy",
+			"events": [
+				{
+					"id": "1305",
+					"name": "Fight mode on (1) or off (0) (probably)",
+					"parameter": "On"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 171,
+			"name": "CKSound",
+			"events": [
+				{
+					"id": "0100",
+					"name": "Play this sound (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 102,
+			"name": "CKHkCrumblyZone",
+			"events": [
+				{
+					"id": "0901",
+					"name": "Destroy it (probably)"
+				},
+				{
+					"id": "099E",
+					"name": "Remove it without a show (probably)"
+				}
+			]
+		}
+	]
+}

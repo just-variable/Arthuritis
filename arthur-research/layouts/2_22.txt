@@ -1,0 +1,12 @@
+class 2 22
+# Camera beacon
+use base/hook.txt
+u8 unk18
+u8 unk19
+ref unk1A 12 197
+vec3 position
+f32 cosAngle
+u8 unk2E
+f32 unk2F
+event event1
+event event2

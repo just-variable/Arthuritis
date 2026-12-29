@@ -1,0 +1,32 @@
+class 6 50
+# Particle sequence. GameClasses/CKGameX2.cpp CKParticlesSequencerCpnt
+u16 nodeCount
+u16 emitterCount
+repeat nodeCount
+  ref particleNode 11 19
+end
+repeat emitterCount
+  u8 emitUnk3
+  f32 emitUnk4
+  u16 frameCount
+  u16 partCount
+  repeat frameCount
+    f32 frameTime
+    f32 frameUnk1   # 0 or -0.0, so a float. The editor calls it "colorPerhaps"
+    f32 frameUnk
+  end
+  repeat partCount
+    ref part 11 19
+    repeat frameCount
+      u32 partFrame
+    end
+    repeat 4
+      vec3 partMatrixRow
+      u32 partMatrixJunk
+    end
+  end
+  repeat 4
+    vec3 matrixRow
+    u32 matrixJunk
+  end
+end

@@ -1,0 +1,6 @@
+class 6 53
+# List of dialogues (sekens)
+u32 count
+repeat count
+  ref sekens 12 61
+end

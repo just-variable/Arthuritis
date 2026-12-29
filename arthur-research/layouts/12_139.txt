@@ -1,0 +1,8 @@
+class 12 139
+# CKCombiner - Logic combiner object
+# Some children are CKCombiner (12,139), some are CKComparator (12,140)
+u32 unk0
+u32 count
+repeat count
+  ref child
+end

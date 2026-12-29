@@ -1,0 +1,32 @@
+class 12 106
+# Explosion effect settings
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+f32 unk5
+f32 unk9
+f32 unk13
+f32 unk17
+ref sounds 9 4
+ref unkRef25 12 51
+u8 unk29
+u32 partCount
+repeat partCount
+  u32 kind
+  if kind == 0
+    repeat 6
+      f32 unkA
+    end
+    u32 particleCount
+    u32 unkB
+    repeat 17
+      f32 unkC
+    end
+  end
+  if kind == 1
+    u32 particleCount1
+    repeat 9
+      f32 unkD
+    end
+  end
+end

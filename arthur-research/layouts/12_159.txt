@@ -1,0 +1,3 @@
+class 12 159
+# Node effect: always an empty link
+ref node

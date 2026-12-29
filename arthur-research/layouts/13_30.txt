@@ -1,0 +1,11 @@
+class 13 30
+# Animated part of a menu
+str name
+ref flashUi 13 27
+i32 frame
+u8 unkA
+u32 count
+repeat count
+  u8 unkB
+  str path
+end

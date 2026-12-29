@@ -1,0 +1,157 @@
+class 2 63
+# Flying creature with moving platforms (PFa3 volante)
+use base/hook.txt
+ref unk18 9 1
+ref unk1C 9 4
+ref unk20 9 1
+ref unk24 9 1
+ref unk28 9 1
+ref unk2C 12 173
+ref unk30 12 173
+ref unk34 12 173
+ref unk38 12 173
+ref unk3C 12 173
+ref unk40 12 173
+ref unk44 12 173
+ref unk48 12 173
+ref unk4C 12 173
+u8 unk50
+repeat unk50
+  ref partRef 12 18
+  ref partNode 11 3
+end
+ref unkA0 11 3
+repeat 4
+  event events
+end
+ref unk8D
+ref unk91 12 23
+ref unk95 11 9
+ref unk99 11 21
+ref unk9D 12 19
+ref unkA1 12 19
+ref unkA5 12 19
+ref unkA9 12 173
+f32 unkAD
+f32 unkB1
+ref unkB5 7 1
+f32 unkB9
+f32 unkBD
+f32 unkC1
+f32 unkC5
+u32 unkC9
+u32 unkCD
+f32 unkD1
+f32 unkD5
+f32 unkD9
+ref unkDD 11 8
+ref unkE1 11 3
+ref unkE5 11 3
+ref unkE9 11 3
+ref unkED 11 3
+ref unkF1 11 3
+ref unkF5 11 3
+ref unkF9 12 173
+ref unkFD 12 173
+ref unk101 12 173
+ref unk105 12 173
+ref unk109 12 173
+ref unk10D 12 173
+ref unk111 12 173
+ref unk115 12 173
+ref unk119 12 173
+ref unk11D 12 173
+ref unk121 12 173
+ref unk125 12 173
+f32 unk129
+f32 unk12D
+f32 unk131
+f32 unk135
+u8 unk139
+f32 unk13A
+f32 unk13E
+f32 unk142
+f32 unk146
+f32 unk14A
+f32 unk14E
+f32 unk152
+f32 unk156
+u32 unk15A
+f32 unk15E
+f32 unk162
+f32 unk166
+u32 unk16A
+u32 unk16E
+f32 unk172
+f32 unk176
+f32 unk17A
+f32 unk17E
+f32 unk182
+f32 unk186
+u32 unk18A
+f32 unk18E
+f32 unk192
+f32 unk196
+ref unk19A 6 18
+ref unk19E 6 53
+f32 unk1A2
+f32 unk1A6
+f32 unk1AA
+f32 unk1AE
+f32 unk1B2
+f32 unk1B6
+f32 unk1BA
+f32 unk1BE
+f32 unk1C2
+f32 unk1C6
+f32 unk1CA
+f32 unk1CE
+f32 unk1D2
+f32 unk1D6
+f32 unk1DA
+f32 unk1DE
+ref unk1E2 11 19
+u32 unk1E6
+ref unk1EA
+ref unk1EE 12 31
+ref unk1F2
+ref unk1F6
+ref unk1FA
+ref unk1FE
+ref unk202
+ref unk206
+ref unk20A
+ref unk20E
+ref unk212
+ref unk216
+ref unk21A
+ref unk21E
+ref unk222
+ref unk226
+ref unk22A
+ref unk22E
+ref unk232
+ref unk236
+ref unk23A
+ref unk23E
+ref unk242
+ref unk246
+ref unk24A
+ref unk24E
+ref unk252
+ref unk256
+ref unk25A
+ref unk25E
+ref unk262
+ref unk266
+ref unk26A
+f32 unk26E
+f32 unk272
+f32 unk276
+f32 unk27A
+f32 unk27E
+f32 unk282
+f32 unk286
+f32 unk28A
+u8 unk28E
+ref unk28F 11 3

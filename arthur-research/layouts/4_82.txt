@@ -1,0 +1,6 @@
+class 4 82
+# Group of the water drops
+use base/group.txt
+ref component 6 33
+u32 unk28
+u32 unk2C

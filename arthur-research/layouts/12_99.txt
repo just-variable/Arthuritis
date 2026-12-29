@@ -1,0 +1,9 @@
+class 12 99
+# Root of the (12,107) tree
+repeat 4
+  ref child 12
+end
+i32 centerX
+i32 centerZ
+u32 halfSizeX
+u32 halfSizeZ

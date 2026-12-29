@@ -1,0 +1,10 @@
+class 12 114
+# Place of a Mul-Mul (only one, an empty placeholder)
+str name
+u32 unkId
+u32 unk4
+ref unkRef8
+ref unkRef12
+ref unkRef16
+vec3 unk20
+ref unkRef32

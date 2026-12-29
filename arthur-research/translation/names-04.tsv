@@ -1,0 +1,205 @@
+BCha_step 49c A8	BCha_step 49c A8
+BCha_step 49c A9	BCha_step 49c A9
+BCha_step 49c B8	BCha_step 49c B8
+BCha_step 49c B9	BCha_step 49c B9
+BCha_step 49c S8	BCha_step 49c S8
+BCha_step 49c S9	BCha_step 49c S9
+BCha_trou_selenia	BCha_hole_selenia
+BCha_varappe_Beta_01 - Double Saut 02	BCha_climbing_Beta_01 - Double Jump 02
+BCha_varappe_Beta_02 - Double Saut 02	BCha_climbing_Beta_02 - Double Jump 02
+BCha_varappe_Beta_03 - Se lacher	BCha_climbing_Beta_03 - Let Go
+BCha_varappe_Beta_04 - Se lacher oups	BCha_climbing_Beta_04 - Let Go oops
+BCha_varappe_Beta_05 - Deplacement	BCha_climbing_Beta_05 - Movement
+BCha_varappe_Beta_06 - Saut latteral	BCha_climbing_Beta_06 - Lateral Jump
+BCha_varappe_Beta_07 - Saut latteral OK	BCha_climbing_Beta_07 - Lateral Jump OK
+BCha_varappe_Sel	BCha_climbing_Sel
+Balise - Attente (go on) - après le brin d'herbe	Beacon - Waiting (go on) - after the grass blade
+Balise - Attente (mauvais chemin) - après le brin d'herbe	Beacon - Waiting (wrong path) - after the grass blade
+Balise - P1_02_02_12 (saut longueur, échec)	Beacon - P1_02_02_12 (length jump, failure)
+Balise - P1_02_02_24 - Arthur en position	Beacon - P1_02_02_24 - Arthur in position
+Balise Chainée - passe pollen arthur	Chained Beacon - passes pollen arthur
+Balise Step02 - Attente - sas01-02, avant escalier	Beacon Step02 - Waiting - airlock01-02, before staircase
+Balise Step04 - Attente - sas01-02, en haut escalier	Beacon Step04 - Waiting - airlock01-02, at top of staircase
+Balise Step04 - Attente - sas01-02, en haut escalier (sequence wait)	Beacon Step04 - Waiting - airlock01-02, at top of staircase (sequence wait)
+Balise Step04_B02 - Attente - sas01-02, avant sect02	Beacon Step04_B02 - Waiting - airlock01-02, before sect02
+Balise Step04_B03 - Attente - avant bifurcation	Beacon Step04_B03 - Waiting - before fork
+Balise Step04_B04 - P1_02_02_04_J_AIDE - après bifurcation	Beacon Step04_B04 - P1_02_02_04_J_HELP - after fork
+Balise Step04_B05 - Attente - avant simple saut	Beacon Step04_B05 - Waiting - before simple jump
+Balise Step06 - Attente - après simple saut	Beacon Step06 - Waiting - after simple jump
+Balise Step07 - Attente / P1_02_02_09_J_AIDE (double saut, part05)	Beacon Step07 - Waiting / P1_02_02_09_J_HELP (double jump, part05)
+Balise Step08_B01 - Attente - après double saut	Beacon Step08_B01 - Waiting - after double jump
+Balise Step10 - Attente - après saut longueur	Beacon Step10 - Waiting - after length jump
+Balise Step12 - Attente - après saut vide	Beacon Step12 - Waiting - after void jump
+Balise Step13 - P1_02_02_14_J_AIDE_RWRD (saut vide, échec)	Beacon Step13 - P1_02_02_14_J_HELP_RWRD (void jump, failure)
+Balise Step14 - Attente - dalle/porte	Beacon Step14 - Waiting - slab/door
+Balise Step16_B05 - Attente - à coté de la barre	Beacon Step16_B05 - Waiting - beside the bar
+Balise Step18_B05 - Attente - barre, après explication "descente01"	Beacon Step18_B05 - Waiting - bar, after explanation "descent01"
+Balise Step18_B05 - Attente - barre, après explication "descente02"	Beacon Step18_B05 - Waiting - bar, after explanation "descent02"
+Balise Step18_B05 - P1_02_02_20 (barre, descente01)	Beacon Step18_B05 - P1_02_02_20 (bar, descent01)
+Balise Step18_B05 - P1_02_02_20 (barre, descente02)	Beacon Step18_B05 - P1_02_02_20 (bar, descent02)
+Balise Step19_B06 - P1_02_02_22 (barre, fin02)	Beacon Step19_B06 - P1_02_02_22 (bar, end02)
+Balise Step20_B07- Attente - après brin d'herbe	Beacon Step20_B07- Waiting - after grass blade
+Balise Step23_B09 - P1_02_02_24 (2 dalles, fin)	Beacon Step23_B09 - P1_02_02_24 (2 slabs, end)
+Balise Step24_B09	Beacon Step24_B09
+Balise Step24_B10	Beacon Step24_B10
+Balise Step24_B11	Beacon Step24_B11
+Balise Step24_B13 - tour gratuit PO	Beacon Step24_B13 - free tower PO
+Balise Step24_B14 - tour gratuit PO	Beacon Step24_B14 - free tower PO
+Balise Step24_B15 - tour gratuit PO	Beacon Step24_B15 - free tower PO
+Balise Step24_B16 - tour gratuit PO	Beacon Step24_B16 - free tower PO
+Balise Step24_B17 - tour gratuit PO	Beacon Step24_B17 - free tower PO
+Balise Step24_B18 - tour gratuit PO	Beacon Step24_B18 - free tower PO
+Balise Step28_B23 (dalle droite)	Beacon Step28_B23 (right slab)
+Balise Step28_B23 (dalle gauche)	Beacon Step28_B23 (left slab)
+Balise Step28_B23 (speech)	Beacon Step28_B23 (speech)
+Balise Step30_B24	Beacon Step30_B24
+Balise Step30_B25	Beacon Step30_B25
+Balise Step32_B26	Beacon Step32_B26
+Balise Step32_B27	Beacon Step32_B27
+Balise Step32_B28	Beacon Step32_B28
+Balise Step32_B29	Beacon Step32_B29
+Balise Step34_B30	Beacon Step34_B30
+Balise Step35_B32	Beacon Step35_B32
+Balise Step36_B33	Beacon Step36_B33
+Balise Step38_B36	Beacon Step38_B36
+Balise Step42_B37	Beacon Step42_B37
+Balise Step42_B38	Beacon Step42_B38
+Balise Step42_B39	Beacon Step42_B39
+Balise Step42_B40	Beacon Step42_B40
+Balise Step44_B41	Beacon Step44_B41
+Balise Step44_B42	Beacon Step44_B42
+Balise arthur	Beacon arthur
+Balise attente en bas arthur	Beacon waiting at bottom arthur
+Balise attente en bas betameche	Beacon waiting at bottom betameche
+Balise attente en bas sélénia	Beacon waiting at bottom sélénia
+Balise betameche	Beacon betameche
+Balise chainée - Scolopendre_fuite_Arthur	Beacon chained - Centipede_flee_arthur
+Balise chainée - Scolopendre_fuite_Betameche	Beacon chained - Centipede_flee_betameche
+Balise chainée - Scolopendre_fuite_Selenia	Beacon chained - Centipede_flee_sélénia
+Balise chainée - betameche pollen	Beacon chained - betameche pollen
+Balise chainée - passe pollen bétamèche	Beacon chained - pass pollen bétamèche
+Balise chainée - passe pollen sélénia	Chained beacon - pass pollen sélénia
+Balise chainée - pollen - arthur 01	Chained beacon - pollen - arthur 01
+Balise chainée - pollen - arthur 02	Chained beacon - pollen - arthur 02
+Balise chainée - pollen - arthur 03	Chained beacon - pollen - arthur 03
+Balise chainée - pollen - arthur 04	Chained beacon - pollen - arthur 04
+Balise chainée - pollen - arthur 05	Chained beacon - pollen - arthur 05
+Balise chainée - pollen - betameche 01	Chained beacon - pollen - betameche 01
+Balise chainée - pollen - betameche 02	Chained beacon - pollen - betameche 02
+Balise chainée - pollen - betameche 03	Chained beacon - pollen - betameche 03
+Balise chainée - pollen - betameche 04	Chained beacon - pollen - betameche 04
+Balise chainée - pollen - betameche 05	Chained beacon - pollen - betameche 05
+Balise chainée - pollen - selenia 01	Chained beacon - pollen - selenia 01
+Balise chainée - pollen - selenia 02	Chained beacon - pollen - selenia 02
+Balise chainée - pollen - sélénia 03	Chained beacon - pollen - sélénia 03
+Balise chainée - pollen - sélénia 04	Chained beacon - pollen - sélénia 04
+Balise chainée - pollen - sélénia 05	Chained beacon - pollen - sélénia 05
+Balise chainée - scolo à terre - arthur	Chained beacon - ground scolo - arthur
+Balise chainée - scolo à terre - betameche	Chained beacon - ground scolo - betameche
+Balise chainée - scolo à terre - sélénia	Chained beacon - ground scolo - sélénia
+Balise chainée - sélénia avance de qq mètres	Chained beacon - sélénia advances a few meters
+Balise chainée - sélénia pollen	Beacon chained - sélénia pollen
+Balise chainée Chute_Bloc_01_Beta (Step_187_B)	Beacon chained Fall_Block_01_Beta (Step_187_B)
+Balise chainée Chute_Bloc_01_Sele (Step_187_A)	Beacon chained Fall_Block_01_Sele (Step_187_A)
+Balise chainée Chute_Bloc_02_Beta (Step_187_D)	Beacon chained Fall_Block_02_Beta (Step_187_D)
+Balise chainée Chute_Bloc_02_Sele (Step_187_C)	Beacon chained Fall_Block_02_Sele (Step_187_C)
+Balise depart_Betameche	Beacon start_Betameche
+Balise depart_Selenia	Beacon start_Selenia
+Balise devant les ronces _Betameche	Beacon front the thorns _Betameche
+Balise devant les ronces _Selenia	Beacon front the thorns _Selenia
+Balise embranchement_Bétamèche	Beacon branching_Bétamèche
+Balise embranchement_Selenia	Beacon branching_Selenia
+Balise grotte 1_Betameche	Beacon cave 1_Betameche
+Balise grotte 1_Selenia	Beacon cave 1_Selenia
+Balise grotte 2_Betameche	Beacon cave 2_Betameche
+Balise grotte 2_Selenia	Beacon cave 2_Selenia
+Balise grotte 3_Betameche	Beacon cave 3_Betameche
+Balise grotte 3_Selenia	Beacon cave 3_Selenia
+Balise sortie de la grotte->tous les muls-muls ne sont pas liberes_Bétamèche	Beacon exit the cave->all the mul-muls are not freed_Bétamèche
+Balise sortie de la grotte->tous les muls-muls ne sont pas liberes_Selenia	Beacon exit the cave->all the mul-muls are not freed_Selenia
+Balise sortie de la grotte->tous les muls-muls sont liberes_Bétamèche	Beacon exit the cave->all the mul-muls are freed_Bétamèche
+Balise sortie de la grotte->tous les muls-muls sont liberes_Selenia	Beacon exit of the cave->all the mul-muls are freed_Selenia
+Balise sélénia	Beacon Sélénia
+BaliseC_Step_184_E	BaliseC_Step_184_E
+BaliseC_Step_184_F	BaliseC_Step_184_F
+Balise_chainée_step_181_Beta_Leader	Beacon_chained_step_181_Beta_Leader
+Balise_chainée_step_181_Beta_Tracker	Beacon_chained_step_181_Beta_Tracker
+Barre - 2e totem, 1e salle	Bar - 2nd totem, 1st room
+Barre - 2e totem, 3e salle	Bar - 2nd totem, 3rd room
+Barre - 2e totem, 4e salle	Bar - 2nd totem, 4th room
+Barre - porte bloc	Bar - door block
+Barre - porte sortie	Bar - door exit
+Barre grille grotte	Bar grate cave
+Barre qui cède	Bar that gives way
+Barre_A	Bar_A
+Barre_B	Bar_B
+Barre_Catapulte_groseille	Bar_Catapult_currant
+Barre_Catapulte_water	Bar_Catapult_water
+Barre_PFM_minimoy	Bar_PFM_minimoy
+Barre_droite	Bar_right
+Barre_gauche	Bar_left
+Barre_grille_betameche	Grate_bar_Betamèche
+Barre_pfm_minimoy	Bar_PFM_Minimoy
+Barre_porte_barricade	Barricade_door_bar
+Barre_porte_mul_mul	Mul-Mul_door_bar
+Basculer_a_3_combat	Toggle_to_3_combat
+Basculer_a_3_coquelicot	Toggle_to_3_poppy
+Basculer_a_3_sortie_du_hub	Toggle_to_3_hub_exit
+Betameche, attente devant la fleur	Betamèche, waiting in front of the flower
+Betamèche_c'est par ici	Bétamèche_it's this way
+Bloc flottant pierre jumelle 1	Floating stone twin block 1
+Bloc flottant pierre jumelle 2	Floating stone twin block 2
+Bloc gonflable	Inflatable block
+Bloc_A_bas	Block_A_bottom
+Bloc_A_haut	Block_A_top
+Bloc_A_milieu	Block_A_middle
+Bloc_base	Base_block
+Bloc_base_A	Base_block_A
+Bloc_base_B	Base_block_B
+Bloc_base_a_faire	Base_block_to_make
+Bloc_dalle-pression	Slab-pressure_block
+Bloc_dalle_pression	block_slab_pressure
+Bloc_escalade	climbing_block
+Bloc_faux_a_faire	fake_block_to_make
+Bloc_haut	top_block
+Bloc_haut_A	top_block_A
+Bloc_haut_B	top_block_B
+Bloc_haut_a_faire	top_block_to_make
+Bloc_milieu	middle_block
+Bloc_milieu_A	middle_block_A
+Bloc_milieu_B	middle_block_B
+Bloc_milieu_a_faire	middle_block_to_make
+Bouchon dalle devant tuyau	plug_slab_front_pipe
+Bouchon dalle début varappe	plug_slab_start_climbing
+Bouchon de dalle 01	plug_slab_01
+Bouchon de dalle 02	plug_slab_02
+Bouchon de dalle 03	plug_slab_03
+Bouchon de dalle droite	plug_slab_right
+Bouchon de dalle gauche	plug_slab_left
+Bouchon_de_Dalle	Plug_Slab
+Bouchon_de_dalle_A	plug_slab_A
+Bouchon_de_dalle_B	Plug_slab_B
+Bouchon_de_dalle_C	Plug_slab_C
+Boule de pollen commune 1	Common_pollen_ball_1
+Boule de pollen commune 2	Common_pollen_ball_2
+Boule de pollen commune 3	Common_pollen_ball_3
+Boule de pollen commune 4	Common_pollen_ball_4
+Boule de pollen commune 5	Common_pollen_ball_5
+Boule de pollen commune 6	Common_pollen_ball_6
+Boule de pollen de l'évolution Varappe	Climbing_evolution_pollen_ball
+Boule de pollen du Hub	Hub_pollen_ball
+Boule de pollen du coquelicot	Poppy_pollen_ball
+Boule de pollen du systeme d'irrigation	Irrigation_system_pollen_ball
+Boule de pollen_7 secondes	Pollen_ball_7 seconds
+Boule_pollen_MulMul_A	MulMul_pollen_ball_A
+Boule_pollen_MulMul_B	MulMul_pollen_ball_B
+Boule_pollen_Ronces_A	Thorns_pollen_ball_A
+Boule_pollen_Ronces_B	Thorns_pollen_ball_B
+Bouton - sas01-02	Button - airlock01-02
+Bouton - sas02-03	Button - airlock02-03
+Bouton - sas05-06	Button - airlock05-06
+Bouton - sas06-11	button - airlock06-11
+Bouton - sas08-09	button - airlock08-09
+Branche qui se pete	Branch that breaks
+Brindille ralentisseuse 1	Slowing twig 1
+Brindille ralentisseuse 2	Slowing twig 2

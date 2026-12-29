@@ -1,0 +1,20 @@
+class 2 86
+# Crumbling ledge or pontoon
+use base/hook.txt
+f32 unk18
+f32 unk1C
+f32 unk20
+f32 unk24
+f32 unk28
+f32 unk2C
+f32 unk30
+f32 unk34
+ref node 11 3
+ref dynGround 12 19
+ref soundDict 9 4
+ref unk44 12 131
+ref unk48 12 131
+ref unk4C 12 120
+ref unk50 12 120
+ref unk54 12 120
+ref vibration 12 51

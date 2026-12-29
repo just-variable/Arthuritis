@@ -1,0 +1,11 @@
+class 12 123
+# Attack combos of an enemy
+u32 count
+repeat count
+  u32 length
+  repeat length
+    u32 move
+    u32 unk4
+    u8 unk8
+  end
+end

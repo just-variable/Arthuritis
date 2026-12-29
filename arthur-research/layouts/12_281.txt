@@ -1,0 +1,22 @@
+class 12 281
+# Target cursor ("TargetCursor")
+# same constant as in (12,131) and (12,196)
+u32 unk0
+u8 unk4
+f32 unk5
+f32 unk9
+u8 colorR
+u8 colorG
+u8 colorB
+f32 unk16
+f32 unk20
+f32 unk24
+f32 unk28
+f32 unk32
+f32 unk36
+f32 unk40
+f32 unk44
+u8 unk48
+u8 unk49
+f32 unk50
+f32 unk54

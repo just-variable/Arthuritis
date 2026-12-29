@@ -1,0 +1,11 @@
+class 6 26
+# List of items
+u8 unk0
+u32 count
+repeat count
+  u32 itemA
+  u32 itemB
+  u32 itemC
+  f32 itemD
+end
+u8 unkLast

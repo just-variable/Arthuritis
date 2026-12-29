@@ -1,0 +1,4 @@
+class 13 57
+# Fade distances, stored squared. "BHD_25-2" = 23 and 25
+f32 nearDistanceSquared
+f32 farDistanceSquared

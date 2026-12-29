@@ -1,0 +1,6 @@
+# Level data of a Mul-mul place
+class 12 114
+event event1
+event event2
+event event3
+ref group 4 10

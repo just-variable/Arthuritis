@@ -1,0 +1,66 @@
+class 6 15
+# Settings of the Moustik riders
+u8 unk0
+u8 unk1
+u8 unk2
+u8 unk3
+f32 unk4
+f32 unk8
+f32 unkC
+f32 unk10
+f32 unk14
+f32 unk18
+f32 unk1C
+f32 unk20
+f32 unk24
+f32 unk28
+f32 unk2C
+f32 unk30
+f32 unk34
+f32 unk38
+f32 unk3C
+f32 unk40
+f32 unk44
+f32 unk48
+f32 unk4C
+f32 unk50
+f32 unk54
+f32 unk58
+f32 unk5C
+f32 unk60
+f32 unk64
+f32 unk68
+f32 unk6C
+f32 unk70
+u8 unk74
+u8 unk75
+u8 unk76
+f32 unk77
+f32 unk7B
+f32 unk7F
+f32 unk83
+f32 unk87
+f32 unk8B
+f32 unk8F
+f32 unk93
+f32 unk97
+f32 unk9B
+f32 unk9F
+f32 unkA3
+f32 unkA7
+ref unkAB 12 120
+u8 unkAF
+u8 unkB0
+f32 unkB1
+f32 unkB5
+f32 unkB9
+f32 unkBD
+f32 unkC1
+f32 unkC5
+ref unkC9 12 106
+ref unkCD 12 106
+f32 unkD1
+u8 unkD5
+u8 unkD6
+u8 unkD7
+u8 unkD8

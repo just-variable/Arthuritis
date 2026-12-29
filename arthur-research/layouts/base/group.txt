@@ -1,0 +1,10 @@
+# Fields every group (category 4) starts with. CoreClasses/CKGroup.cpp:10-35
+u32 x2UnkA
+u32 unk2
+ref x2ref
+ref nextGroup 4
+ref parentGroup 4
+ref life 5
+ref bundle
+ref childGroup 4
+ref childHook 2

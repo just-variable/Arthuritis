@@ -1,0 +1,7 @@
+class 12 131
+# Settings of one particle effect (named "ParticlesEffect" in the files)
+# offset 0 is the same in all objects
+u32 unk0
+u8 unk4
+f32 unk5
+u8 unk9

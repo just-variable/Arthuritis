@@ -1,0 +1,5 @@
+class 12 140
+# Known class, used to test the tool. CKConditionNode + CKComparator
+u32 condNode
+ref left 12 141
+ref right 12 141

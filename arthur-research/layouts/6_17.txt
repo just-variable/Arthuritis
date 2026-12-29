@@ -1,0 +1,6 @@
+class 6 17
+# List of numbers
+u32 count
+repeat count
+  f32 value
+end

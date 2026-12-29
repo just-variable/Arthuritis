@@ -39,6 +39,7 @@ struct CKObject {
 	virtual void deserializeAddendum(KEnvironment* kenv, File* file, int version) {}
 	virtual void serializeAddendum(KEnvironment* kenv, File* file) {}
 	virtual void onLevelSave(KEnvironment* kenv) {}
+	virtual std::span<const uint8_t> getUndecodedData() { return {}; }
 
 	bool isSubclassOfID(int clcat, int clid) { return isSubclassOfID(clcat | (clid << 6)); }
 	template<typename T> bool isSubclassOf() { return isSubclassOfID(T::FULL_ID); }

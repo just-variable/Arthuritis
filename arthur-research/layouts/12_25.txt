@@ -1,0 +1,12 @@
+class 12 25
+# Game structure ("Structure de jeu")
+u32 unk0
+u32 count
+repeat count
+  ref module
+end
+u32 count2
+repeat count2
+  ref module2
+end
+u32 unk1

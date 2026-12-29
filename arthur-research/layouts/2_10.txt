@@ -1,0 +1,313 @@
+class 2 10
+# Hero: Arthur, Selenia or Betameche
+use base/hook.txt
+ref unk18 4 5
+u8 unk1C
+u8 unk1D
+u8 unk1E
+f32 unk1F
+f32 unk23
+f32 unk27
+f32 unk2B
+u32 unk2F
+f32 unk33
+f32 unk37
+u8 count3B
+repeat count3B
+  ref item3B 12 173
+end
+u8 countA0
+repeat countA0
+  ref itemA0 11 19
+end
+u8 countB9
+repeat countB9
+  ref itemB9 11
+end
+u8 countD6
+repeat countD6
+  ref itemD6 11
+end
+u8 countE7
+repeat countE7
+  ref itemE7 11 27
+end
+ref unkEC 6 18
+u8 countF0
+repeat countF0
+  ref itemF0 13 53
+end
+ref unkFD 9 1
+ref unk101 9 4
+ref unk105 12 238
+ref unk109 12 240
+u8 unk10D
+u8 unk10E
+u8 unk10F
+u8 unk110
+u8 unk111
+u8 unk112
+u8 unk113
+u8 unk114
+u8 unk115
+u8 unk116
+u8 unk117
+u8 unk118
+u8 unk119
+u8 unk11A
+u8 unk11B
+u8 unk11C
+u32 unk11D
+u8 unk121
+u8 unk122
+u8 unk123
+u8 unk124
+u8 unk125
+repeat 3
+  repeat 7
+    f32 moveNumber
+  end
+  u16 moveU1
+  u16 moveU2
+  u16 moveU3
+  u8 moveU4
+  u8 moveU5
+  u8 moveU6
+end
+if unk1C == 1
+  repeat 7
+    f32 moveNumber
+  end
+  u16 moveU1
+  u16 moveU2
+  u16 moveU3
+  u8 moveU4
+  u8 moveU5
+  u8 moveU6
+end
+f32 late191
+u8 late195
+f32 late196
+u8 late19A
+f32 late19B
+f32 late19F
+f32 late1A3
+f32 late1A7
+f32 late1AB
+f32 late1AF
+f32 late1B3
+if unk1C == 0
+  f32 late1B7
+end
+f32 late1BB
+f32 late1BF
+f32 late1C3
+f32 late1C7
+f32 late1CB
+f32 late1CF
+f32 late1D3
+f32 late1D7
+f32 late1DB
+f32 late1DF
+f32 late1E3
+f32 late1E7
+f32 late1EB
+f32 late1EF
+f32 late1F3
+f32 late1F7
+f32 late1FB
+f32 late1FF
+f32 late203
+f32 late207
+f32 late20B
+f32 late20F
+f32 late213
+f32 late217
+f32 late21B
+f32 late21F
+f32 late223
+f32 late227
+f32 late22B
+f32 late22F
+f32 late233
+f32 late237
+f32 late23B
+f32 late23F
+f32 late243
+f32 late247
+f32 late24B
+f32 late24F
+f32 late253
+f32 late257
+f32 late25B
+f32 late25F
+f32 late263
+f32 late267
+f32 late26B
+f32 late26F
+f32 late273
+f32 late277
+f32 late27B
+f32 late27F
+f32 late283
+f32 late287
+f32 late28B
+f32 late28F
+f32 late293
+f32 late297
+f32 late29B
+f32 late29F
+f32 late2A3
+f32 late2A7
+f32 late2AB
+f32 late2AF
+f32 late2B3
+f32 late2B7
+f32 late2BB
+f32 late2BF
+f32 late2C3
+f32 late2C7
+f32 late2CB
+f32 late2CF
+f32 late2D3
+f32 late2D7
+f32 late2DB
+f32 late2DF
+u32 late2E3
+u8 late2E7
+u8 late2E8
+u8 late2E9
+u8 late2EA
+u8 late2EB
+u8 late2EC
+u8 late2ED
+u8 late2EE
+u8 late2EF
+u8 late2F0
+u8 late2F1
+u8 late2F2
+u8 late2F3
+u8 late2F4
+u8 late2F5
+u8 late2F6
+u8 late2F7
+u8 late2F8
+u8 late2F9
+u8 late2FA
+u8 late2FB
+u8 late2FC
+u8 late2FD
+u8 late2FE
+f32 late2FF
+u32 late303
+f32 late307
+u8 late30B
+u8 late30C
+u8 late30D
+u8 late30E
+u8 late30F
+u8 late310
+f32 late311
+u32 late315
+f32 late319
+u32 late31D
+f32 late321
+u32 late325
+f32 late329
+u32 late32D
+f32 late331
+f32 late335
+f32 late339
+f32 late33D
+f32 late341
+f32 late345
+f32 late349
+f32 late34D
+f32 late351
+f32 late355
+f32 late359
+f32 late35D
+f32 late361
+f32 late365
+f32 late369
+f32 late36D
+f32 late371
+f32 late375
+f32 late379
+f32 late37D
+f32 late381
+f32 late385
+f32 late389
+f32 late38D
+f32 late391
+f32 late395
+f32 late399
+f32 late39D
+f32 late3A1
+f32 late3A5
+f32 late3A9
+f32 late3AD
+u32 late3B1
+f32 late3B5
+f32 late3B9
+f32 late3BD
+f32 late3C1
+f32 late3C5
+f32 late3C9
+f32 late3CD
+u8 late3D1
+u8 late3D2
+u8 late3D3
+u8 late3D4
+u8 late3D5
+u8 late3D6
+u8 late3D7
+u8 late3D8
+u8 late3D9
+u8 late3DA
+u8 late3DB
+u8 late3DC
+u8 late3DD
+u8 late3DE
+u8 late3DF
+u8 late3E0
+u8 late3E1
+u8 late3E2
+u8 late3E3
+u8 late3E4
+u8 late3E5
+u8 late3E6
+u8 late3E7
+u8 late3E8
+u8 late3E9
+u8 colour1R
+u8 colour1G
+u8 colour1B
+u8 colour1A
+u8 colour2R
+u8 colour2G
+u8 colour2B
+u8 colour2A
+event event1
+ref late3F6 6 53
+ref late3FA 12 120
+ref late3FE 12 120
+ref late402
+ref late406 4 10
+ref late40A 12 106
+ref late40E 12 106
+ref late412 12 196
+ref late416 12 196
+ref late41A 12 147
+ref late41E 12 153
+ref late422 12 281
+ref late426 12 281
+ref late42A 12 51
+ref late42E 12 51
+ref late432 12 51
+i32 late436
+ref late43A 6 18
+ref late43E 6 18
+ref late442 6 18
+ref late446 6 18
+ref late44A 6 18

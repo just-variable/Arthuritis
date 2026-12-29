@@ -1,0 +1,46 @@
+class 12 266
+# Extras menu
+# common start of the menu classes
+ref unkRef0 12 22
+ref flashUi 13 27
+# list of (name hash, menu part)
+u32 partCount
+repeat partCount
+  u8 hash0
+  u8 hash1
+  u8 hash2
+  u8 hash3
+  ref part 13
+end
+u32 unk1
+u32 unk2
+ref extraParticles 11 19
+u32 unk3
+u32 unk4
+u32 linkCount
+repeat linkCount
+  ref particleLink
+end
+ref unkM1
+ref unkM2
+ref unkM3
+ref onClosingAnimEnd 13 33
+ref onDelayAction 13 33
+ref unkM4
+repeat 6
+  ref message 13 33
+end
+repeat 4
+  ref newMark 13 31
+end
+repeat 4
+  ref button 13 34
+end
+# menu video: message, frame range (13,54), frame number
+u32 videoCount
+repeat videoCount
+  ref onVideo 13 33
+  ref frameRange 13 54
+  u32 frame
+end
+u32 unkB

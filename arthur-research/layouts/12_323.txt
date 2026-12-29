@@ -1,0 +1,6 @@
+class 12 323
+# One sound file. The object name is the original file path
+# probably the length in seconds
+f32 length
+# samples per second
+u16 sampleRate

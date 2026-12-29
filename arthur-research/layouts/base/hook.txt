@@ -1,0 +1,8 @@
+# Fields every hook (category 2) starts with. CoreClasses/CKHook.cpp:13-31
+u32 x2UnkA
+u32 x2Sector          # sector number + 1
+sector x2Sector       # shared objects below are looked up in this sector
+ref x2nextLife 2
+ref next 2
+ref life 3
+ref node 11

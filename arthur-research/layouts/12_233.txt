@@ -1,0 +1,13 @@
+class 12 233
+# CKCameraFogDatas - Camera fog data
+u8 unk0
+u8 unk1
+u8 unk2
+u8 pad3
+f32 unk4
+u8 color_r
+u8 color_g
+u8 color_b
+u8 color_a
+f32 unk12
+f32 unk16

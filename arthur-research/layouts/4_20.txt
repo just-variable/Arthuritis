@@ -1,0 +1,50 @@
+class 4 20
+# Pool of crumbling platforms
+use base/group.txt
+u32 unk24
+u32 poolCount
+ref poolFirst 2 85   # also in the list below
+repeat poolCount
+  ref poolItem 2 85
+end
+u8 unk44
+f32 unk45
+u8 unk49
+u32 unk4A
+u8 unk4E
+f32 unk4F
+f32 unk53
+f32 unk57
+ref unk5B 12 106
+ref unk5F 12 106
+ref unk63 12 120
+f32 unk67
+f32 unk6B
+f32 unk6F
+u8 unk73
+f32 unk74
+f32 unk78
+f32 unk7C
+f32 unk80
+f32 unk84
+f32 unk88
+u8 unk8C
+u8 unk8D
+ref unk8E 6 26
+f32 unk92
+f32 unk96
+f32 unk9A
+f32 unk9E
+event eventA2
+ref unkB2 12 106
+f32 unkB6
+f32 unkBA
+f32 unkBE
+f32 unkC2
+f32 unkC6
+f32 unkCA
+f32 unkCE
+f32 unkD2
+f32 unkD6
+f32 unkDA
+u8 unkDE

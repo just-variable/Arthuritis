@@ -1,0 +1,3 @@
+class 12 87
+# Screen flash effect: link to its billboard
+ref billboard 13 15

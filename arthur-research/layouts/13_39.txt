@@ -1,0 +1,7 @@
+class 13 39
+# Video manager
+# common start of drawable graphics (IKRenderable in the editor)
+ref next
+ref unkRef4
+u32 unk8
+ref colorEffect 13 51

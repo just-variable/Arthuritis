@@ -1,0 +1,19 @@
+class 2 13
+# Group of pressure stones
+use base/hook.txt
+u8 stoneCount
+repeat stoneCount
+  ref stone 2 21
+end
+event event1
+u8 unkA
+u8 unkB
+u8 unkC
+u8 unkD
+f32 unkE
+u8 heroCount
+repeat heroCount
+  ref hero 2 10
+end
+u8 unkF
+ref sekens 6 53

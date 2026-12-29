@@ -100,6 +100,47 @@ void EditorUI::AnimDictEditor(EditorInterface& ui, CAnimationDictionary* animDic
 	ImGui::PopID();
 }
 
+namespace
+{
+	// Arthur+: the name of a wave object is the full path of the original sound file, only show the file name
+	const char* waveFileName(KEnvironment& kenv, CKObject* wave)
+	{
+		const char* name = kenv.getObjectName(wave);
+		const char* slash = strrchr(name, '\\');
+		return slash ? slash + 1 : name;
+	}
+
+	// Arthur+: choose among the sounds that are really in the level
+	void waveSelector(KEnvironment& kenv, CKSound* snd)
+	{
+		CKObject* current = snd->sndWaveObj.get();
+		if (ImGui::BeginCombo("Sound", current ? waveFileName(kenv, current) : "No sound")) {
+			if (ImGui::Selectable("No sound", !current))
+				snd->sndWaveObj = nullptr;
+			CKLevel* level = kenv.levelObjects.getFirst<CKLevel>();
+			for (size_t str = 0; str < level->sectors.size(); ++str) {
+				CKObject* dict = level->sectors[str]->soundDictionary.get();
+				if (!dict)
+					continue;
+				ImGui::PushID((int)str);
+				for (auto& entry : dict->cast<CKSoundDictionary>()->sounds) {
+					CKObject* wave = entry.waveObj.get();
+					if (!wave)
+						continue;
+					ImGui::PushID(&entry);
+					if (ImGui::Selectable("##wave", wave == current))
+						snd->sndWaveObj = wave;
+					ImGui::SameLine(0.0f, 0.0f);
+					ImGui::Text("Sector %i: %s", (int)str, waveFileName(kenv, wave));
+					ImGui::PopID();
+				}
+				ImGui::PopID();
+			}
+			ImGui::EndCombo();
+		}
+	}
+}
+
 void EditorUI::SoundDictIDEditor(EditorInterface& ui, CKSoundDictionaryID* sndDictID, bool showHeader) {
 	if (ui.kenv.version >= KEnvironment::KVERSION_XXL2 && !ui.kenv.hasClass<CKSound>())
 		return;
@@ -131,7 +172,7 @@ void EditorUI::SoundDictIDEditor(EditorInterface& ui, CKSoundDictionaryID* sndDi
 							}
 						}
 					}
-					assert(soundId != -1);
+					// soundId stays -1 if the chosen object is not a sound of this level
 				}
 			}
 			else if (ui.kenv.version >= KEnvironment::KVERSION_XXL2) {
@@ -149,12 +190,12 @@ void EditorUI::SoundDictIDEditor(EditorInterface& ui, CKSoundDictionaryID* sndDi
 				soundId = snd.id & 0xFFFFFF;
 			}
 			CKSoundDictionary* sndDict = nullptr;
-			if (slotActive)
+			if (slotActive && soundId != -1)
 				sndDict = ui.kenv.levelObjects.getFirst<CKLevel>()->sectors[sectorIndex]->soundDictionary->cast<CKSoundDictionary>();
 			ImGui::PushID(i);
 			ImGui::AlignTextToFramePadding();
 			ImGui::BeginGroup();
-			bool enabled = slotActive && soundId >= 0 && soundId < sndDict->sounds.size();
+			bool enabled = sndDict && soundId >= 0 && soundId < sndDict->sounds.size();
 			ImGui::BeginDisabled(!enabled);
 			if (ImGui::ArrowButton("PlaySound", ImGuiDir_Right) && enabled) {
 				PlaySnd(sndDict->rwSoundDict.list.sounds[soundId]);
@@ -163,8 +204,15 @@ void EditorUI::SoundDictIDEditor(EditorInterface& ui, CKSoundDictionaryID* sndDi
 			ImGui::SameLine();
 			ImGui::Text("Slot %2i:", i);
 			ImGui::SameLine();
-			if (slotActive) {
+			if (slotActive && soundId == -1) {
+				ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "Not a sound of this level!");
+			}
+			else if (slotActive) {
 				ImGui::Text("Sector %i ID %i", sectorIndex, soundId);
+				if (ui.kenv.version >= KEnvironment::KVERSION_ARTHUR) {
+					ImGui::SameLine();
+					ImGui::TextUnformatted(waveFileName(ui.kenv, sndDictID->x2Sounds[i]->cast<CKSound>()->sndWaveObj.get()));
+				}
 			}
 			else {
 				ImGui::TextDisabled("No sound");
@@ -191,6 +239,8 @@ void EditorUI::SoundDictIDEditor(EditorInterface& ui, CKSoundDictionaryID* sndDi
 				ImGuiMemberListener igml(ui.kenv, ui);
 				MemberListener& ml = igml;
 				if (ui.kenv.version >= KEnvironment::KVERSION_XXL2) {
+					if (ui.kenv.version >= KEnvironment::KVERSION_ARTHUR)
+						waveSelector(ui.kenv, sndDictID->x2Sounds[i]->cast<CKSound>());
 					igml.setPropertyInfoList(ui.g_encyclo, sndDictID->x2Sounds[i].get());
 					sndDictID->x2Sounds[i]->cast<CKSound>()->virtualReflectMembers(ml, &ui.kenv);
 				}

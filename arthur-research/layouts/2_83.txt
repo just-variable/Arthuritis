@@ -1,0 +1,7 @@
+class 2 83
+# Object moved by a cutscene (Objet de mise en scène)
+use base/hook.txt
+ref animDict 9 1
+ref soundDict 9 4
+event event1
+u8 unkLast

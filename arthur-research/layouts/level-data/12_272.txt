@@ -1,0 +1,5 @@
+# Level data of a bag of eggs
+class 12 272
+u32 markerA
+u32 markerB
+u32 c

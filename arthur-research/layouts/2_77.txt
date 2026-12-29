@@ -1,0 +1,40 @@
+class 2 77
+# Compass (Boussole)
+use base/hook.txt
+u8 unk18
+u8 unk19
+f32 unk1A
+f32 unk1E
+f32 unk22
+f32 unk26
+f32 unk2A
+f32 unk2E
+f32 unk32
+f32 unk36
+f32 unk3A
+f32 unk3E
+f32 unk42
+f32 unk46
+f32 unk4A
+f32 unk4E
+f32 unk52
+f32 unk56
+f32 unk5A
+f32 unk5E
+u8 unk62
+u8 unk63
+u8 unk64
+u8 unk65
+u8 unk66
+u8 unk67
+u8 unk68
+u8 unk69
+ref unk6A 11 3
+ref unk6E 11 3
+ref unk72 11 3
+ref unk76 9 4
+ref unk7A 4 10
+ref unk7E 11 19
+ref unk82 11 19
+event event86
+ref unk8A 6 53

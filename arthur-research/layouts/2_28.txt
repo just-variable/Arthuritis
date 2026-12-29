@@ -1,0 +1,194 @@
+class 2 28
+# Cage that releases enemies (Cage seide)
+use base/hook.txt
+u32 unk18
+event event1C
+event event20
+u32 unk24
+u32 unk28
+u32 unk2C
+event event30
+event event34
+event event40
+u8 count44
+repeat count44
+  ref item44 9 1
+end
+ref unk51 9 1
+ref unk55 9 1
+ref unk59 9 1
+ref unk5D 9 1
+ref unk61 9 4
+ref unk65 9 1
+ref unk69 12 19
+ref unk6D 12 19
+ref unk71 12 19
+ref unk75 11 21
+ref unk79 11 21
+ref unk7D 11 3
+ref unk81 11 21
+ref unk85 11 9
+ref unk89 11 3
+ref unk8D 11 21
+ref unk91 12 173
+ref unk95 12 173
+ref unk99 12 173
+ref unk9D 12 173
+ref unkA1 12 173
+ref unkA5 11 19
+ref unkA9 11 19
+ref unkAD 6 18
+ref unkB1 6 18
+ref unkB5 6 42
+ref unkB9 6 53
+ref unkBD 12 51
+f32 unkC1
+f32 unkC5
+f32 unkC9
+f32 unkCD
+f32 unkD1
+f32 unkD5
+u32 unkD9
+f32 unkDD
+f32 unkE1
+f32 unkE5
+f32 unkE9
+f32 unkED
+f32 unkF1
+f32 unkF5
+f32 unkF9
+f32 unkFD
+f32 unk101
+f32 unk105
+f32 unk109
+f32 unk10D
+f32 unk111
+f32 unk115
+f32 unk119
+f32 unk11D
+f32 unk121
+f32 unk125
+f32 unk129
+f32 unk12D
+f32 unk131
+f32 unk135
+f32 unk139
+u8 unk13D
+u32 unk13E
+ref unk142 11 14
+u8 unk146
+u8 unk147
+u8 unk148
+u8 unk149
+u32 unk14A
+u8 unk14E
+f32 unk14F
+f32 unk153
+f32 unk157
+f32 unk15B
+f32 unk15F
+f32 unk163
+f32 unk167
+f32 unk16B
+u32 unk16F
+u32 unk173
+u32 unk177
+f32 unk17B
+f32 unk17F
+f32 unk183
+u32 unk187
+u32 unk18B
+f32 unk18F
+f32 unk193
+f32 unk197
+f32 unk19B
+f32 unk19F
+f32 unk1A3
+f32 unk1A7
+f32 unk1AB
+f32 unk1AF
+f32 unk1B3
+f32 unk1B7
+f32 unk1BB
+f32 unk1BF
+f32 unk1C3
+f32 unk1C7
+f32 unk1CB
+f32 unk1CF
+f32 unk1D3
+f32 unk1D7
+f32 unk1DB
+f32 unk1DF
+u32 unk1E3
+u32 unk1E7
+u32 unk1EB
+f32 unk1EF
+f32 unk1F3
+f32 unk1F7
+f32 unk1FB
+f32 unk1FF
+f32 unk203
+f32 unk207
+f32 unk20B
+f32 unk20F
+f32 unk213
+f32 unk217
+f32 unk21B
+f32 unk21F
+f32 unk223
+f32 unk227
+f32 unk22B
+f32 unk22F
+f32 unk233
+f32 unk237
+f32 unk23B
+f32 unk23F
+f32 unk243
+f32 unk247
+u32 unk24B
+u32 unk24F
+u32 unk253
+f32 unk257
+f32 unk25B
+f32 unk25F
+f32 unk263
+f32 unk267
+f32 unk26B
+f32 unk26F
+f32 unk273
+f32 unk277
+f32 unk27B
+f32 unk27F
+f32 unk283
+f32 unk287
+f32 unk28B
+f32 unk28F
+f32 unk293
+f32 unk297
+f32 unk29B
+f32 unk29F
+f32 unk2A3
+f32 unk2A7
+f32 unk2AB
+f32 unk2AF
+f32 unk2B3
+f32 unk2B7
+u32 unk2BB
+ref unk2BF 2 22
+f32 unk2C3
+f32 unk2C7
+ref unk2CB 7 10
+ref unk2CF 7 10
+f32 unk2D3
+u32 unk2D7
+ref unk2DB 7 10
+ref unk2DF 7 10
+f32 unk2E3
+f32 unk2E7
+f32 unk2EB
+f32 unk2EF
+ref unk2F3 12 60
+ref unk2F7 12 104
+ref unk2FB 12 104
+ref unk2FF 12 104
+ref unk303 12 187

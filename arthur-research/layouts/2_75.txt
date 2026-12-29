@@ -1,0 +1,8 @@
+class 2 75
+# Falling obstacle that can be spawned (CKHkArFallingSpawnableObstacle)
+use base/hook.txt
+u32 typeIndex
+ref group 4 18
+ref clone 11 12
+ref box 11 18
+ref sounds 9 4

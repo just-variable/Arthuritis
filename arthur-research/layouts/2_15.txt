@@ -1,0 +1,24 @@
+class 2 15
+# Horizontal block lift (Passe-bloc horizontal)
+use base/hook.txt
+ref animDict 9 1
+ref soundDict 9 4
+ref ground1 12 19
+ref ground2 12 19
+ref ground3 12 19
+ref ground4 12 19
+ref line 12
+ref sound1 12 173
+ref sound2 12 173
+event event1
+event event2
+event event3
+event event4
+event event5
+f32 unkA
+f32 unkB
+f32 unkC
+u8 unkD
+u8 unkE
+ref cameraBeacon 2 22
+ref sphere 11 14

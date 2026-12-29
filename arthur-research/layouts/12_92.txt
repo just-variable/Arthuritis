@@ -1,0 +1,22 @@
+class 12 92
+# Screen flash settings
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+f32 duration
+repeat 11
+  f32 unkF
+end
+str texture
+u8 red
+u8 green
+u8 blue
+u8 alpha
+u8 unkA
+f32 unkB1
+f32 unkB2
+f32 unkB3
+f32 unkB4
+u8 unkC
+f32 unkD1
+f32 unkD2

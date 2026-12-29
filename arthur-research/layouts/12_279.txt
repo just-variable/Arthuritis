@@ -1,0 +1,9 @@
+class 12 279
+# Settings of a button icon effect ("Data d'InputIconNodeFx")
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+u32 unk5
+u32 icon
+f32 unk13
+f32 unk17

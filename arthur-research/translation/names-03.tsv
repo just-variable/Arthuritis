@@ -1,0 +1,205 @@
+GT_ronces_cavernes	GT_thorns_caverns
+Gestionnaire_Trackers_Fin_Combat	Manager_Trackers_End_Combat
+Grille	Grate
+Groupe_dalles_PFM	Group_slabs_PFM
+Miroir orientable Arthur	Adjustable_mirror_Arthur
+Moustik	Moustik
+Mul mul informateur	Mul-Mul_informant
+Objet de mise en scène	Object_scenography
+PFa3 volante	PFa3_flying
+Passage_secret	Secret_passage
+Passage_secret_lettre	Secret_passage_letter
+Passe_bloc_horizontal	Block_passage_horizontal
+Pluie de débris_100%	Debris_rain_100%
+Pluie de débris_aleatoire	Debris_rain_random
+Pont_tiroir	Sliding Bridge
+Porte - sas05-06 vers secteur06	Door - airlock05-06 to sector06
+Porte fake	Door_fake
+Porte_Dalle	Door_slab
+Porte_entree	Door_entrance
+Porte_sortie	Door_exit
+Pousser-Empiler - bas	Push-Stack - bottom
+Pousser-Empiler - haut	Push-Stack - top
+Pousser-Empiler - milieu	Push-Stack - middle
+Pousser_obstacle_4-2-4_fall	Push_obstacle_4-2-4_fall
+ZF_Evo_Beam_beta_On	ZF_Evo_Beam_beta_On
+ZF_Maison	ZF_House
+ZF_arrivée_mogoth	ZF_arrival_Mogoth
+ZF_cible_arrivee_Mogoth	ZF_target_arrival_Mogoth
+ZF_varappe_mogoth	ZF_climbing_Mogoth
+A Supprimer	A Delete
+Abeille	Bee
+BCam_passage secret MM	BCam_secret_passage_MM
+Balise de caméra Abeille 01	Beacon camera Bee 01
+Balise de caméra Abeille 02	Beacon camera Bee 02
+Balise_cam_Gare	Beacon_cam_Station
+Chef de gare	Station master
+Hoist	Hoist
+Hoist01_B	Hoist01_B
+Les héros ont vu le Bétamoul	The heroes saw Bétamoul
+Minimoy box 01 A	Minimoy box 01 A
+Minimoy box 02 A	Minimoy box 02 A
+Minimoy box 02 B	Minimoy box 02 B
+Minimoy box 02 D	Minimoy box 02 D
+Minimoy box 03 A	Minimoy box 03 A
+Minimoy box 03 B	Minimoy box 03 B
+Minimoy box 03 C	Minimoy box 03 C
+Moustik_A	Moustik_A
+Moustik_C	Moustik_C
+Moustik_catapulte	Moustik_catapult
+Objet Simple Dynamique Eolienne	Dynamic Simple Object Windmill
+Objet animé - Bubble 05	Animated Object - Bubble 05
+Perso animé 02	Animated Character 02
+Pinpin	Pinpin
+Roi	King
+Séquenceur Plouf PO	Plouf PO Sequencer
+Villageois minimoy 01	Minimoy Villager 01
+Villageois minimoy 02	Minimoy Villager 02
+Villageois minimoy 03	Minimoy Villager 03
+fleche	arrow
+moustik droite	moustik right
+moustik gauche	moustik left
+Bonus corvette Ressort	Bonus corvette Spring
+FZ_1er_volant	FZ_1st_flying
+FightZone S02	FightZone S02
+FightZone_S03	FightZone_S03
+FightZone_S05	FightZone_S05
+FightZone_S08	FightZone_S08
+Fightzone_S05	Fightzone_S05
+Groupe de gouttes d'eau	Group of water drops
+Obstacle corvette Gros 1	Obstacle corvette Big 1
+Obstacle corvette Gros 2	Obstacle corvette Big 2
+Obstacle corvette TRES Gros	Obstacle corvette VERY Big
+Obstacle corvette pilone	Obstacle corvette pilone
+Obstacle corvette qui tombe type 1	Obstacle corvette falling type 1
+Obstacle corvette type 1	Obstacle corvette type 1
+Obstacle corvette type 2	Obstacle corvette type 2
+Obstacle corvette type 3	Obstacle corvette type 3
+Obstacle non stoppant pour corvette 1	Obstacle not stopping for corvette 1
+Obstacle non stoppant pour corvette 2	Obstacle not stopping for corvette 2
+Squad Cage	Squad Cage
+Squad Main	Squad Main
+Squad Porte	Squad Door
+Squad Tracker	Squad Tracker
+Squad_1_Dalle	Squad_1 Slab
+Squad_1_Main	Squad_1 Main
+Squad_2_Cage	Squad_2 Cage
+Squad_2_Tracker	Squad_2 Tracker
+Squad_3_Cage	Squad_3 Cage
+Squad_4_Porte	Squad_4 Door
+Squad_A_Phase01	Squad_A Phase01
+Squad_A_appel_renfort	Squad_A call reinforcement
+Squad_Archer_A	Squad Archer A
+Squad_Archer_B	Squad Archer B
+Squad_Archers	Squad Archers
+Squad_B_Phase02	Squad_B Phase02
+Squad_Barres-Dalle	Squad Bars-Slab
+Squad_Brutasse	Squad Brute
+Squad_C_Phase02	Squad_C Phase02
+Squad_Cage_mobile	Squad Cage Moving
+Squad_Clef	Squad Key
+Squad_D_Phase02	Squad_D_Phase02
+Squad_Darkos	Squad_Darkos
+Squad_E_Phase03	Squad_E_Phase03
+Squad_F_Phase03	Squad_F_Phase03
+Squad_MES_intro_zone	Squad_MES_intro_zone
+Squad_Moustik_Tutorial	Squad_Moustik_Tutorial
+Squad_PO	Squad_PO
+Squad_Porte_mobile	Squad_Moving_door
+Squad_Support	Squad_Support
+Squad_Volant_Arthur (desactivé pour l'instant - ou entre les ponts ?)	Squad_Flying_Arthur (disabled for now - or between bridges?)
+Squad_Volant_Beta (desactivé pour l'instant)	Squad_Flying_Beta (disabled for now)
+Squad_Volant_Libre	Squad_Free_flying
+Squad_cage	Squad_cage
+Squad_renfort_Phase02	Squad_reinforcement_Phase02
+ZC - araignée	ZC - spider
+ZC - bar	ZC - bar
+ZC - glissade	ZC - slide
+ZC_Arthur_apprend_le_moustik	ZC_Arthur_learns_Moustik
+ZC_Arthur_et_les_MulMul	ZC_Arthur_and_the_MulMul
+ZC_Arthur_libere_Selenia	ZC_Arthur_frees_Sélénia
+ZC_Brutasse	ZC_Brute
+ZC_Combat_avant_tunnel	ZC_Combat_before_tunnel
+ZC_Combat_darkos	ZC_Combat_Darkos
+ZC_Combat_du_rocher_de_la_gare	ZC_Combat_of_the_rock_at_the_station
+ZC_Combat_varappe	ZC_Combat_climbing
+ZC_Devant_le_palais	ZC_Front_of_the_palace
+ZC_Entree_village_Minimoy	ZC_Entrance_to_Minimoy_village
+ZC_Le_combat_des_piliers	ZC_Combat_of_the_pillars
+ZC_Meca_combat_PO	ZC_Mechanism_combat_PO
+ZC_Systeme_irrigation	ZC_Irrigation_system
+ZC_apres_la_scolopendre	ZC_after_the_centipede
+ZC_archer_portail_aux_totem	ZC_archer_portal_to_totems
+ZC_combat_MM_factory	ZC_combat_MM_factory
+ZC_moustik_darkos	ZC_moustik_Darkos
+ZC_pont_tiroir	ZC_drawbridge
+Activateur ascenseur bas	Activator elevator bottom
+Activateur ascenseur haut	Activator elevator top
+Activateur simple	Activator simple
+Activateur simple Arthur rentre chez lui	Activator simple Arthur goes home
+Activateur simple_les héros se cachent dans la paille	Activator simple_the heroes hide in the straw
+Araignée	Spider
+Arceaux dynamiques 01	Dynamic Arches 01
+Arceaux dynamiques 02	Dynamic Arches 02
+Arceaux dynamiques 03	Dynamic Arches 03
+Arceaux dynamiques 04	Dynamic Arches 04
+Arceaux dynamiques 05	Dynamic Arches 05
+Arceaux dynamiques 06	Dynamic Arches 06
+Arceaux dynamiques 07	Dynamic Arches 07
+Ardoise de protection	Slate of protection
+Arthur_c'est par ici	Arthur_is here
+Arthur_porte ouverte c'est par ici	Arthur_open door is here
+Ascenseur bambou	Bamboo elevator
+Attache mobile miroir relais 1	Moving mirror relay 1
+Attache réceptacle mobile 1	Moving receptacle 1
+Attache réceptacle mobile 2	Moving receptacle 2
+Attache réceptacle mobile 3	Moving receptacle 3
+BBCha_step 49b S5	BBCha_step 49b S5
+BC_Arthur_départ du passe-bloc	BC_Arthur_departure of the block-pass
+BC_Bétamèche indique la liane à Arthur	BC_Bétamèche indicates the vine to Arthur
+BC_Bétamèche_Pollen	BC_Bétamèche_Pollen
+BC_Bétamèche_départ du passe-bloc	BC_Betameche_start of block pass
+BC_Sélénia_Pollen	BC_Selénia_Pollen
+BCha step 47 beta01	BCha step 47 beta01
+BCha step 47 beta02	BCha step 47 beta02
+BCha step 47 selenia	BCha step 47 selenia
+BCha step 47 selenia02	BCha step 47 selenia02
+BCha_Bet_raccourci	BCha_Bet_shortcut
+BCha_Bet_step_65_ A	BCha_Bet_step_65_A
+BCha_Bet_step_65_B	BCha_Bet_step_65_B
+BCha_Gamoul_Bet_A	BCha_Gamoul_Bet_A
+BCha_Gamoul_Bet_B	BCha_Gamoul_Bet_B
+BCha_Gamoul_Sel_A	BCha_Gamoul_Sel_A
+BCha_Gamoul_Sel_B	BCha_Gamoul_Sel_B
+BCha_Pollen_off_Arthur	BCha_Pollen_off_Arthur
+BCha_Pollen_off_Betameche	BCha_Pollen_off_Betameche
+BCha_Pollen_off_Selenia	BCha_Pollen_off_Selénia
+BCha_Sel_step_65_A	BCha_Sel_step_65_A
+BCha_Sel_step_65_B	BCha_Sel_step_65_B
+BCha_Step 68_Bet_MM_factory	BCha_Step 68_Bet_MM_factory
+BCha_Step 90 - Betameche VS Villageois	BCha_Step 90 - Betameche VS Villager
+BCha_Step 90 - Selenia VS Pinpin T	BCha_Step 90 - Selenia VS Pinpin T
+BCha_Step 90 - Selenia VS Villageois	BCha_Step 90 - Selenia VS Villager
+BCha_Varappe_Bet	BCha_Climbing_Bet
+BCha_Varappe_Sel	BCha_Climbing_Sel
+BCha_cine_post_load_Bet	BCha_cine_post_load_Bet
+BCha_cine_post_load_Sel	BCha_cine_post_load_Sel
+BCha_les_MM Bet	BCha_the_MM Bet
+BCha_les_MM Sel	BCha_the_MM Sel
+BCha_les_sacs Bet	BCha_the_sacs Bet
+BCha_les_sacs Sel	BCha_the_sacs Sel
+BCha_pollen_Bet	BCha_pollen_Bet
+BCha_pollen_Sel	BCha_pollen_Sel
+BCha_sortie_Bet	BCha_exit_Bet
+BCha_sortie_Sel	BCha_exit_Sel
+BCha_step 49b A5	BCha_step 49b A5
+BCha_step 49b A6	BCha_step 49b A6
+BCha_step 49b A7	BCha_step 49b A7
+BCha_step 49b A7-1	BCha_step 49b A7-1
+BCha_step 49b B5	BCha_step 49b B5
+BCha_step 49b B6	BCha_step 49b B6
+BCha_step 49b B7	BCha_step 49b B7
+BCha_step 49b B7-1	BCha_step 49b B7-1
+BCha_step 49b S6	BCha_step 49b S6
+BCha_step 49b S7	BCha_step 49b S7
+BCha_step 49b S7-1	BCha_step 49b S7-1

@@ -1,0 +1,63 @@
+class 2 8
+# Mirror that can be turned
+use base/hook.txt
+u8 unk18
+f32 unk19
+f32 unk1D
+f32 unk21
+f32 unk25
+ref unk29 6 7
+ref unk2D 12 173
+ref unk31 12 173
+ref unk35
+event event39
+event event3D
+ref unk41 2 3
+ref unk45 11 3
+ref unk49 11 3
+ref unk4D 11 3
+ref unk51 11 3
+ref unk55 11 3
+ref unk59 11 3
+ref unk5D 12 173
+ref unk61 12 173
+ref unk65 12 173
+ref unk69 12 173
+ref unk6D 11 14
+f32 unk71
+f32 unk75
+f32 unk79
+f32 unk7D
+ref unk81 12 8
+f32 unk85
+ref unk89 9 4
+event event8D   # always empty
+event event91   # always empty
+event event95
+event event99
+u8 count9D
+repeat count9D
+  ref item9D 9 1
+end
+f32 unkAA
+f32 unkAE
+f32 unkB2
+f32 unkB6
+f32 unkBA
+f32 unkBE
+u8 unkC2
+f32 unkC3
+f32 unkC7
+f32 unkCB
+ref unkCF 12 131
+ref unkD3 12 131
+ref unkD7 11 11
+f32 unkDB
+u32 curveCount
+repeat curveCount
+  f32 curveX
+  f32 curveY
+end
+u32 unkEnd1
+f32 unkEnd2
+f32 unkEnd3

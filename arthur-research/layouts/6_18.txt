@@ -1,0 +1,19 @@
+class 6 18
+# GameX2::CKShadowCpnt - Shadow component
+f32 unk0
+f32 unk4
+f32 unk8
+f32 unk12
+f32 unk16
+f32 unk20
+# colour: red, green, blue, opacity
+u8 unk24
+u8 unk25
+u8 unk26
+u8 unk27
+f32 unk28
+f32 unk32
+u8 unk36
+u8 unk37
+u8 unk38
+u8 unk39

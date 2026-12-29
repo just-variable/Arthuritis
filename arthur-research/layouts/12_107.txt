@@ -1,0 +1,7 @@
+class 12 107
+# Tree node with four children, each a node or a leaf
+repeat 4
+  ref child 12
+end
+i32 a
+i32 b

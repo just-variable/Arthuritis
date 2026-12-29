@@ -1,0 +1,8 @@
+class 2 213
+# Water drop
+use base/hook.txt
+ref component 6 33
+ref node1 11 3
+ref node2 11 3
+ref sphere 11 14
+u32 unk28

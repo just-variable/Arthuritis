@@ -1,0 +1,16 @@
+class 13 50
+# Distortion settings
+u8 unk0
+f32 unk1
+f32 unk5
+f32 unk9
+u8 red
+u8 green
+u8 blue
+u8 alpha
+u32 count
+repeat count
+  f32 time
+  f32 value
+end
+vec3 unkA

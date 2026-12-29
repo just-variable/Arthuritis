@@ -1,0 +1,7 @@
+class 12 241
+# Water splash node effect
+ref node1 11 3
+ref node2 11 3
+u8 unk8
+ref particleLink1 12 176
+ref particleLink2 12 176

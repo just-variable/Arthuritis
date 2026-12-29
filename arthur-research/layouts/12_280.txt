@@ -1,0 +1,4 @@
+class 12 280
+# first link always empty
+ref unk0
+ref node 11

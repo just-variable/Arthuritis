@@ -1,0 +1,5 @@
+class 12 62
+# HDR (glow) effect in use
+ref node
+ref hdrData1 13 21
+ref hdrData2 13 21

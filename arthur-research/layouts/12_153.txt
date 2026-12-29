@@ -1,0 +1,12 @@
+class 12 153
+# Slow motion ("Bullet time")
+# same constant as in (12,131)
+u32 magic
+u8 unk4
+f32 duration
+u8 unk9
+u8 count
+repeat count
+  f32 time
+  f32 speed
+end

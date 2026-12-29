@@ -1,0 +1,25 @@
+class 4 17
+# Pool of flying-level obstacles that do not stop the ship
+use base/group.txt
+u32 unk24
+u32 poolCount
+ref poolFirst 2 70   # also in the list below
+repeat poolCount
+  ref poolItem 2 70
+end
+u8 unk80
+f32 unk81
+u8 unk85
+u32 unk86
+u8 unk8A
+f32 unk8B
+f32 unk8F
+f32 unk93
+ref unk97 11 19
+ref unk9B 12 120
+u8 unk9F
+u32 unkA0
+f32 unkA4
+f32 unkA8
+f32 unkAC
+f32 unkB0

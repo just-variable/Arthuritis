@@ -1,0 +1,10 @@
+class 6 12
+# Save point
+ref particles1 11 19
+ref particles2 11 19
+ref particles3 11 19
+f32 unkC
+u32 unk10
+u32 unk14
+u32 unk18
+u32 unk1C

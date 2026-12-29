@@ -1,0 +1,191 @@
+class 6 36
+# Settings of an enemy kind
+u8 unk0
+u8 unk1
+u8 unk2
+u8 unk3
+f32 unk4
+f32 unk8
+f32 unkC
+f32 unk10
+f32 unk14
+f32 unk18
+f32 unk1C
+f32 unk20
+f32 unk24
+f32 unk28
+f32 unk2C
+f32 unk30
+f32 unk34
+f32 unk38
+f32 unk3C
+f32 unk40
+f32 unk44
+f32 unk48
+f32 unk4C
+f32 unk50
+f32 unk54
+f32 unk58
+f32 unk5C
+f32 unk60
+f32 unk64
+f32 unk68
+f32 unk6C
+f32 unk70
+str text1
+str text2
+u8 unkAB
+u8 unkAC
+u8 unkAD
+u8 unkAE
+f32 unkAF
+f32 unkB3
+f32 unkB7
+f32 unkBB
+u8 unkBF
+f32 unkC0
+f32 unkC4
+f32 unkC8
+f32 unkCC
+f32 unkD0
+f32 unkD4
+u8 unkD8
+f32 unkD9
+f32 unkDD
+u8 unkE1
+u32 unkE2
+u32 unkE6
+f32 unkEA
+f32 unkEE
+f32 unkF2
+f32 unkF6
+f32 unkFA
+f32 unkFE
+f32 unk102
+f32 unk106
+f32 unk10A
+f32 unk10E
+f32 unk112
+f32 unk116
+f32 unk11A
+f32 unk11E
+f32 unk122
+f32 unk126
+f32 unk12A
+u8 unk12E
+u8 unk12F
+f32 unk130
+f32 unk134
+u32 unk138
+f32 unk13C
+f32 unk140
+u32 unk144
+f32 unk148
+f32 unk14C
+f32 unk150
+f32 unk154
+f32 unk158
+u32 unk15C
+u32 unk160
+u32 unk164
+u8 unk168
+f32 unk169
+f32 unk16D
+u32 unk171
+u32 unk175
+ref unk179 12 123
+u32 effectCount
+repeat effectCount
+  u32 stepCount
+  repeat stepCount
+    u32 stepId
+    f32 stepA
+    f32 stepB
+  end
+  u8 effUnk1
+  u8 colourA_R
+  u8 colourA_G
+  u8 colourA_B
+  u8 colourA_A
+  u8 colourB_R
+  u8 colourB_G
+  u8 colourB_B
+  u8 colourB_A
+  f32 effUnk2
+  f32 effUnk3
+  f32 effUnk4
+  u8 effUnk5
+end
+f32 unk1B3
+f32 unk1B7
+f32 unk1BB
+f32 unk1BF
+f32 unk1C3
+f32 unk1C7
+f32 unk1CB
+f32 unk1CF
+f32 unk1D3
+f32 unk1D7
+f32 unk1DB
+f32 unk1DF
+f32 unk1E3
+f32 unk1E7
+f32 unk1EB
+f32 unk1EF
+f32 unk1F3
+f32 unk1F7
+f32 unk1FB
+f32 unk1FF
+f32 unk203
+f32 unk207
+f32 unk20B
+f32 unk20F
+f32 unk213
+f32 unk217
+f32 unk21B
+f32 unk21F
+f32 unk223
+f32 unk227
+f32 unk22B
+f32 unk22F
+f32 unk233
+f32 unk237
+f32 unk23B
+f32 unk23F
+f32 unk243
+f32 unk247
+ref unk24B 6 26
+ref unk24F 6 26
+ref unk253 6 26
+ref unk257 6 26
+ref unk25B 6 26
+ref unk25F 12 120
+f32 unk263
+f32 unk267
+f32 unk26B
+ref unk26F 12 106
+ref unk273 12 106
+ref unk277 12 106
+ref unk27B 12 106
+ref unk27F 12 274
+ref unk283 12 281
+ref unk287 6 42
+ref unk28B 6 42
+ref unk28F 6 42
+ref unk293 12 51
+ref unk297 12 51
+ref unk29B 12 51
+f32 unk29F
+f32 unk2A3
+f32 unk2A7
+f32 unk2AB
+f32 unk2AF
+f32 unk2B3
+f32 unk2B7
+f32 unk2BB
+f32 unk2BF
+f32 unk2C3
+f32 unk2C7
+f32 unk2CB
+f32 unk2CF
+u8 unk2D3

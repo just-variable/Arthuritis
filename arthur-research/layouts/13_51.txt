@@ -1,0 +1,6 @@
+class 13 51
+# Colour effect on the screen ("Effet de Colorisation")
+# both always empty, same beginning as (13,56)
+ref unk0
+ref unk4
+u32 unk8

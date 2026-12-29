@@ -1,0 +1,35 @@
+class 2 30
+# Glider or drifter (Dériveur). Only one object, so the borders are less certain
+use base/hook.txt
+u8 animDictCount
+repeat animDictCount
+  ref animDict 9 1
+end
+ref soundDict 9 4
+u32 unk29
+ref unk2D
+ref sound1 12 173
+ref sound2 12 173
+f32 unk39
+f32 unk3D
+f32 unk41
+f32 unk45
+f32 unk49
+f32 unk4D
+f32 unk51
+f32 unk55
+f32 unk59
+f32 unk5D
+f32 unk61
+f32 unk65
+u8 unk69
+ref path 12 23
+ref particles 11 19
+u32 unk72
+f32 unk76
+f32 unk7A
+f32 unk7E
+f32 unk82
+f32 unk86
+f32 unk8A
+f32 unk8E

@@ -1,0 +1,10 @@
+class 13 33
+# Message from a menu animation to the game
+str name
+ref flashUi 13 27
+i32 frame
+u8 unkA
+u32 count
+repeat count
+  ref sound 12 185
+end

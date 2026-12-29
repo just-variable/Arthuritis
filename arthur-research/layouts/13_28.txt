@@ -1,0 +1,6 @@
+class 13 28
+# Flash (menu) manager
+u32 count
+repeat count
+  ref flashUi 13 27
+end

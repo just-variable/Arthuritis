@@ -2,6 +2,7 @@
 
 #include "EditorInterface.h"
 #include "EditorWidgets.h"
+#include "EnglishNames.h"
 #include "ImGuiMemberListener.h"
 
 #include "KEnvironment.h"
@@ -17,8 +18,96 @@
 #include <imgui/ImGuizmo.h>
 #include <fmt/format.h>
 
+#include <algorithm>
+#include <string>
+#include <unordered_set>
+#include <vector>
+
 namespace {
 	using namespace EditorUI;
+
+	// Node that the tree must open and scroll to, and all nodes above it
+	CKSceneNode* g_revealNode = nullptr;
+	std::vector<CKSceneNode*> g_revealParents;
+
+	void IGCopyNameMenu(EditorInterface& ui, CKSceneNode* node)
+	{
+		if (ImGui::BeginPopupContextItem()) {
+			if (ImGui::MenuItem("Copy name", "Ctrl+C"))
+				ImGui::SetClipboardText(ui.kenv.getObjectName(node));
+			if (ImGui::MenuItem("Copy type"))
+				ImGui::SetClipboardText(node->getClassName());
+			ImGui::EndPopup();
+		}
+	}
+
+	struct FoundNode {
+		CKSceneNode* node;
+		int sector; // 0: common sector
+	};
+
+	// Comparing the names is slow, so the matches are remembered for a moment.
+	// The pointers in here are only compared, as the nodes may be gone already.
+	std::unordered_set<const CKSceneNode*> g_matches;
+
+	// searchText: nullptr to use the remembered matches
+	void findNodes(EditorInterface& ui, CKSceneNode* node, int sector, const char* searchText, std::vector<FoundNode>& found)
+	{
+		for (; node; node = node->next.get()) {
+			if (searchText && EnglishNames::matches(ui.kenv, node, searchText))
+				g_matches.insert(node);
+			if (g_matches.count(node))
+				found.push_back({ node, sector });
+			if (CSGBranch* branch = node->dyncast<CSGBranch>())
+				findNodes(ui, branch->child.get(), sector, searchText, found);
+			if (CAnyAnimatedNode* anyanimnode = node->dyncast<CAnyAnimatedNode>())
+				findNodes(ui, anyanimnode->branchs.get(), sector, searchText, found);
+		}
+	}
+
+	// Flat list of all nodes that match the search text
+	void IGFoundNodes(EditorInterface& ui, const char* searchText)
+	{
+		auto& kenv = ui.kenv;
+		static std::vector<FoundNode> found;
+		found.clear();
+
+		static std::string lastText;
+		static double lastTime = 0.0;
+		if (lastText != searchText || ImGui::GetTime() - lastTime > 1.0) {
+			if (lastText != searchText)
+				ImGui::SetScrollY(0.0f);
+			lastText = searchText;
+			lastTime = ImGui::GetTime();
+			g_matches.clear();
+		}
+		else
+			searchText = nullptr;
+
+		findNodes(ui, kenv.levelObjects.getObject<CSGSectorRoot>(0), 0, searchText, found);
+		for (int i = 0; i < (int)kenv.numSectors; i++)
+			findNodes(ui, kenv.sectorObjects[i].getObject<CSGSectorRoot>(0), i + 1, searchText, found);
+
+		ImGui::TextDisabled("%i found", (int)found.size());
+		ImGuiListClipper clipper;
+		clipper.Begin((int)found.size());
+		while (clipper.Step()) {
+			for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++) {
+				const auto& [node, sector] = found[i];
+				ImGui::PushID(node);
+				const std::string place = sector ? fmt::format("Sector {}", sector) : std::string("Common");
+				const std::string text = fmt::format("{}: {}", place, kenv.getObjectName(node));
+				if (ImGui::Selectable("##FoundNode", ui.selNode == node))
+					ui.selNode = node;
+				if (ImGui::IsItemHovered())
+					ImGui::SetTooltip("%s\n%s", node->getClassName(), text.c_str());
+				IGCopyNameMenu(ui, node);
+				ImGui::SameLine(0.0f, 0.0f);
+				ImGui::TextUnformatted(text.c_str());
+				ImGui::PopID();
+			}
+		}
+	}
 
 	void IGEnumNode(EditorInterface& ui, CKSceneNode* node, const char* description = nullptr, bool isAnimBranch = false)
 	{
@@ -29,6 +118,8 @@ namespace {
 			hassub |= (bool)branch->child;
 		if (CAnyAnimatedNode* anyanimnode = node->dyncast<CAnyAnimatedNode>())
 			hassub |= (bool)anyanimnode->branchs;
+		if (g_revealNode && std::find(g_revealParents.begin(), g_revealParents.end(), node) != g_revealParents.end())
+			ImGui::SetNextItemOpen(true);
 		if (isAnimBranch) ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 0, 1));
 		bool open = ImGui::TreeNodeEx(node, (hassub ? 0 : ImGuiTreeNodeFlags_Leaf) | ((ui.selNode == node) ? ImGuiTreeNodeFlags_Selected : 0) | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick,
 			"%s %s", node->getClassName(), description ? description : ui.kenv.getObjectName(node));
@@ -36,6 +127,9 @@ namespace {
 		if (ImGui::IsItemClicked()) {
 			ui.selNode = node;
 		}
+		if (g_revealNode == node)
+			ImGui::SetScrollHereY();
+		IGCopyNameMenu(ui, node);
 		if (!node->isSubclassOf<CSGRootNode>() && !node->isSubclassOf<CSGSectorRoot>()) {
 			if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) {
 				ImGui::SetDragDropPayload("SceneGraphNode", &node, sizeof(node));
@@ -108,6 +202,41 @@ void EditorUI::IGSceneGraph(EditorInterface& ui)
 			GuiUtils::MsgBox_Ok(ui.g_window, "Select the sector root node (or any of its children) where you want to add the node.", GuiUtils::MsgBoxIcon::Warning);
 		}
 	}
+
+	static char searchText[128] = "";
+	ImGui::SameLine();
+	ImGui::BeginDisabled(!searchText[0]);
+	if (ImGui::Button("Clear search"))
+		searchText[0] = 0;
+	ImGui::EndDisabled();
+	ImGui::SetNextItemWidth(-1.0f);
+	ImGui::InputTextWithHint("##NodeSearch", "Search by name or type, e.g. door", searchText, sizeof(searchText));
+
+	ImGui::BeginChild("SceneNodeList");
+	if (ui.selNode && ImGui::IsWindowFocused() && ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_C, false))
+		ImGui::SetClipboardText(kenv.getObjectName(ui.selNode.get()));
+
+	// The tree shows a node that was selected elsewhere, such as in the 3D view or by searching
+	static CKSceneNode* lastShownNode = nullptr;
+	static bool searching = false;
+	if (searchText[0] && !searching)
+		ImGui::SetScrollY(0.0f);
+	searching = false;
+	if (searchText[0]) {
+		lastShownNode = nullptr;
+		searching = true;
+		IGFoundNodes(ui, searchText);
+		ImGui::EndChild();
+		return;
+	}
+	if (ui.selNode.get() != lastShownNode) {
+		g_revealNode = ui.selNode.get();
+		g_revealParents.clear();
+		if (g_revealNode)
+			for (CKSceneNode* par = g_revealNode->parent.get(); par; par = par->parent.get())
+				g_revealParents.push_back(par);
+	}
+
 	CSGSectorRoot* lvlroot = kenv.levelObjects.getObject<CSGSectorRoot>(0);
 	IGEnumNode(ui, lvlroot, "Common sector");
 	for (int i = 0; i < (int)kenv.numSectors; i++) {
@@ -116,6 +245,9 @@ void EditorUI::IGSceneGraph(EditorInterface& ui)
 		sprintf_s(buf, "Sector %i", i + 1);
 		IGEnumNode(ui, strroot, buf);
 	}
+	g_revealNode = nullptr;
+	lastShownNode = ui.selNode.get(); // a click in the tree itself needs no scrolling
+	ImGui::EndChild();
 }
 
 void EditorUI::IGSceneNodeProperties(EditorInterface& ui)
@@ -129,7 +261,7 @@ void EditorUI::IGSceneNodeProperties(EditorInterface& ui)
 		return;
 	}
 
-	ImGui::Text("%p %s : %s", selNode, selNode->getClassName(), kenv.getObjectName(selNode));
+	ImGui::Text("%p %s", selNode, selNode->getClassName());
 	IGObjectDragDropSource(ui, selNode);
 	if (ImGui::BeginDragDropTarget()) {
 		if (const ImGuiPayload* payload = ImGui::GetDragDropPayload()) {
@@ -142,6 +274,17 @@ void EditorUI::IGSceneNodeProperties(EditorInterface& ui)
 		}
 		ImGui::EndDragDropTarget();
 	}
+	// Name as text that can be highlighted, but not changed
+	{
+		std::string name = kenv.getObjectName(selNode);
+		if (ImGui::Button("Copy name"))
+			ImGui::SetClipboardText(name.c_str());
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(-1.0f);
+		ImGui::PushID(selNode);
+		ImGui::InputText("##NodeNameText", name.data(), name.size() + 1, ImGuiInputTextFlags_ReadOnly);
+		ImGui::PopID();
+	}
 	ImGui::Separator();
 
 	Matrix globalMat = selNode->getGlobalMatrix();
@@ -150,20 +293,12 @@ void EditorUI::IGSceneNodeProperties(EditorInterface& ui)
 		ui.camera.position = Vector3(m._41, m._42, m._43) - ui.camera.direction * 5.0f;
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Find hook")) {
-		ui.wndShowHooks = true;
-		for (auto& hkclass : kenv.levelObjects.categories[CKHook::CATEGORY].type) {
-			for (CKObject* obj : hkclass.objects) {
-				CKHook* hook = obj->cast<CKHook>();
-				if (hook->node.bound) {
-					if (hook->node.get() == selNode) {
-						ui.selectedHook = hook;
-						ui.viewGroupInsteadOfHook = false;
-					}
-				}
-			}
-		}
-	}
+	static const CKSceneNode* nodeWithoutHook = nullptr; // only compared
+	if (ImGui::Button("Find hook"))
+		nodeWithoutHook = ui.goToHookOfNode(selNode) ? nullptr : selNode;
+	ImGui::SetItemTooltip("Shows the hook of this object in the Hooks window.\nIf it has none, the hook of the nearest object above it.");
+	if (nodeWithoutHook == selNode)
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.4f, 1.0f), "This object has no hook. It is probably only scenery.");
 
 	IGObjectNameInput("Name", selNode, kenv);
 

@@ -1,0 +1,16 @@
+class 2 51
+# Rescue zone for a Mulmul (Zone MulMul)
+use base/hook.txt
+vec3 position
+vec3 size
+uuid zoneRecordId     # id of the matching (12,115) object in GAME.KWN, stored without the usual marker
+ref group 4 10
+ref unk44
+ref mainPath 12 23
+ref component 6 17
+event event1
+u8 pathCount
+repeat pathCount
+  ref path 12 23
+  f32 pathValue
+end

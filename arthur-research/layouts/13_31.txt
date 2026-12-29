@@ -1,0 +1,11 @@
+class 13 31
+# Text field of a menu
+str name
+ref flashUi 13 27
+i32 frame
+u8 unkA
+i32 textId
+u8 unkB
+f32 unkC
+u32 unkD
+u32 unkE

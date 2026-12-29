@@ -1,0 +1,3 @@
+# Level data of a Minimoy letter
+class 12 118
+ref hook 2 55

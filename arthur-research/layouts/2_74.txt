@@ -1,0 +1,34 @@
+class 2 74
+# Leg of the praying mantis (Patte mante)
+use base/hook.txt
+u8 extraCount
+repeat extraCount
+  ref extraAnimDict 9 1
+end
+ref animDict 9 1
+ref soundDict 9 4
+ref unkA 12 106
+ref shake 6 42
+ref unkB 12 131
+ref vibration 12 51
+event event1
+event event2
+event event3
+u8 unkC
+f32 unkD
+f32 unkE
+ref sphere 11 14
+f32 unkF
+f32 unkG
+f32 unkH
+f32 unkI
+u8 unkJ
+ref sound 12 173
+f32 unkK
+f32 unkL
+f32 unkM
+f32 unkN
+f32 unkO
+repeat extraCount
+  ref extraAnimNode 11 21
+end

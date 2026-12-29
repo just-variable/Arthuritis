@@ -1,0 +1,20 @@
+class 2 81
+# Flying egg of the mosquito phase
+use base/hook.txt
+f32 unk18
+u32 unk1C
+u32 unk20
+f32 unk24
+f32 unk28
+f32 unk2C
+f32 unk30
+f32 unk34
+f32 unk38
+f32 unk3C
+f32 unk40
+f32 unk44
+ref particles1 11 19
+ref particles2 11 19
+ref unk50 12 120
+ref unk54 12 106
+ref sphere 11 14

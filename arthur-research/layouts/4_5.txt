@@ -1,0 +1,48 @@
+class 4 5
+# Group of the heroes
+use base/group.txt
+u8 count24
+repeat count24
+  ref item24 2 10
+end
+ref unk31 11 8
+event event35
+event event39
+event event3D
+event event41
+event event45
+f32 unk49
+f32 unk4D
+f32 unk51
+f32 unk55
+f32 unk59
+f32 unk5D
+f32 unk61
+f32 unk65
+u8 unk69
+u8 unk6A
+u8 unk6B
+u8 unk6C
+u8 unk6D
+event event6E
+event event72
+event event76
+event event7A   # always empty, placed between events
+event event7E   # always empty, placed between events
+event event82   # always empty, placed between events
+event event86
+event event8A
+event event8E
+event event92
+event event96
+ref unk9A 6 53
+f32 unk9E
+f32 unkA2
+f32 unkA6
+f32 unkAA
+f32 unkAE
+f32 unkB2
+f32 unkB6
+f32 unkBA
+u32 unkBE
+u8 unkC2

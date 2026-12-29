@@ -1,0 +1,28 @@
+class 2 16
+# Vertical block lift (Passe-bloc vertical)
+use base/hook.txt
+u8 lowerCount
+repeat lowerCount
+  ref animNode 11 21
+end
+ref lastAnimNode 11 21
+ref sound1 12 173
+ref sound2 12 173
+event event1
+event event2
+f32 unkA
+f32 unkB
+f32 unkC
+u32 unkD
+u8 unkE
+u8 unkF
+ref soundDict 9 4
+ref animDict1 9 1
+ref animDict2 9 1
+ref animDict3 9 1
+f32 unkG
+f32 unkH
+ref unkI 12 131
+ref unkJ 12 131
+ref sekens 6 53
+ref sphere 11 14

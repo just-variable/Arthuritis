@@ -17,4 +17,5 @@ template<class T, int T_ID> struct CKPartlyUnknown : CKSubclass<T, T_ID> {
 		T::serialize(kenv, file);
 		file->write(unkPart.data(), unkPart.size());
 	}
+	std::span<const uint8_t> getUndecodedData() override { return unkPart; }
 };

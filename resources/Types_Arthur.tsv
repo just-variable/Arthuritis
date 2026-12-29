@@ -1,0 +1,206 @@
+0	2	Graphics service
+1	7	Bonus service
+2	3	Light ray
+2	4	Light receptacle
+2	5	Fixed mirror
+2	8	Mirror that can be turned
+2	10	Hero: Arthur, Selenia or Betameche
+2	11	Moustik, the mosquito the player rides
+2	12	Block to push and stack, type 0
+2	13	Group of pressure stones
+2	15	Horizontal block lift
+2	16	Vertical block lift
+2	17	Totem slab
+2	21	Pressure plate
+2	22	Camera beacon
+2	24	Save point flower
+2	25	Enemy: Seide soldier
+2	26	Sentinel
+2	28	Cage that releases enemies
+2	29	Bar to swing on
+2	30	Drifter
+2	32	Enemy riding a Moustik
+2	33	Obstacle the hero pushes
+2	34	Land vehicle of level 14
+2	35	Runner block to push, type 1
+2	36	Block to push and stack, type 2
+2	37	Mul-Mul informer
+2	38	Trapeze vine
+2	40	Mogoth, the animal that carries the heroes
+2	42	Seesaw for three
+2	43	Stack of cages
+2	45	Drawer bridge
+2	48	Water drop zone
+2	51	Rescue zone for Mul-Muls
+2	53	Pusher that kills
+2	55	Minimoy letter to collect
+2	56	Combat door
+2	58	Betameche activator
+2	61	Tracker manager
+2	63	Flying creature with moving platforms
+2	64	Linked beacon that a companion walks to
+2	65	Projectile catapult
+2	66	Spider
+2	67	Surprise slug
+2	68	Button, also with steps
+2	69	Tongue to hang on
+2	70	Spawnable obstacle
+2	73	Debris shower
+2	74	Leg of the praying mantis
+2	75	Falling obstacle that can be spawned
+2	76	Spring bonus of the vehicle level
+2	77	Compass
+2	79	Debris obstacle that breaks in stages
+2	81	Flying egg of the mosquito phase
+2	83	Object moved by a cutscene
+2	85	Crumbling platform
+2	86	Crumbling ledge
+2	87	Balance manager for the three-hero balance
+2	88	Pollen ball
+2	91	Spawner of pollen balls
+2	92	Centipede
+2	99	Sequence manager
+2	100	Arrow that points the way
+2	101	Door
+2	102	Breakable object
+2	104	Hero activator
+2	114	Bonus to collect
+2	208	Animated character or object
+2	213	Water drop
+2	231	Dynamic object
+2	233	Moving platform
+2	251	Particle sequencer
+2	256	Rolling barrel
+4	1	Root group
+4	5	Group of the heroes
+4	6	Mechanisms
+4	8	Group of the camera beacons
+4	9	Group of push blocks
+4	10	Group of the Mul-Mul cages
+4	15	Bonus pool
+4	16	Group of the surprise slugs
+4	17	Pool of flying-level obstacles that do not stop the ship
+4	18	Pool of falling flying-level obstacles
+4	19	Spring bonuses of the vehicle level
+4	20	Pool of crumbling platforms
+4	24	Squad
+4	44	Pool of enemies
+4	82	Group of the water drops
+4	94	Enemy group
+4	95	Fight zone
+4	100	Fight zones of a sector
+6	7	Light mechanism component
+6	12	Save point component
+6	14	Look of an enemy in one sector
+6	15	Settings of the Moustik riders
+6	17	List of numbers
+6	20	Combat door component
+6	21	Settings of the surprise slugs
+6	23	Debris rain component
+6	25	Particle effect
+6	26	Optional set of three numbers
+6	30	Ball spawner component
+6	31	Blend controllers of the heroes
+6	32	Six numbers and a flag
+6	33	Settings of the water drops
+6	34	Two curves for a camera shake
+6	36	Settings of an enemy kind
+6	38	Camera shake
+6	42	Camera shake, may be empty
+6	50	Particle sequence
+6	53	List of dialogues
+7	5	FFV camera
+12	10	Blur effect
+12	12	Blur node effect
+12	22	Game manager
+12	25	Game structure
+12	26	Module: a secret passage or a video
+12	35	Start point in a level
+12	39	Pause menu
+12	60	HDR (glow) effect
+12	62	HDR (glow) node effect
+12	70	Pool of rolling or bouncing objects
+12	72	Alphabet menu
+12	75	Bonus menu
+12	79	Mul-Mul menu
+12	80	Projectile type, ballistic
+12	83	Chapter menu
+12	87	Screen flash node effect
+12	88	Profile menu
+12	90	New profile menu
+12	92	Screen flash settings
+12	99	Root of the (12,107) tree
+12	103	Screen filter node effect
+12	104	Screen filter
+12	105	Set of particle effects
+12	106	Explosion effect settings
+12	110	On-screen display during the game
+12	114	Placeholder for a Mul-Mul zone
+12	117	Projectile type for beam, eggs and bolas
+12	121	Skill menu
+12	122	Videos menu
+12	123	Attack combos of an enemy
+12	133	On-screen display of the mosquito flight
+12	137	On-screen display of the corvette
+12	147	Sparks settings
+12	153	Slow motion
+12	159	Node effect, unknown kind
+12	164	Projectile type for debris
+12	180	Settings used by the bonus service
+12	190	Settings of a special bonus type
+12	195	Shock wave node effect
+12	196	Shock wave effect
+12	217	Camera shake settings
+12	227	Distortion node effect
+12	229	Distortion effect
+12	238	Water wave effect settings
+12	239	Water wave node effect
+12	240	Water splash effect settings
+12	241	Water splash node effect
+12	256	On-screen display of the activator
+12	263	Story menu
+12	266	Extras menu
+12	267	Language menu
+12	268	"Press Start" screen
+12	273	Set of three particle nodes
+12	274	Settings of a shock wave trail
+12	278	Button icon node effect
+12	279	Settings of a button icon effect
+12	280	Link to a scene node, used by effects
+12	281	Target cursor
+12	296	Dialogue settings of a chain item
+12	302	On-screen display of the catapult
+12	303	Objectives menu
+12	318	Options menu
+12	320	Main menu
+12	323	Sound file
+13	10	Blur settings
+13	13	Screen buffer for effects
+13	14	Post rendering effect
+13	21	HDR (glow) settings
+13	24	Movement of a decoration object
+13	26	Background manager
+13	27	Menu file
+13	28	List of all menu files
+13	30	Animated part of a menu
+13	31	Text field of a menu
+13	33	Message from a menu animation to the game
+13	34	Message from the game to a menu animation
+13	39	Video manager
+13	46	Manager of the small decoration objects
+13	47	Kind of small decoration object
+13	48	Hot spot: place in a menu where things are drawn
+13	49	Distortion effect of the screen
+13	50	Distortion settings
+13	51	Colour effect on the screen
+13	52	Message box of the menus
+13	53	Blend of two animation controllers
+13	54	Frame ranges of a menu animation
+13	56	Surface particles
+13	57	Fade distances
+13	109	Lens flare effect
+2	46	Mul-Mul to rescue
+2	234	Weather
+4	89	Level group
+4	92	Bonus group
+4	99	Pools of enemies

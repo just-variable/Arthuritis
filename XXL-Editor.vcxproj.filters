@@ -261,6 +261,9 @@
     <ClInclude Include="EditorUI\IGSquadEditor.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
+    <ClInclude Include="EditorUI\EnglishNames.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
     <ClInclude Include="EditorUI\IGHookEditor.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
@@ -521,6 +524,9 @@
     <ClCompile Include="EditorUI\IGSquadEditor.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
+    <ClCompile Include="EditorUI\EnglishNames.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
     <ClCompile Include="EditorUI\IGHookEditor.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
@@ -576,6 +582,18 @@
       <Filter>Fichiers de ressources</Filter>
     </None>
     <None Include="resources\Properties_XXL1.json">
+      <Filter>Fichiers de ressources</Filter>
+    </None>
+    <None Include="resources\Names_Arthur.tsv">
+      <Filter>Fichiers de ressources</Filter>
+    </None>
+    <None Include="resources\Words_Arthur.tsv">
+      <Filter>Fichiers de ressources</Filter>
+    </None>
+    <None Include="resources\Events_Arthur.json">
+      <Filter>Fichiers de ressources</Filter>
+    </None>
+    <None Include="resources\Types_Arthur.tsv">
       <Filter>Fichiers de ressources</Filter>
     </None>
     <None Include="resources\Encyclopedia.json">

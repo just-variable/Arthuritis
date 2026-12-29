@@ -1,0 +1,37 @@
+class 2 61
+# Tracker manager (Gestionnaire des Trackers)
+use base/hook.txt
+u8 stateCount
+u8 countA
+u8 countB
+repeat stateCount
+  repeat countA
+    ref detectorA 12 156
+  end
+  repeat countB
+    ref detectorB 12 156
+  end
+end
+repeat stateCount
+  repeat 2
+    u8 actUnk0
+    f32 actTime
+    u32 actMarkerCount
+    repeat actMarkerCount
+      ref actMarker 12 214
+      u32 actMarkerValue
+    end
+    u32 actItemCount
+    repeat actItemCount
+      u32 itemUnk1
+      u32 itemType
+      f32 itemValue
+      ref itemRef
+    end
+  end
+end
+u32 markerCount
+repeat markerCount
+  ref marker 12 214
+  u8 markerFlag
+end

@@ -69,6 +69,11 @@ void EditorUI::IGCameraEditor(EditorInterface& ui)
 		}
 		ImGui::BeginChild("CameraList");
 		for (CKCameraBase* camera = srvCamera->scamCam.get(); camera; camera = camera->kcamNextCam.get()) {
+			if (!camera->isSubclassOf<CKCameraBase>()) {
+				// Such as class (7,5) in Arthur: it is not decoded, so the camera after it is not known
+				ImGui::TextDisabled("(unknown camera type %i,%i, the rest cannot be shown)", camera->getClassCategory(), camera->getClassID());
+				break;
+			}
 			ImGui::PushID(camera);
 			if (ImGui::Selectable("##CamSel", selectedCamera == camera)) {
 				selectedCamera = camera;

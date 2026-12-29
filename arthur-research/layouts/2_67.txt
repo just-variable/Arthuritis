@@ -1,0 +1,9 @@
+class 2 67
+# CKHkArSurpriseSlug in the files. The editor calls it CKHkA3BurriedBonus
+use base/hook.txt
+u32 unk18
+ref group 4 16
+ref clone 11 12
+ref dynGround 12 19
+ref sphere 11 14
+ref sounds 9 4

@@ -1,0 +1,18 @@
+class 2 55
+# Minimoy letter
+use base/hook.txt
+u8 unk18
+u8 unk19
+u8 unk1A
+u8 unk1B
+f32 unk1C
+f32 unk20
+f32 unk24
+f32 unk28
+f32 unk2C
+ref particles1 11 19
+ref particles2 11 19
+ref particles3 11 19
+ref node 11 3
+ref soundDict 9 4
+event event1

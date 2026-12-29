@@ -1,0 +1,19 @@
+class 2 3
+# Light ray
+use base/hook.txt
+u8 unk18
+f32 unk19
+f32 unk1D
+f32 range
+f32 unk25
+ref component 6 7
+ref sound1 12 173
+ref sound2 12 173
+ref otherLightObject 2
+event event1
+event event2
+ref animDict1 9 1
+ref animDict2 9 1
+ref animNode 11 21
+u8 unk4D
+u8 unk4E

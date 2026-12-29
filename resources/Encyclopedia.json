@@ -24,6 +24,7 @@
       "classInfoFiles": [
         "Properties_Common.json",
         "Events_XXL2Plus.json",
+        "Events_Arthur.json",
         "Beacons_Arthur.json"
       ]
     },

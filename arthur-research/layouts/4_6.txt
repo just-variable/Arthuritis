@@ -1,0 +1,7 @@
+class 4 6
+# Mechanisms (CKGrpMeca), the group that holds the shared components
+use base/group.txt
+u16 componentCount
+repeat componentCount
+  ref component 6
+end

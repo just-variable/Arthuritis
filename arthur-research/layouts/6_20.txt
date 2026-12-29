@@ -1,0 +1,7 @@
+class 6 20
+# Combat doors
+ref particles1 11 19
+ref particles2 11 19
+ref particles3 11 19
+ref particles4 11 19
+ref shake 6 42
