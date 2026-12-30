@@ -57,6 +57,10 @@
 #include "EditorUI/PropFlagsEditor.h"
 #include "EditorUI/GeoUtils.h"
 
+#include <filesystem>
+#include <ctime>
+#include <sys/stat.h>
+#include <tuple>
 #include <numbers>
 #include <optional>
 
@@ -179,10 +183,13 @@ namespace {
 
 		Vector3 c = sex - p1;
 		float d = v2.sqlen3() * v3.sqlen3() - v2.dot(v3) * v2.dot(v3);
-		//assert(d != 0.0f);
+		if (d == 0.0f)
+			return std::nullopt;
 		float a = (c.dot(v2) * v3.sqlen3() - c.dot(v3) * v2.dot(v3)) / d;
 		float b = (c.dot(v3) * v2.sqlen3() - c.dot(v2) * v3.dot(v2)) / d;
-		if (a >= 0.0f && b >= 0.0f && (a + b) <= 1.0f)
+		// Rounding errors must leave no gap where triangles meet
+		const float tolerance = 0.001f;
+		if (a >= -tolerance && b >= -tolerance && (a + b) <= 1.0f + tolerance)
 			return sex;
 		else
 			return std::nullopt;
@@ -223,21 +230,59 @@ struct NodeSelection : UISelection {
 	static const int ID = 1;
 
 	KWeakRef<CKSceneNode> node;
+	KWeakRef<CKSceneNode> hitNode;	// the clicked part of it
 
-	NodeSelection(EditorInterface &ui, Vector3 &hitpos, CKSceneNode *node) : UISelection(ui, hitpos), node(node) {}
+	NodeSelection(EditorInterface &ui, Vector3 &hitpos, CKSceneNode *node, CKSceneNode *hitNode = nullptr) : UISelection(ui, hitpos), node(node), hitNode(hitNode ? hitNode : node) {}
 
 	int getTypeID() override { return ID; }
 	bool hasTransform() override { return node.get() != nullptr; }
-	Matrix getTransform() override {
-		Matrix mat = node->transform;
-		for (int i = 0; i < 4; i++)
-			mat.m[i][3] = (i == 3) ? 1.0f : 0.0f;
-		return mat;
+	// The gizmo needs the place in the level, but a node that is part of a bigger object only knows its place inside of that
+	Matrix getTransform() override { return node->getGlobalMatrix(); }
+	void setTransform(const Matrix &mat) override {
+		const CKSceneNode* parent = node->parent.get();
+		const Matrix parentMat = parent ? parent->getGlobalMatrix() : Matrix::getIdentity();
+		const Matrix before = node->getGlobalMatrix();
+		Matrix place = mat;
+		if (ui.shell && ui.carry.active && !ui.g_window->isAltPressed())
+			ui.shell->adjustCarried(ui, node.get(), place);
+		node->transform = (parentMat == Matrix::getIdentity()) ? place : place * parentMat.getInverse4x3();
+		if (CKHook* hook = ui.hookOfNode(node.get()); hook && hook->node.bound && hook->node.get() == node.get())
+			ui.moveGroundsOfHook(hook, before);
 	}
-	void setTransform(const Matrix &mat) override { node->transform = mat; }
+	bool remove() override {
+		if (CKHook* hook = ui.shell && node ? ui.hookOfNode(node.get()) : nullptr)
+			ui.shell->removeAsked(ui, hook);
+		return false;	// the shell asks first
+	}
+	float getRadius() override {
+		float radius = 0.0f;
+		const Vector3 middle = node->getGlobalMatrix().getTranslationVector();
+		auto visit = [&](CKSceneNode* part, const Matrix& parentMat, auto& rec) -> void {
+			Matrix local = part->transform;
+			for (int i = 0; i < 4; i++)
+				local.m[i][3] = (i == 3) ? 1.0f : 0.0f;
+			const Matrix global = local * parentMat;
+			if (CNode* geonode = part->dyncast<CNode>(); geonode && !part->isSubclassOf<CClone>() && !part->isSubclassOf<CAnimatedClone>())
+				for (CKAnyGeometry* geo = geonode->geometry.get(); geo; geo = geo->nextGeo.get())
+					if (geo->clump && geo->clump->atomic.geometry) {
+						const RwGeometry& rwgeo = *geo->clump->atomic.geometry;
+						const Vector3 scale = global.getScalingVector();
+						radius = std::max(radius, (rwgeo.spherePos.transform(global) - middle).len3() + rwgeo.sphereRadius * std::max({ scale.x, scale.y, scale.z }));
+					}
+			if (CSGBranch* branch = part->dyncast<CSGBranch>())
+				for (CKSceneNode* child = branch->child.get(); child; child = child->next.get())
+					rec(child, global, rec);
+			if (CAnyAnimatedNode* anim = part->dyncast<CAnyAnimatedNode>())
+				for (CKSceneNode* child = anim->branchs.get(); child; child = child->next.get())
+					rec(child, global, rec);
+		};
+		visit(node.get(), node->parent ? node->parent->getGlobalMatrix() : Matrix::getIdentity(), visit);
+		return radius;
+	}
 	void onSelected() override {
 		CKSceneNode* node = this->node.get();
 		ui.selNode = node;
+		ui.picked = hitNode.get();
 		// Find hook attached to node
 		for (auto& hkclass : ui.kenv.levelObjects.categories[CKHook::CATEGORY].type) {
 			for (CKObject* obj : hkclass.objects) {
@@ -319,11 +364,14 @@ struct BeaconSelection : UISelection {
 		}
 		else {
 			auto* beacon = getBeaconPtr();
-			beacon->setPosition(mat.getTranslationVector());
+			Matrix place = mat;
+			if (ui.shell && ui.carry.active && !ui.g_window->isAltPressed())
+				ui.shell->adjustCarriedBeacon(ui, getKluster(), srvBeacon->handlers[bingIndex].handlerId, place);
+			beacon->setPosition(place.getTranslationVector());
 			if (auto* beaconInfo = ui.g_encyclo.getBeaconJson(srvBeacon->handlers[bingIndex].handlerId)) {
 				if (beaconInfo->is_object() && beaconInfo->value<bool>("orientable", false)) {
 					const float angle = std::atan2(mat._31, mat._11);
-					beacon->params = (beacon->params & 0xFF00) | (uint8_t)(int)(angle * 128.0f / std::numbers::pi);
+					beacon->params = (beacon->params & 0xFF00) | (uint8_t)(int)std::round(angle * 128.0f / std::numbers::pi);
 				}
 			}
 			ui.kenv.levelObjects.getFirst<CKSrvBeacon>()->updateKlusterBounds(getKluster());
@@ -338,11 +386,19 @@ struct BeaconSelection : UISelection {
 		if (ui.kenv.version > maxGameSupportingAdvancedBeaconEditing) {
 			dupKlusterIndex = srvBeacon->addKluster(ui.kenv, sectorIndex);
 		}
-		srvBeacon->addBeacon(sectorIndex, dupKlusterIndex, bingIndex, *originalBeacon);
+		const SBeacon copy = *originalBeacon;
+		const int copyIndex = srvBeacon->addBeacon(sectorIndex, dupKlusterIndex, bingIndex, copy);
+		srvBeacon->copyStartState(ui.kenv, sectorIndex, dupKlusterIndex, bingIndex, copyIndex);
+		if (ui.shell)
+			ui.shell->beaconCopied(ui, srvBeacon->beaconSectors[sectorIndex].beaconKlusters[dupKlusterIndex].get(), bingIndex);
 		srvBeacon->updateKlusterBounds(srvBeacon->beaconSectors[sectorIndex].beaconKlusters[dupKlusterIndex].get());
 	}
 	bool remove() override {
 		if (!hasTransform()) return false;
+		if (ui.shell) {
+			ui.shell->removeBeaconAsked(ui, getKluster());
+			return false;	// the shell asks first
+		}
 		CKSrvBeacon* srvBeacon = ui.kenv.levelObjects.getFirst<CKSrvBeacon>();
 		srvBeacon->removeBeacon(sectorIndex, klusterIndex, bingIndex, beaconIndex);
 		if (ui.kenv.version <= maxGameSupportingAdvancedBeaconEditing) {
@@ -593,6 +649,7 @@ struct HkLightSelection : UISelection {
 	void onSelected() override {
 		if (CKHook* hook = getHook()) {
 			ui.selectedHook = hook;
+			ui.picked = hook;
 			ui.viewGroupInsteadOfHook = false;
 		}
 	}
@@ -750,6 +807,8 @@ EditorInterface::~EditorInterface() = default;
 
 void EditorInterface::prepareLevelGfx()
 {
+	picked = nullptr;
+	++levelLoads;
 	resetShownSectors();
 	if (kenv.hasClass<CTextureDictionary>()) {
 		protexdict.reset(kenv.levelObjects.getObject<CTextureDictionary>(0));
@@ -774,6 +833,64 @@ void EditorInterface::prepareLevelGfx()
 			}
 		}
 	}
+}
+
+// Directions of the camera: right, up, forward
+static std::array<Vector3, 3> cameraAxes(const Camera& camera)
+{
+	const Vector3 forward = camera.direction.normal();
+	const Vector3 right = Vector3(-std::cos(camera.orientation.y), 0.0f, -std::sin(camera.orientation.y));
+	return { right, right.cross(forward), forward };
+}
+
+bool EditorInterface::isInCrosshair(const Vector3& point) const
+{
+	const Matrix& m = camera.sceneMatrix;
+	const float w = point.x * m._14 + point.y * m._24 + point.z * m._34 + m._44;
+	if (w <= 0.0f)
+		return false;
+	const float x = (point.x * m._11 + point.y * m._21 + point.z * m._31 + m._41) / w * 0.5f * g_window->getWidth();
+	const float y = (point.x * m._12 + point.y * m._22 + point.z * m._32 + m._42) / w * 0.5f * g_window->getHeight();
+	return std::abs(x) <= 12.0f && std::abs(y) <= 12.0f;
+}
+
+// Holding an object: it stays in front of the camera, close enough to place it, but far enough to see it.
+// A click alone moves nothing, only flying or turning takes it along
+void EditorInterface::startCarrying(UISelection* selection)
+{
+	const auto axes = cameraAxes(camera);
+	const Vector3 way = selection->getTransform().getTranslationVector() - camera.position;
+	carry.active = true;
+	carry.moving = false;
+	carry.selection = selection;
+	carry.startPosition = camera.position;
+	carry.startOrientation = camera.orientation;
+	carry.offset = Vector3(way.dot(axes[0]), way.dot(axes[1]), way.dot(axes[2]));
+	const float radius = selection->getRadius();
+	carry.distance = std::min(std::max(radius * 2.5f + 1.0f, 4.0f), std::max(carry.offset.z, 1.0f));
+	carry.lastTicks = SDL_GetTicks();
+}
+
+void EditorInterface::carrySelection()
+{
+	const uint32_t now = SDL_GetTicks();
+	const float seconds = std::min((now - carry.lastTicks) / 1000.0f, 0.1f);
+	carry.lastTicks = now;
+	const int wheel = g_window->getMouseWheel();
+	if (wheel != 0)
+		carry.distance = std::clamp(carry.distance * std::pow(1.15f, (float)wheel), 1.0f, 500.0f);
+	if (!carry.moving && wheel == 0 && (camera.position - carry.startPosition).len3() < 0.05f && (camera.orientation - carry.startOrientation).len3() < 0.01f)
+		return;
+	carry.moving = true;
+	// It comes closer within half a second, and otherwise sticks to the camera, no matter how fast that is
+	carry.offset += (Vector3(0.0f, 0.0f, carry.distance) - carry.offset) * (1.0f - std::exp(-9.0f * seconds));
+	const auto axes = cameraAxes(camera);
+	const Vector3 place = camera.position + axes[0] * carry.offset.x + axes[1] * carry.offset.y + axes[2] * carry.offset.z;
+	Matrix mat = carry.selection->getTransform();
+	mat._41 = place.x;
+	mat._42 = place.y;
+	mat._43 = place.z;
+	carry.selection->setTransform(mat);
 }
 
 void EditorInterface::iter()
@@ -801,7 +918,7 @@ void EditorInterface::iter()
 		g_window->setMouseLook(false);
 
 	// Flying as in Minecraft: WASD stay level, Space up, Shift down, double tap forward to go fast
-	static constexpr float FAST_FACTOR = 4.0f;
+	static constexpr float FAST_FACTOR = 4.0f / 0.7f;	// 120 units per second
 	static constexpr uint32_t DOUBLE_TAP_TIME = 300;
 	static uint32_t lastForwardTap = 0;
 	static bool flyingFast = false;
@@ -818,18 +935,26 @@ void EditorInterface::iter()
 
 	const Vector3 camforward(-sin(camera.orientation.y), 0.0f, cos(camera.orientation.y));
 	const Vector3 camside = camforward.cross(Vector3(0, 1, 0)).normal();
+	CameraKeys keys;
+	keys.way = Vector3(0.0f, 0.0f, 0.0f);
 	if (forwardDown)
-		camera.position += camforward * camspeed;
+		keys.way += camforward;
 	if (g_window->getKeyDown(SDL_SCANCODE_DOWN) || g_window->getKeyDown(SDL_SCANCODE_S))
-		camera.position -= camforward * camspeed;
+		keys.way -= camforward;
 	if (g_window->getKeyDown(SDL_SCANCODE_RIGHT) || g_window->getKeyDown(SDL_SCANCODE_D))
-		camera.position += camside * camspeed;
+		keys.way += camside;
 	if (g_window->getKeyDown(SDL_SCANCODE_LEFT) || g_window->getKeyDown(SDL_SCANCODE_A))
-		camera.position -= camside * camspeed;
-	if (g_window->getKeyDown(SDL_SCANCODE_SPACE))
-		camera.position.y += camspeed;
-	if (g_window->getKeyDown(SDL_SCANCODE_LSHIFT) || g_window->getKeyDown(SDL_SCANCODE_RSHIFT))
-		camera.position.y -= camspeed;
+		keys.way -= camside;
+	keys.fast = flyingFast;
+	keys.spacePressed = g_window->getKeyPressed(SDL_SCANCODE_SPACE);
+	walking = shell && shell->moveCamera(*this, keys, (nowTicks - lastTicks) / 1000.0f);
+	if (!walking) {
+		camera.position += keys.way * camspeed;
+		if (g_window->getKeyDown(SDL_SCANCODE_SPACE))
+			camera.position.y += camspeed;
+		if (g_window->getKeyDown(SDL_SCANCODE_LSHIFT) || g_window->getKeyDown(SDL_SCANCODE_RSHIFT))
+			camera.position.y -= camspeed;
+	}
 	lastTicks = nowTicks;
 
 	// Camera rotation
@@ -863,7 +988,7 @@ void EditorInterface::iter()
 	camera.updateMatrix();
 
 	// Mouse ray selection. Letting go of a dragged object must not select another one
-	if (g_window->getMousePressed(SDL_BUTTON_LEFT) && !(g_window->isMouseLook() && ImGuizmo::IsUsing())) {
+	if (g_window->getMousePressed(SDL_BUTTON_LEFT) && !(g_window->isMouseLook() && ImGuizmo::IsUsing()) && !carry.active) {
 		checkMouseRay();
 		if (nearestRayHit) {
 			nearestRayHit->onSelected();
@@ -899,6 +1024,7 @@ void EditorInterface::iter()
 	const bool oldMouseDown = io.MouseDown[0];
 	const float oldMouseDuration = io.MouseDownDuration[0];
 	const bool crosshairActive = g_window->isMouseLook();
+	const bool crosshairPressed = crosshairActive && !crosshairWasDown && g_window->getMouseDown(SDL_BUTTON_LEFT);
 	if (crosshairActive) {
 		const bool down = g_window->getMouseDown(SDL_BUTTON_LEFT);
 		io.MousePos = ImVec2(g_window->getWidth() * 0.5f, g_window->getHeight() * 0.5f);
@@ -912,6 +1038,18 @@ void EditorInterface::iter()
 	ImGuizmo::SetRect(0.0f, 0.0f, (float)g_window->getWidth(), (float)g_window->getHeight());
 
 	auto* selection = nearestRayHit;
+	const bool canCarry = crosshairActive && io.MouseDown[0] && selection && selection->hasTransform();
+	if (carry.active && !(canCarry && carry.selection == selection))
+		carry.active = false;
+	else if (!carry.active && canCarry && crosshairPressed && gzoperation == ImGuizmo::TRANSLATE && isInCrosshair(selection->getTransform().getTranslationVector()))
+		startCarrying(selection);
+	if (carry.active) {
+		carrySelection();
+		// The gizmo is only drawn meanwhile
+		io.MousePos = ImVec2(-10000.0f, -10000.0f);
+		io.MouseDown[0] = false;
+		io.MouseDownDuration[0] = -1.0f;
+	}
 	if (selection && selection->hasTransform()) {
 		static Matrix gzmat = Matrix::getIdentity();
 		if (!ImGuizmo::IsUsing() || gzoperation == ImGuizmo::TRANSLATE) {
@@ -939,9 +1077,13 @@ void EditorInterface::iter()
 		}
 	}
 	{
-		const char* help = crosshairActive
-			? "CAMERA MODE   Middle mouse: cursor   WASD: fly   2x W: fast   Space/Shift: up/down   Left click: select, drag"
-			: "CURSOR MODE   Middle mouse: camera   WASD: fly   2x W: fast   Space/Shift: up/down   Right mouse: look around";
+		const char* help = carry.active
+			? "HOLDING   Move or turn: take it with you   Mouse wheel: closer or further   Let go of the button: drop it here"
+			: walking
+			? "WALKING   WASD: walk   2x W: run   Space: jump   2x Space: fly   Middle mouse: cursor or camera"
+			: crosshairActive
+			? "CAMERA MODE   Middle mouse: cursor   WASD: fly   2x W: fast   Space/Shift: up/down   2x Space: walk   Left click: select   Hold the white dot: carry"
+			: "CURSOR MODE   Middle mouse: camera   WASD: fly   2x W: fast   Space/Shift: up/down   2x Space: walk   Right mouse: look around";
 		const ImVec2 size = ImGui::CalcTextSize(help);
 		const ImVec2 pos((g_window->getWidth() - size.x) * 0.5f, g_window->getHeight() - size.y - 6.0f);
 		ImDrawList* draw = ImGui::GetBackgroundDrawList(ImGui::GetMainViewport());
@@ -1219,6 +1361,7 @@ static void showWindow(const char* name, bool& flag)
 void EditorInterface::goToHook(CKHook* hook)
 {
 	selectedHook = hook;
+	picked = hook;
 	viewGroupInsteadOfHook = false;
 	jumpToHook = true;
 	showWindow("Hooks", wndShowHooks);
@@ -1227,6 +1370,7 @@ void EditorInterface::goToHook(CKHook* hook)
 void EditorInterface::goToGroup(CKGroup* group)
 {
 	selectedGroup = group;
+	picked = group;
 	viewGroupInsteadOfHook = true;
 	jumpToHook = true;
 	showWindow("Hooks", wndShowHooks);
@@ -1235,6 +1379,7 @@ void EditorInterface::goToGroup(CKGroup* group)
 void EditorInterface::goToTrigger(CKTrigger* trigger)
 {
 	selectedTrigger = trigger;
+	picked = trigger;
 	jumpToTrigger = true;
 	showWindow("Triggers", wndShowTriggers);
 }
@@ -1266,6 +1411,156 @@ void EditorInterface::resetShownSectors()
 		showOnlySector(1);
 	else
 		shownSectors.assign(kenv.numSectors + 1, true);
+}
+
+void EditorInterface::moveHook(CKHook* hook, const Matrix& place)
+{
+	CKSceneNode* node = hook->node.get();
+	const Matrix before = node->getGlobalMatrix();
+	const Matrix local = node->parent ? place * node->parent->getGlobalMatrix().getInverse4x3() : place;
+	for (int i = 0; i < 4; ++i)
+		for (int j = 0; j < 3; ++j)
+			node->transform.m[i][j] = local.m[i][j];
+	moveGroundsOfHook(hook, before);
+}
+
+void EditorInterface::selectBeacon(int sectorIndex, int klusterIndex, int handlerIndex, int beaconIndex)
+{
+	rayHits.clear();
+	Vector3 position(0.0f, 0.0f, 0.0f);
+	rayHits.push_back(std::make_unique<BeaconSelection>(*this, position, sectorIndex, klusterIndex, handlerIndex, beaconIndex));
+	nearestRayHit = rayHits.back().get();
+	if (nearestRayHit->hasTransform())
+		nearestRayHit->hitPosition = nearestRayHit->getTransform().getTranslationVector();
+	nearestRayHit->onSelected();
+}
+
+// A platform knows its place, its turn and its way by itself: the game puts the model there
+static void movePlatform(GameX2::CKHkPlatform* platform, const Matrix& before)
+{
+	CKSceneNode* node = platform->node.get();
+	auto turnOf = [](Matrix matrix) {
+		for (int i = 0; i < 3; ++i) {
+			const float size = Vector3(matrix.m[i][0], matrix.m[i][1], matrix.m[i][2]).len3();
+			for (int j = 0; j < 3; ++j) matrix.m[i][j] = size > 1e-6f ? matrix.m[i][j] / size : (i == j ? 1.0f : 0.0f);
+			matrix.m[i][3] = 0.0f;
+		}
+		matrix._41 = matrix._42 = matrix._43 = 0.0f; matrix._44 = 1.0f;
+		return matrix;
+	};
+	// It cannot have another size
+	const Matrix local = node->transform, straight = turnOf(local);
+	for (int i = 0; i < 3; ++i)
+		for (int j = 0; j < 3; ++j) node->transform.m[i][j] = straight.m[i][j];
+	const Matrix above = node->parent ? node->parent->getGlobalMatrix().getInverse4x3() : Matrix::getIdentity();
+	const Matrix old = before * above, turn = turnOf(old).getInverse4x3() * straight;
+	auto& numbers = platform->ckhpUnk4;	// 0 to 2: added to every place, 3 to 5: where it starts, 6 to 8: how far it goes
+	const Vector3 oldPlace(old._41, old._42, old._43), newPlace(node->transform._41, node->transform._42, node->transform._43);
+	auto turned = [&](const Vector3& v) { return v.transform(turn); };
+	if (platform->x2UnkA & 0x100) {	// it follows a path, which stays as it is
+		const Vector3 way = newPlace - oldPlace;
+		numbers[0] += way.x; numbers[1] += way.y; numbers[2] += way.z;
+	}
+	else {
+		const Vector3 start = newPlace + turned(Vector3(numbers[3], numbers[4], numbers[5]) - oldPlace);
+		numbers[3] = start.x; numbers[4] = start.y; numbers[5] = start.z;
+		const Vector3 way = turned(Vector3(numbers[6], numbers[7], numbers[8]));
+		numbers[6] = way.x; numbers[7] = way.y; numbers[8] = way.z;
+	}
+	bool same = true;
+	for (int i = 0; i < 3; ++i)
+		for (int j = 0; j < 3; ++j) same &= std::abs(turn.m[i][j] - (i == j ? 1.0f : 0.0f)) < 1e-5f;
+	if (same && (platform->x2UnkA & 0x100)) return;
+	// The turn as a quaternion
+	auto& m = straight.m;
+	float q[4];
+	const float trace = m[0][0] + m[1][1] + m[2][2];
+	if (trace > 0.0f) {
+		const float s = std::sqrt(trace + 1.0f) * 2.0f;
+		q[3] = s / 4.0f; q[0] = (m[1][2] - m[2][1]) / s; q[1] = (m[2][0] - m[0][2]) / s; q[2] = (m[0][1] - m[1][0]) / s;
+	}
+	else {
+		const int i = m[0][0] > m[1][1] && m[0][0] > m[2][2] ? 0 : m[1][1] > m[2][2] ? 1 : 2, j = (i + 1) % 3, k = (i + 2) % 3;
+		const float s = std::sqrt(std::max(0.0f, 1.0f + m[i][i] - m[j][j] - m[k][k])) * 2.0f;
+		q[i] = s / 4.0f; q[j] = (m[i][j] + m[j][i]) / s; q[k] = (m[i][k] + m[k][i]) / s; q[3] = (m[j][k] - m[k][j]) / s;
+	}
+	for (int i = 0; i < 4; ++i) platform->ckhpUnk5[i] = q[i];
+}
+
+void EditorInterface::moveGroundsOfHook(CKHook* hook, const Matrix& before)
+{
+	if (kenv.version != KEnvironment::KVERSION_ARTHUR)
+		return;
+	std::vector<CGround*> grounds;
+	auto add = [&](auto& ref) { if (ref.bound && ref.get()) grounds.push_back(ref.get()); };
+	if (auto* plate = hook->dyncast<GameX2::CKHkPressionStone>()) { add(plate->ckhpsUnk7); add(plate->ckhpsUnk8); }
+	else if (auto* door = hook->dyncast<GameX2::CKHkDoor>()) add(door->ckhdGround);
+	else if (auto* ledge = hook->dyncast<GameOG::CKHkArLedge>()) add(ledge->ledgeGround);
+	else if (auto* block = hook->dyncast<GameOG::CKHkArPushStack>()) {
+		add(block->blockGround);
+		// It also knows where it begins, and the place where the puzzle wants it: that one cannot follow
+		const Matrix place = hook->node->getGlobalMatrix();
+		const bool same = (block->blockEnd - block->blockStart).len3() < 0.01f;
+		if (!(place == before)) {
+			block->blockStart = place.getTranslationVector();
+			if (same) block->blockEnd = block->blockStart;
+			block->blockDirection = Vector3(place._31, place._32, place._33).normal();
+		}
+	}
+	else if (auto* bar = hook->dyncast<GameOG::CKHkArBar>())
+		for (auto& ground : bar->barGrounds) add(ground);
+	else if (auto* bridge = hook->dyncast<GameOG::CKHkArBridge>()) {
+		for (auto& drawer : bridge->bridgeDrawers) { add(drawer.groundA); add(drawer.groundB); }
+		for (auto& part : bridge->bridgeParts) add(part.ground);
+		add(bridge->bridgeWall);
+	}
+	else if (auto* platform = hook->dyncast<GameX2::CKHkPlatform>()) {
+		for (auto& ground : platform->ckhpGrounds) add(ground);
+		movePlatform(platform, before);
+	}
+	const Matrix after = hook->node->getGlobalMatrix();
+	if (grounds.empty() || after == before)
+		return;
+	// The things can be resized, so the simple inverse for moved and turned things is not enough
+	auto affine = [](Matrix matrix) {
+		for (int i = 0; i < 4; ++i) matrix.m[i][3] = i == 3 ? 1.0f : 0.0f;
+		return matrix;
+	};
+	const Matrix move = affine(before).getInverse4x4() * affine(after);
+	for (float number : move.v)
+		if (!std::isfinite(number)) return;	// it was squeezed flat, nothing can be calculated from that
+	const float taller = Vector3(move._21, move._22, move._23).len3();
+	if (auto* bar = hook->dyncast<GameOG::CKHkArBar>())
+		for (CKSceneNode* loose : bar->looseNodes()) {
+			const Matrix above = loose->parent ? affine(loose->parent->getGlobalMatrix()) : Matrix::getIdentity();
+			const Matrix local = affine(loose->getGlobalMatrix()) * move * above.getInverse4x4();
+			for (int i = 0; i < 4; ++i)
+				for (int j = 0; j < 3; ++j) loose->transform.m[i][j] = local.m[i][j];
+		}
+	for (CGround* ground : grounds) {
+		ground->editing = std::nullopt;
+		ground->aabb = AABoundingBox();
+		if (auto* moving = ground->dyncast<CDynamicGround>()) {
+			// Its points belong to the node, and it stores the opposite of the place of the node
+			const Matrix global = moving->getTransform(), inverse = affine(global).getInverse4x4();
+			for (int i = 0; i < 4; ++i)
+				for (int j = 0; j < 3; ++j)
+					moving->transform.m[i][j] = inverse.m[i][j];
+			for (auto& vertex : ground->vertices) ground->aabb.mergePoint(vertex.transform(global));
+		}
+		else
+			for (auto& vertex : ground->vertices) {
+				vertex = vertex.transform(move);
+				ground->aabb.mergePoint(vertex);
+			}
+		// Walls have a height of their own, which grows with the thing
+		if (std::abs(taller - 1.0f) > 1e-4f && !ground->isSubclassOf<CDynamicGround>())
+			for (auto& wall : ground->finiteWalls)
+				for (float& height : wall.heights) height *= taller;
+	}
+	gndmdlcache.clear();
+	if (shell)
+		shell->hookMoved(*this, hook);
 }
 
 void EditorInterface::flyToNode(CKSceneNode* node)
@@ -1356,20 +1651,70 @@ void EditorInterface::IGSectorSelector()
 	ImGui::PopID();
 }
 
+// Some things have parts that are nodes of their own: the thing itself instead of these
+CKSceneNode* EditorInterface::mainNode(CKSceneNode* node)
+{
+	if (node && kenv.version == KEnvironment::KVERSION_ARTHUR)
+		for (CKObject* obj : kenv.levelObjects.getClassType<GameOG::CKHkArBar>().objects)
+			for (CKSceneNode* loose : obj->cast<GameOG::CKHkArBar>()->looseNodes())
+				if (loose == node) return obj->cast<GameOG::CKHkArBar>()->node.get();
+	return node;
+}
+
+CKHook* EditorInterface::hookOfNode(CKSceneNode* node)
+{
+	for (CKSceneNode* part = node; part; part = part->parent.get())
+		if (CKSceneNode* main = mainNode(part); main != part) {
+			node = main;
+			break;
+		}
+	for (; node && !node->isSubclassOf<CSGSectorRoot>() && !node->isSubclassOf<CSGRootNode>(); node = node->parent.get())
+		for (auto& hkclass : kenv.levelObjects.categories[CKHook::CATEGORY].type)
+			for (CKObject* obj : hkclass.objects)
+				if (CKHook* hook = obj->dyncast<CKHook>(); hook && hook->node.bound && hook->node.get() == node)
+					return hook;
+	return nullptr;
+}
+
 bool EditorInterface::goToHookOfNode(CKSceneNode* node)
 {
-	for (; node && !node->isSubclassOf<CSGSectorRoot>() && !node->isSubclassOf<CSGRootNode>(); node = node->parent.get()) {
-		for (auto& hkclass : kenv.levelObjects.categories[CKHook::CATEGORY].type) {
-			for (CKObject* obj : hkclass.objects) {
-				CKHook* hook = obj->dyncast<CKHook>();
-				if (hook && hook->node.bound && hook->node.get() == node) {
-					goToHook(hook);
-					return true;
-				}
-			}
-		}
+	CKHook* hook = hookOfNode(node);
+	if (hook)
+		goToHook(hook);
+	return hook != nullptr;
+}
+
+void EditorInterface::selectEverywhere(CKObject* object)
+{
+	CKHook* hook = object ? object->dyncast<CKHook>() : nullptr;
+	CKSceneNode* node = hook && hook->node.bound ? hook->node.get() : nullptr;
+	if (hook) {
+		selectedHook = hook;
+		viewGroupInsteadOfHook = false;
+		// The user may have clicked a part of the object: keep that
+		if (node && !(selNode && hookOfNode(selNode.get()) == hook))
+			selNode = node;
 	}
-	return false;
+	else if (object && object->isSubclassOf<CKGroup>()) {
+		selectedGroup = object->cast<CKGroup>();
+		viewGroupInsteadOfHook = true;
+	}
+	else if (object && object->isSubclassOf<CKTrigger>())
+		selectedTrigger = object->cast<CKTrigger>();
+
+	// The 3D view. Other things, such as beacons, stay selected there
+	NodeSelection* old = nearestRayHit ? nearestRayHit->cast<NodeSelection>() : nullptr;
+	if (nearestRayHit && !old && !node)
+		return;
+	if (old && hook && old->node && hookOfNode(old->node.get()) == hook)
+		return;
+	rayHits.clear();
+	nearestRayHit = nullptr;
+	if (node && isSectorShown(sectorOfNode(node))) {
+		Vector3 position = node->getGlobalMatrix().getTranslationVector();
+		rayHits.push_back(std::make_unique<NodeSelection>(*this, position, node));
+		nearestRayHit = rayHits.back().get();
+	}
 }
 
 void EditorInterface::render()
@@ -1517,6 +1862,17 @@ void EditorInterface::render()
 						bool isOrientable = false;
 						if (auto* jsBeaconInfo = g_encyclo.getBeaconJson(bing.handlerId)) {
 							isOrientable = jsBeaconInfo->is_object() && jsBeaconInfo->value<bool>("orientable", false);
+						}
+						// The object itself, if the shell knows its model
+						if (CSGBranch* model = shell ? shell->beaconModel(*this, bing.handler.get()) : nullptr) {
+							if (auto clone = nodeCloneIndexMap.find(model); clone != nodeCloneIndexMap.end()) {
+								Matrix place = Matrix::getTranslationMatrix(beacon.getPosition()) * camera.sceneMatrix;
+								if (isOrientable)
+									place = Matrix::getRotationYMatrix(decode8bitAngle(beacon.params & 255)) * place;
+								gfx->setTransformMatrix(place);
+								drawClone(clone->second);
+								continue;
+							}
 						}
 						Matrix transform = Matrix::getTranslationMatrix(pos) * camera.sceneMatrix;
 						if (isOrientable) {
@@ -2048,53 +2404,102 @@ GameX2::IKGrpEnemy* EditorInterface::getX2PlusEnemyGroup()
 	return group ? group->dyncast<GameX2::IKGrpEnemy>() : nullptr;
 }
 
+bool EditorInterface::openLevel(int number, bool original)
+{
+	std::error_code ec;
+	if (number < 0 || !(std::filesystem::is_regular_file(kenv.levelFile(kenv.gamePath, number), ec)
+		|| (!original && std::filesystem::is_regular_file(kenv.levelFile(kenv.outGamePath, number), ec))))
+		return false;
+	selGeometry = nullptr;
+	selNode = nullptr;
+	selBeaconSector = -1;
+	selGround = nullptr;
+	selectedSquad = nullptr;
+	selectedX2Squad = nullptr;
+	selectedPFGraphNode = nullptr;
+	selectedMarkerIndex = -1;
+	selectedHook = nullptr;
+	selectedGroup = nullptr;
+	selectedTrigger = nullptr;
+	selectedShapeType = -1;
+	selectedShapeIndex = -1;
+	selClones.clear();
+	rayHits.clear();
+	nearestRayHit = nullptr;
+
+	progeocache.clear();
+	gndmdlcache.clear();
+	if (!kenv.openLevel(number, original))
+		return false;
+	levelNum = number;
+	prepareLevelGfx();
+	return true;
+}
+
+std::string EditorInterface::saveQuestion() const
+{
+	if (kenv.openedLevel >= 0 && levelNum != kenv.openedLevel)
+		return fmt::format("Level {} is open, but the level number says {}.\n\nDo you really want to save level {} as level {}?", kenv.openedLevel, levelNum, kenv.openedLevel, levelNum);
+	if (kenv.openedVersion == KEnvironment::LevelVersion::ORIGINAL && kenv.savedVersion(levelNum) == KEnvironment::LevelVersion::OWN)
+		return fmt::format("You opened the original of level {}, but you also have your own saved version.\n\nSaving now replaces your own version. Do you want that?", levelNum);
+	return "";
+}
+
+const std::string& EditorInterface::openedLevelText()
+{
+	const auto key = std::make_tuple(levelLoads, levelSaves, kenv.openedLevel);
+	if (key == openedTextKey)
+		return openedText;
+	openedTextKey = key;
+	openedText.clear();
+	if (kenv.openedLevel < 0)
+		return openedText;
+	openedText = fmt::format("Level {}, ", kenv.openedLevel);
+	if (kenv.openedVersion != KEnvironment::LevelVersion::OWN)
+		return openedText += "original";
+	openedText += "your version";
+	struct _stat64 info;
+	tm when;
+	char date[40];
+	if (!_wstat64(kenv.levelFile(kenv.outGamePath, kenv.openedLevel).c_str(), &info) && !localtime_s(&when, &info.st_mtime)
+		&& strftime(date, sizeof(date), " (saved %d %b, %H:%M)", &when))
+		openedText += date;
+	return openedText;
+}
+
 void EditorInterface::IGMain()
 {
 	static uint32_t lastMessageTime;
 	static std::string lastMessage;
 
+	if (const std::string& opened = openedLevelText(); !opened.empty())
+		ImGui::TextWrapped("Open: %s", opened.c_str());
 	ImGui::InputInt("Level number##LevelNum", &levelNum);
-	if (ImGui::Button("Load")) {
-		const char* fnfmt = kenv.isUsingNewFilenames() ? "LVL%03u/LVL%03u.%s" : "LVL%03u/LVL%02u.%s";
-		char lvlfn[64];
-		snprintf(lvlfn, sizeof(lvlfn), fnfmt, levelNum, levelNum, kenv.platformExt[kenv.platform]);
-		if (!std::filesystem::exists(std::filesystem::u8path(kenv.gamePath) / lvlfn)) {
-			snprintf(lvlfn, sizeof(lvlfn), "Level %i does not exist.", levelNum);
-			MsgBox_Ok(g_window, lvlfn, MsgBoxIcon::Error);
-		}
-		else {
-			selGeometry = nullptr;
-			selNode = nullptr;
-			selBeaconSector = -1;
-			selGround = nullptr;
-			selectedSquad = nullptr;
-			selectedX2Squad = nullptr;
-			selectedPFGraphNode = nullptr;
-			selectedMarkerIndex = -1;
-			selectedHook = nullptr;
-			selectedGroup = nullptr;
-			selectedTrigger = nullptr;
-			selectedShapeType = -1;
-			selectedShapeIndex = -1;
-			selClones.clear();
-			rayHits.clear();
-			nearestRayHit = nullptr;
-
-			progeocache.clear();
-			gndmdlcache.clear();
-			kenv.loadLevel(levelNum);
-			prepareLevelGfx();
-
+	const bool load = ImGui::Button("Load");
+	ImGui::SetItemTooltip("Opens your saved version of this level. If there is none, opens the original.");
+	ImGui::SameLine();
+	ImGui::BeginDisabled(!kenv.hasOriginalLevel(levelNum));
+	const bool loadOriginal = ImGui::Button("Load original");
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip | ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("Opens the level of the original game. Your saved version stays as it is until you save.");
+	if (load || loadOriginal) {
+		if (openLevel(levelNum, loadOriginal)) {
 			lastMessage = "Loaded!";
 			lastMessageTime = SDL_GetTicks();
 		}
+		else
+			MsgBox_Ok(g_window, fmt::format("Level {} does not exist.", levelNum).c_str(), MsgBoxIcon::Error);
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Save")) {
-		// Check for level's folder existence and create it if it doesn't exist
-		auto dir = std::filesystem::path(kenv.outGamePath) / fmt::format("LVL{:03d}", levelNum);
 		bool doit = true;
-		if (!std::filesystem::is_directory(dir)) {
+		const std::string question = saveQuestion();
+		if (!question.empty())
+			doit = MsgBox_YesNo(g_window, question.c_str(), MsgBoxIcon::Warning) == MsgBoxButton::Yes;
+		// Check for level's folder existence and create it if it doesn't exist
+		auto dir = std::filesystem::u8path(kenv.outGamePath) / fmt::format("LVL{:03d}", levelNum);
+		if (doit && !std::filesystem::is_directory(dir)) {
 			std::string msg = fmt::format("The following folder:\n\n{}\n\nis missing. Do you want to create it and then save as Level {}?\n\nNote: Language files won't be created.", dir.string(), levelNum);
 			const MsgBoxButton boxResult = MsgBox_YesNo(g_window, msg.c_str(), MsgBoxIcon::Warning);
 			if (boxResult == MsgBoxButton::Yes) {
@@ -2106,6 +2511,9 @@ void EditorInterface::IGMain()
 		// Do the save!
 		if (doit) {
 			kenv.saveLevel(levelNum);
+			kenv.openedLevel = levelNum;
+			kenv.openedVersion = KEnvironment::LevelVersion::OWN;
+			++levelSaves;
 
 			lastMessage = "Saved!";
 			lastMessageTime = SDL_GetTicks();
@@ -2227,7 +2635,7 @@ void EditorInterface::checkNodeRayCollision(CKSceneNode * node, const Vector3 &r
 						if (!tosel->isSubclassOf<CSGSectorRoot>()) {
 							while (!tosel->parent->isSubclassOf<CSGSectorRoot>() && !tosel->parent->isSubclassOf<CZoneNode>())
 								tosel = tosel->parent.get();
-							rayHits.push_back(std::make_unique<NodeSelection>(*this, *ixres, tosel));
+							rayHits.push_back(std::make_unique<NodeSelection>(*this, *ixres, shell ? mainNode(tosel) : tosel, node));
 						}
 						else { // non-editable selection for sector root to still let the user to set cursor position there
 							rayHits.push_back(std::make_unique<UISelection>(*this, *ixres));

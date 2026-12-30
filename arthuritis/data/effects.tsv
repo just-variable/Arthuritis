@@ -1,0 +1,65 @@
+# What a command or an event leads to. Read by app/WhatIf.cpp
+# event   type  command  slot   when       a command makes the thing send this event. when: now, timer, or "when ..." 
+# state   type  command  state  value      a command changes this state. value: yes, no, or = for the value of the command
+# after   type  slot     state  value      an event changes this state
+# cancel  type  command                    a command stops a running timer, cutscene or dialogue
+# start   type  state    value             how it is at the start of a level
+event	12,37	0500	started	now
+event	12,37	0500	ended	when the cutscene ends
+cancel	12,37	0501
+event	12,61	2701	ogUnk7	when the dialogue ends
+cancel	12,61	2702
+event	12,135	2105	event1	timer
+event	12,135	2106	event1	timer
+event	12,135	2107	event1	timer
+cancel	12,135	2104
+cancel	12,135	2108
+cancel	12,135	2109
+cancel	12,135	210A
+state	12,135	2107	0/3	yes
+state	12,135	2106	0/3	yes
+state	12,135	2105	0/3	yes
+state	12,135	2108	0/3	no
+state	12,135	210A	0/3	no
+start	12,135	0/2	0
+start	12,135	0/3	no
+start	12,135	1/6	no
+event	2,101	0996	ckhdUnk9	now
+event	2,101	0997	ckhdUnk10	now
+state	2,101	0996	0/156	yes
+state	2,101	0996	0/157	no
+state	2,101	0997	0/156	no
+state	2,101	0997	0/157	yes
+event	2,45	0996	bridgeEvent1	when it is open
+event	2,45	0997	bridgeEvent3	when it is closed
+state	2,45	0996	0/156	yes
+state	2,45	0997	0/156	no
+event	2,233	099E	ckhpUnk7	when it arrives
+event	2,233	099F	ckhpUnk8	when it arrives
+state	2,233	099E	0/351	yes
+state	2,233	099E	0/350	no
+state	2,233	099F	0/350	yes
+state	2,233	099F	0/351	no
+event	2,22	0700	~activée	now
+event	2,22	0701	~désactée	now
+state	2,22	0700	0/1	yes
+state	2,22	0701	0/1	no
+event	2,102	0901	ckhczUnk12	now
+state	2,102	0901	0/79	yes
+state	2,102	0901	0/78	no
+state	2,102	0900	0/79	no
+state	2,102	0900	0/78	yes
+state	2,102	0902	0/79	no
+state	2,102	0902	0/78	yes
+event	12,4	1200	evt1	now
+event	12,4	1200	evt2	when it is loaded
+state	12,4	1200	0/5	yes
+state	12,26	0200	0/2	=
+start	12,26	0/2	no
+state	12,160	1100	0/2	yes
+state	12,160	1101	0/2	no
+after	12,160	deOnEnter	0/100	yes
+after	12,160	deOnExit	0/100	no
+after	2,21	ckhpsUnk10	0/154	yes
+after	2,21	ogEvent5	0/154	no
+start	12,272	0/20	no

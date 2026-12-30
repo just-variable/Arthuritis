@@ -376,6 +376,16 @@ int32_t CAnimationManager::addAnimation(RwAnimAnimation& rwAnim, int sectorIndex
 	return index;
 }
 
+void CKArAnimController::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	r.reflect(acUnk0, "acUnk0");
+	r.reflect(acNode, "acNode");
+	r.reflect(acNext, "acNext");
+	r.reflect(acBones, "acBones");
+	r.reflect(acFirstBone, "acFirstBone");
+	r.reflect(acNumBones, "acNumBones");
+}
+
 void CSectorAnimation::deserialize(KEnvironment* kenv, File* file, size_t length)
 {
 	anims.resize(file->readUint32());

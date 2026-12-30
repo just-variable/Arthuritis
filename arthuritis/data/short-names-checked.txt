@@ -1,0 +1,520 @@
+"Beacon Step24_B12 detector activation_01
+"Beacon Step28_B23 detector activation
+(Hero on mirror) OR ( (leader on mirror) AND (receptacle not active) ) => FX ON
+01 Frontal descent after airlock
+01 MES fake shots after window B
+01 MES fake shots before tunnel
+01 MES fake shots before window A
+01 Very fast descent after airlock
+01_A_Central zone entrance without key
+01_Squad attack Type_0_window_B
+01_Squad attack Type_1_window_A
+01_Squad attack Type_3_window_A
+01_Squad despawn Type_0_window_B
+01_Squad despawn Type_1_window_A
+01_Squad despawn Type_3_window_A
+01_Squad overtaking Type_0_window_B
+01_Squad overtaking Type_1_window_A
+01_Squad overtaking Type_3_window_A
+02 - MES - Cata - fake shot climb after A
+02 - MES - Enm - fake shot climb after A
+02_Squad attack Type_01_special
+02_Squad attack Type_01_windows_A
+02_Squad attack Type_1_window_A
+02_Squad attack Type_4_window_B
+02_Squad despawn Type_01_special
+02_Squad overtaking Type_01_special
+03_Squad attack Type_1_window_A
+2 séide archers entrance music Start
+2nd room door - Opening (Activated by Betameche)
+3-1-2 Normal Speed (before MulMul)
+3-1-3 Camera_Frontal (fast MM turn)
+3-1-3 Peri Left Camera (fast turn)
+3-1-5 Fast Speed (before enemies)
+3-1-5 Frontal Camera (Fast Return)
+3-1-5 Very fast speed (turn descent after enemies appear)
+3-1-5 Very Slow Speed (before fall)
+3-1-6 Normal Speed (before enemies)
+3-2-1 Normal Speed (enemy attack)
+3-2-1 Very fast speed (climb start)
+3-2-3 Frontal Camera (turn exit)
+3-2-5 Frontal Camera (Enemy Attack)
+3-2-5 Normal Speed (after final descent)
+3-2-5 Very Fast Speed (after after final descent)
+3-3-1 Normal Speed (spline start)
+3-3-3 Megaspeed Speed (MulMul vertigo fall)
+3-3-3 Normal Speed (vertigo turn entrance)
+3-3-7 Fast speed (spline end descent)
+3-3-7 Normal speed (spline end descent)
+_E04 - arthur leaves the block02 zone  / start block tracks tutorial
+A bétamèche normal projectile bounced
+A flyer killed - Timer Start (Doesn't work)
+Activation of domain for cinematic after fight and step
+Activation of domain for deactivation safety
+Activation of domain for FightZone deactivation
+Activation of Jingle management doms
+Activation under DOM cam param change to bar
+Activator simple_the heroes hide in the straw
+Adjustable mirror to relay mirror camera sector
+Airlock door opening S02 -> S03
+Airlock slabs activation Airlock door opening
+airlock01-02 - sect01 loading safety
+airlock01-02 - sect02 loading safety
+airlock01-02, high elevator activation
+airlock01-02, low elevator activation
+airlock01-02, sector01 loading safety
+airlock01-02, sector02 loading safety
+airlock01-03, sector01 loading safety
+airlock01-03, sector03 loading safety
+airlock02-03 - sector02 loading safety
+airlock02-03 - sector03 loading safety
+airlock02-03, button01 or 02 leaves the top -> deactivate loading end safety
+airlock02-03, sector02 door - timer safety
+airlock02-03, sector03 door - timer safety
+airlock03-04, sector03 door - timer safety
+airlock03-04, sector03 door opening
+airlock03-04, sector03 loading end safety
+airlock03-04, sector04 door - timer safety
+airlock03-04, sector04 door opening
+airlock03-04, sector04 loading end safety
+airlock03-04, sector04 loading safety
+airlock03-04, Start, DOM, Cam Target Distance Choice (watch the crosses)
+airlock03-09, sector03 door - timer safety
+airlock03-09, sector09 door - timer safety
+airlock04-05, airlock04-07, sector04 loading end safety
+airlock04-05, sector04 door - timer safety
+airlock04-05, sector04 door opening
+airlock04-05, sector04 loading end safety
+airlock04-05, sector05 door - timer safety
+airlock04-05, sector05 door opening
+airlock04-05, sector05 loading end safety
+airlock04-05, Start, DOM, Cam Target Distance Choice (watch the crosses)
+airlock04-06, sector 04 loading end safety
+airlock04-06, sector 06 loading end safety
+airlock04-07, sector07 loading end safety
+airlock04-09, Satan Fall Sound activation
+airlock05-04, door opening -> sect04
+airlock05-04, door opening -> sect05
+airlock05-04, sector04 door - timer safety
+airlock05-04, sector05 door - timer safety
+airlock05-06, sector05 loading end safety
+airlock05-06, sector06 loading end safety
+airlock05-10, sector05 loading end safety
+airlock05-10, sector10 loading end safety
+airlock06-07, sector06 loading end safety
+airlock06-07, sector07 loading end safety
+airlock06-07, Start, DOM, Cam Target Distance Choice (watch the crosses)
+airlock06-07_S06_loading_safety
+airlock06-07_S07_loading_safety
+airlock06-09, sector06 door - timer safety
+airlock06-09, sector09 door - timer safety
+airlock06-10, sector06 loading end safety
+airlock06-10, sector10 loading end safety
+airlock06-11, sector06 door - timer safety
+airlock06-11, sector11 door - timer safety
+airlock07-08, sector07 door - timer safety
+airlock07-08, sector07 loading end safety
+airlock07-08, sector08 door - timer safety
+airlock07-08, sector08 loading end safety
+airlock08-09, sector08 loading end safety
+airlock08-09, sector09 loading end safety
+airlock09-04, sector04 door - timer safety
+airlock09-04, sector09 door - timer safety
+airlock11-07, sector07 loading end safety
+airlock11-07, sector11 loading end safety
+All_flyers_killed - Timer Start (No longer used)
+All_Sentinels_Dead-Phase_End - MY release
+All_Sentinels_Dead-Phase_End toward S09
+Almost end of Moustik Spline 3-1 (before attack)
+Arthur attacks Scolo Jingle Start
+Arthur damn tracker teleport bug
+arthur far from a moving ledge, slow swap already started
+Arthur grabs the bar - Destruction of Start Crumbly Ledge
+Attack Tracker 01 - Key 02 (NOT used) is the current state
+Attack Tracker 02 - Key 02 (NOT used) is the current state
+Attack_Leader - Key_02 (NOT used) is the current state
+B_Validation module Arthur activates its bar
+Bar 01, cinematic activation, (Inputs deactivated)
+BCam_Step38 - Betameche in front of the sector exit door
+beac_Beacon Marker - Seq Crash end explosion
+beac_sélénia teleport on door opening
+beac_sélénia_teleport on special attack start
+beac_Teleports_Selenia_Selenia_catapult
+beacon deactivation P1_02_02_02_J_DSCR (wait after camera)
+beacon P1_02_02_11_J_AIDE_RWRD -> start previous beacon
+beacon start Step28_B23 and block on right slab => left slab beacon start
+Beacon Step02 - Waiting - airlock01-02, before staircase
+Beacon Step04_B04 - P1_02_02_04_J_HELP - after fork
+Beacon Step08_B01 - Waiting - after double jump
+Beacon Step10 - Waiting - after length jump
+Beacon Step10_B01 - Waiting - after long jump
+Beacon Step12 - Waiting - after void jump
+Beacon Step20_B07- Waiting - after grass blade
+beacon trigger after P1_02_02_16 (slab/door)
+Bee camera beacon 01 deactivation
+Bee camera beacon 02 deactivation
+Bee camera beacon 03 deactivation
+Before dead end timer activation
+Beta_Evo_Beam_Cinematic_Start_Timer
+Betameche finished its 1st line => E04
+betameche start Step256b - sélénia or betameche enters the ticket window
+block02 - brought right onto the block tracks
+Bottom elevator detector_Bétamèche
+Bottom elevator Slab group called -> cinematic start: bottom elevator departure
+Bridge opening cinematic Start - Module Validation
+Bridge Opening Jingle Start (First solved)
+Bridge Opening Jingle Start (Second solved)
+Brute Footstep Sounds and Quake Start
+Brute Footstep Sounds Start DEBUG
+Bétamoul takes off -> camera beacon activation
+Bétamèche chained beacon activation
+Bétamèche compass Seq 1 min Timer
+Cam Mini PO 02 Deactivation Timer
+Cam Reeward Mini PO 01 activation
+Camera beacon activated -> timer start
+Camera sector->receptacle activation
+Camera sector->relay mirror 1 activation
+Cbis_Validation module Selenia unlocks block 01 (Arthur at end of climbing)
+Centipede camera sector activation
+Cinematic end P1_02_01_02_J_AIDE (camera)
+cinematic P1_03_xx_01_N_SEQU (level end)
+Cinematic Start : 1st totem door opening
+Cinematic Start : Totem_slab_grate_opening
+Cinematic Start: door opening toward S03
+Climbing camera beacon activation
+climbing ledges - slab activated
+climbing ledges - slab activated 01
+climbing ledges - slab activated 02
+climbing ledges - slab deactivated 01
+Climbing Music Start, pfm Slab Activation
+Cocc Music and Jingle Start on sliding bridge opening
+Counter attack Evolution - Jingle_OUT Start
+Counter attack Evolution - Timer End - Cine Start
+Counter attack Evolution - Timer Start
+Counter reset_final phase start
+CP_Mogoth crossroads activation_1
+CP_Mogoth crossroads activation_2
+CP_Mogoth crossroads activation_3
+CP_Mogoth_02 activation after the pit
+CP_Mogoth_02 activation departure
+CP_Mogoth_02 activation floor grab
+Current seq number (-1: not active, 0: movement seq)?
+Danger Jingle Start, bétameche falling
+Deactivation - Bales music management Dom, puzzle End Jingle start
+DEBUG - Flying Séide Cine Start (disabled)
+DEBUG Brute Arrival Cinematic (To disable)
+Delay before Sélénia Evo video start
+Dodgy_frame_management_Timer_for_FZ_activation
+DOM Block Fall Tracker Manager Activation
+DOM Climbing Grate Closing (Disabled)
+DOM Deactivation (GT_Etages reactivation)
+DOM Fight Re-Start in case of escape
+DOM Final Receptacle - Stairs Opening
+DOM Floor Tracker Manager Beacons Activation
+DOM Push obstacle Left entrance zone
+DOM Switch to Hero on Slab (NO longer used)
+DOM Totem Tracker Manager Activation
+dom_step922e - arthur just before the slab
+Door - end of sector02 to airlock02-03
+Door - end of sector03 to airlock03-04
+Door - end of sector05 to airlock05-06
+Door - exit totem, entry airlock01-02
+Door opening Jingle Start, puzzle finished
+Door Opening music stop Timer Start
+Egg Sac grate opening Jingle Start
+End of Cine Start Restore inputs
+End of Easy anti respawn door opening
+End of Grate opening cine Arthur Leader
+End of Grate opening cine Betameche Leader
+End of Grate opening cine Selenia Leader
+End of Normal anti respawn door opening
+End of Restart Cinematic - Waiting Trackers Safety
+End of Selenia puzzle, Jingle start
+End of Step_184 - Beacon Cam Deactivation
+End of Step_59_bis climbing start
+End of Timer - Flying Séide Cinematic Domain Activation
+End of Timer Cinematic Start (Evo_beam_betameche)
+evo - arthur_and_selenia_counter_attack
+evo - arthur_finishing_long_range_hit
+Evo Beam 2 Sele - Jingle OUT Start
+evo selenia combo finish safety
+Evo_Arthur - Timer End - Fight Start
+Evo_Beam_Beta - Jingle_OUT Start
+Evo_beam_betameche - Timer Start
+Evo_Beta_Multishoot - Jingle_OUT Start
+Evo_Beta_Multishoot - Timer Start
+Evo_Flip_Arthur - Jingle_OUT Start
+Evo_Selenia_Finish - Jingle_OUT Start
+Evolution_Arthur_Finish on Far_Attack
+Evolution_Beam1_Selenia - Cine End - Inputs restored
+Evolution_Beam1_Selenia - Music OUT Start
+Evolution_Beam1_Selenia - Timer Start
+Evolution_Betameche - Music OUT Start
+Evolution_Betameche - Timer Start
+Exit door spawn activation by Beta
+Exit door spawn activation by Sele
+Eye contact with the nut at airlock exit
+Fall camera sector deactivation
+Fight end Jingle Start, Stop Fight music
+Fight End Start, the treasure really isn't far now
+Fight Music A Start (Without flying)
+Fight_Module_Validation_Detector_B
+Fight_re-Start_Safety (DO NOT USE THIS ONE ANY MORE)
+First Adjustable Mirror Lighting Cinematic Start (Short)
+First Mirror Inputs Reactivation (Short) - Betameche Tracker Call
+First Mirror Inputs Reactivation (Short) - Selenia Tracker Call
+First padlock open Auto Respawn End
+First Padlock Open DEBUG Sentinel
+First record player slab Activation
+First Right Counter (for deactivation)
+Footbridge camera sectors activation
+Footbridge GT beacon activation
+fork camera beacon deactivation
+General camera sectors activation
+Grate opening Fight Start Jingle Start
+GT for not letting krominos bother
+Hero no longer tries to open a padlock
+Heroes start climbing onto the ledge/climbing wall
+Inaccessible_Key_Safety (if staircase broken but not the slab)
+Jingle Start, a pashmi climbs toward the doll face
+Jingle Start, On the road to necro (1st bars activation)
+Jingle Start, On the road to necro (Fight End)
+Jingle Start, Selenia puts out the fire
+Jingle Start, the Scolo charges again
+Jingle Start, The Séides smash the house
+Leader activates PF portal for the left path thorns
+Leader activates PF portal for the right path thorns
+Leader approaches the station sign (exit, left)
+Leader approaches the station sign (exit, right)
+Leader moves away from the station sign (exit, left)
+Leader moves away from the station sign (exit, right)
+Leader starts sliding -> the tracker will go to the beacon, oh yes it will...
+Left_pressure_slab_safety_Timer
+Mirror relay Cinematic Start Fight Over
+Mirror relay Cinematic Start Séides Arrival
+MM info exit Z01 Start - Place Emptied - Permanent Deactivation
+MM info exit Z01 Start - Place Not Empty
+MM info exit Z07 Start - Place emptied - MM Deactivation
+MM info exit Z07 Start - Place not emptied
+MM info exit Z08 Start - Place Empty - Deactivation
+MM info exit Z08 Start - Place Not Empty
+MM secret passage - no longer seen by a camera
+MM secret passage - seen by a camera
+MM_info exit Z06 Detector Reactivation
+MM_info exit Z08 Detector Reactivation
+Mogoth safety if we fall when we're not going there...
+mousitk_disappears_altitude_A_2th_padlock
+mousitk_disappears_altitude_A_3th_padlock
+mousitk_disappears_altitude_B_2th_padlock
+mousitk_disappears_altitude_C_2th_padlock
+mousitk_disappears_altitude_C_3th_padlock
+mousitk_disappears_altitude_D_3th_padlock
+Moustik disappearance on Step End
+Moustik Music Start (includes Sentinels Insertion Jingle)
+moustik_hedge_hop_start_selenia
+Mul mul door cinematic end - Inputs reactivation
+Mul-Mul secret passage spawn point activation
+MulMul info Exit Place Z11 Start - Place emptied - Deactivation
+MulMul info Exit Place Z12 - Place emptied - Deactivation
+MulMul Info Exit Place Z13 - Place emptied - Deactivation
+MulMul info Exit Z03 Start - Place Completed - Permanent Deactivation
+MulMul info Exit Z10 - Place completed - Permanent Deactivation
+MulMul info zone completed - Permanent Deactivation
+MulMul Informer exit activation - Place completed - Permanent Deactivation
+MulMul Informer exit activation - Place not completed
+MulMul Place Freed Jingle Start
+MuMul info Exit Place Z04 activation - Place Empty - Permanent Deactivation
+MuMul info Exit Place Z04 activation - Place Not Empty
+N02_S07_Spwn_1st_mogoth_dead-end_1
+N02_S07_Spwn_1st_mogoth_dead-end_2
+N02_S09_Spwn_2th_mogoth_after pit
+N04_M52_Mod_S01_MM Place empty - Mulmul info not yet played
+N04_S09_Spwn_2th_Mogoth_after pit
+N05_M14_Mod_S03_2nd totem_middle (Arthur reaches end of climbing)
+N05_S03_Spwn_2nd totem - B - Arthur stuck (Bar) - (Beta_Sele_Entrance)
+N05_S03_Spwn_2nd totem - Bter - Arthur stuck (Bar) - (Beta_Sele_Exit)
+N05_S03_Spwn_2nd totem - C - Arthur stuck (end of Climbing PF) - First Block not unlocked (Beta_Sele_entrance)
+N05_S03_Spwn_2nd totem - Cbis - Arthur stuck (end of Climbing PF) - First Block unlocked
+N05_S03_Spwn_2nd totem - Cter - Arthur stuck (end of climbing PF) - First Block unlocked - Beta on their slab
+N05_S06_Spwn_B_Climbing after tunnel
+N06_M27_Mod_MM Place garden freed - MulMul info not yet played
+N06_M93_Mod_MM Place station freed - MulMul info not yet played
+N07_M76_Mod_MM Place falls freed_(5) - MM info not yet played
+N07_M77_Mod_MM Place stump freed_(6) - MM info not yet played
+N07_M78_Mod_MM Place galleries freed_(7) - MM info not yet played
+N07_M79_Mod_MM Place woodlice freed_(8) - MM info not yet played
+N08_M14_Mod_MM Place freed - MM info not played
+N08_M40_Mod_One of the twin stones was visited (step 847 activation)
+N09_M??_Mod_S02_MM Place freed and MM info not yet started
+N10_M??_Mod_S04_MM Place the stores Freed - MM info not yet played
+Necro Jingle Start at moustik passage (step 920)
+New record player arm activations - back and forth
+New record player arm activations - return
+Normal Squad States Domain Reactivation
+Not all muls-muls are freed->heroes leave the zone
+Nut - Slowdown near the currant bush start
+P3_01_03_02_N_ACTN Detector A Start
+P3_01_03_02_N_ACTN Detector B Start
+P4_11_xx_01_N_SEQU Start (sector entrance)
+P4_13_xx_01_N_SEQU Start (Arthur)
+P4_13_xx_01_N_SEQU Start (Betameche)
+P4_13_xx_01_N_SEQU Start (Selenia)
+P5_02_xx_N_SEQU - Fight Start (Step_909)
+Padlock open / Request for Key Carrier
+Pass-block camera sector activation
+PFM_minimoy descent, , puzzle end Jingle start
+Phase_3-1-5_(D)_Enemies Closing In
+Phase_3-2-1_(F)_Reinforcement Timer (INACTIVE)
+pinpin goes into position on the sacks, last beacon activation
+Platform_descent_cinematic_start_Timer
+Platform_rising_cinematic_start_Timer
+Praying mantis sequence activation - Mantis legs 02 & 03
+Progress Bar 02 Music Dom activation
+Progression music Start after moustic crash
+Progression music Start facing the mosquito
+Progression music Start on Climbing Bar
+Progression Music Start, Door opened by the block
+Progression Start after mulmul place opening video
+Progression Start, Staircase opening
+Protective slate destruction cinematic Start
+push obstacle -X cam activation
+push obstacle -Z cam activation
+push obstacle cinematic start Setup_02_arthur
+push obstacle cinematic start Setup_02_betameche
+push obstacle cinematic start Setup_02_selenia
+push obstacle falls cinematic start
+put_out_fire_with_selenia_cinematic_start
+Puzzle music detector activation
+Puzzle Music Start after Bar repair
+Puzzle Music Start after Door block fall
+Puzzle Music Start after moving the hidden block
+Pylon_destruction_cinematic_start_Timer
+S02_Start mosquito phase victory spline
+S05_Step_201 (Entrance Door Closing)
+SC_Timer_Attack_tracker_Start_01
+SCam activation to follow block 02 fall
+SCam gamoul door opening closing activation
+SCam gamoul door opening closing deactivation
+Second padlock open - Timer start for Flying Key Arrival
+Second Right Counter (for deactivation)
+secret passage no longer seen by a camera
+Secret_Passage_Opening_Safety (Return_to_Story_mode)
+Sector 01 - Jingle Bar Exit Door Opening (Solo Arthur)
+Sector 01 - Jingle Bétameche start toward the MMuls
+Sector 03 - Progression - Trio reunited after bridge opening
+Sector 03 - Progression, After final door opening
+Sector 03/S03_DOM_Climbing_Grate_Closing (Disabled)/Is active
+Sector 05 - Progression, treasure starts lighting up
+Sector 06 - Jingle ticket window door opening
+Sector 09/S09_Slab_1 activation/Is active
+Sector 09/S09_Slab_2 activation/Is active
+Sector 2 loaded - buddy teleport near the flower
+Sector 4 loaded - buddy teleport near the flower
+Sector Presentation Fight Start
+sector04 loading end safety from airlock04-05
+sector05 loading end safety from airlock04-05
+sector07 loading end safety from airlock11-07
+sector11 loading end safety from airlock11-07
+Seide door opening Jingle Start
+Selenia VS Pinpin_pollen_line_off
+Sequencer Smoke After Destroyed Wall
+Setup cut->direct activation of camera sectors
+Slab A activation / Increment the counter
+Slab A deactivation / Decrement the counter
+slab activated ledge swap (close-up)
+slab activated or deactivated, hero grabbed by a tongue
+slab activated or deactivated, hero not grabbed by a tongue
+Slab B activation / Increment the counter
+Slab B deactivation / Decrement the counter
+Slab C activation / Increment the counter
+Slab C deactivation / Decrement the counter
+Slab cam sector activation (Step_906)
+Slab group activation->Arthur tracker call
+slab plug explosion climbing start
+Slab Plug Explosion Jingle Start
+Slate & pillar shatter Jingle Start
+Sliding bridge opening Jingle Start
+Sliding bridges closing cinematic timer Start
+Sliding bridges opening cinematic timer Start
+Sliding_bridge_opening_video (Fight End)
+SP_Before_debris_rain_Betameche
+SP_Mogoth02 dead-end activation
+SP_Mogoth02 final grab activation
+Spawn point activation top of twin stone 1
+Spawn point activation top of twin stone 2
+Spawn point after fight activation
+Spawn point before fight activation
+SpawnPoint after the thorns activation
+SpawnPoint Arthur in front of Betamoul activation - Timer end
+SpawnPoint Arthur in front of Betamoul activation - Timer start
+Spline 00 - Camera : Frontal after turn
+Spline 00 - Enemies : Despawn Squad_A_call_reinforcement
+Spline 01A - Camera : Frontal before descent
+Spline 01A - Camera : Peri left before turn around the plant
+Spline 01A - Camera : Peri right before wall
+Spline 01A - Camera : Rear before turn around the plant
+Spline 01A - Speed : Very fast phase start
+Spline 01A - Speed : Very slow before wall
+Spline 01B - Camera : Peri left before wall
+Spline 01B - Camera : Rear after wall
+Spline 01B - Speed : Normal after wall
+Spline 01B - Speed : Very slow before descent
+Spline 02A - Camera : Frontal before dodge
+Spline 02A - Camera : Interface deactivation
+Spline 02A - Camera : peri left before dodge
+Spline 02A - Camera : peri right after dodge
+Spline 02A - Camera : peri right attack 1
+Spline 02A - Camera : rear after dodge
+Spline 02A - Camera : Rear chase start
+Spline 02A - Enemies : squad B Overtaking at sequence start
+Spline 02A - SP_Phase_moustik Activation
+Spline 02A - Speed : normal before left assault
+Spline 02A - Speed : normal mid left assault
+Spline 02A - Speed : very fast chase start
+Spline 02A - Speed : very fast dodge
+Spline 02A - Speed : very slow before left assault
+Spline 02B - Camera : Frontal before dodge
+Spline 02B - Camera : Peri right before dodge
+Spline 02B - Camera : Rear after gnome
+Spline 02C - Camera : Frontal after turn
+Spline 02C - Camera : Frontal around the gnome
+Spline 02C - Camera : frontal return to the station
+Spline 02C - Camera : peri left around the gnome
+Spline 02C - Camera : peri left around the gnome 2
+Spline 02C - Camera : peri right after gnome
+Spline 02C - Camera : Peri right after spawn
+Spline 02C - Camera : Peri right after turn
+Spline 02C - Camera : Peri right attack
+Spline 02C - Camera : Peri right second spawn
+Spline 02C - Camera : Peri right turn entrance
+Spline 02C - Camera : rear after gnome
+Spline 02C - Camera : rear after spawn
+Spline 02C - Camera : Rear for second spawn
+Spline 02C - Camera : Rear turn exit
+Spline 02C - Speed :  very fast after gnome
+Spline 02C - Speed : very fast after fork
+Spline 02C - Speed : very fast before last dodge
+Spline 02D - Speed : very fast start
+Spline 02D - Speed : very very fast start
+Spline 03A - Camera : Frontal before dive
+Spline 03A - Camera : frontal before dive
+Spline 03A - Camera : Frontal before dive 2
+Spline 03A - Camera : Peri left before wall
+Spline 03A - Camera : Rear after wall
+Spline 03A - Interface Activation
+Spline 03A - SP_Phase_moustik Activation
+Spline 03A - Speed : Fast before going back down
+Spline 03A - Speed : Very fast at sequence start
+Spline 03A - Speed : Very slow before wall
+Spline 03B - Camera : Frontal for descent
+Spline 03B - Camera : Peri left before climb
+Spline 03B - Camera : Peri left before wall
+Spline 03B - Camera : Peri right before wall
+Spline 03B - Camera : Rear after wall
+Squad_Main - Leader_Attack (Circling)
+Squad_Main - Leader_Attack (no flyer)
+Squad_Main - Leader_Attack (with flyer)
+Squad_Main - Leader_Attack -Red Eyes
+Squad_Main - Leader_Attack -Yellow Eyes
+Squad_Slab - Attacks the bars (no flyer, two heroes on bars)
+Squad_Tracker - Tracker_01_Attack - Red Eyes

@@ -43,6 +43,7 @@ namespace
 		IGObjectDragDropSource(ui, group);
 		if (ImGui::IsItemClicked()) {
 			ui.selectedGroup = group;
+			ui.picked = group;
 			ui.viewGroupInsteadOfHook = true;
 		}
 		if (gopen) {
@@ -54,6 +55,7 @@ namespace
 				IGObjectDragDropSource(ui, hook);
 				if (ImGui::IsItemClicked()) {
 					ui.selectedHook = hook;
+					ui.picked = hook;
 					ui.viewGroupInsteadOfHook = false;
 				}
 				if (b)
@@ -85,6 +87,7 @@ namespace
 						else
 							ui.selectedHook = obj->cast<CKHook>();
 						ui.viewGroupInsteadOfHook = isGroup;
+						ui.picked = obj;
 					}
 					IGObjectDragDropSource(ui, obj);
 					ImGui::PopID();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <string>
 
 struct CKObject;
@@ -19,6 +20,8 @@ namespace EditorUI
 		const char* typeName(const KEnvironment& kenv, CKObject* obj);
 		// "English name [type]  French name" if available, else "class name"
 		std::string label(const KEnvironment& kenv, CKObject* obj, bool withType = true);
+		// Another program, such as Arthuritis, can give short names for objects. label() then uses them. An empty text means: none
+		extern std::function<const std::string&(CKObject*)> shortNames;
 		// Removes the folder path that some names end with, such as " (/S00_Domaine racine/...)"
 		std::string withoutPath(const char* name);
 		// Search text of an object: French and English name, type and class

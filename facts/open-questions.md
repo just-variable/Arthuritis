@@ -16,7 +16,6 @@ Remove a question here once a fact file answers it.
 
 **For new levels (phase 7)**
 - Is progress in an extra level saved?
-- Can the menu show a new chapter?
 - Does story mode continue into a new level?
 - What are the pathfinding quadtree and the cell values? Characters need them to walk.
 

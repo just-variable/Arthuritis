@@ -8,6 +8,7 @@
 struct CKObject;
 struct CKTrigger;
 struct CKConditionNode;
+struct CKComparator;
 struct CKComparedData;
 namespace EditorUI { struct EditorInterface; }
 
@@ -22,6 +23,7 @@ namespace arthuritis {
 		Kind kind = Kind::Other;
 		std::string english, french;	// short names
 		std::string original;			// name in the game files, without the path
+		std::string full;				// the whole English text, or empty
 		std::string type;
 		int sector = 0;					// 0: common or unknown
 		const std::string& name(bool useFrench) const { return useFrench || english.empty() ? french : english; }
@@ -48,21 +50,43 @@ namespace arthuritis {
 
 		// Builds everything anew if the level changed. Things keep their index only until then.
 		// Returns true if it was rebuilt
-		bool update(EditorUI::EditorInterface& ui);
+		// periodic: also about once a second, to see changes of the rules
+		bool update(EditorUI::EditorInterface& ui, bool periodic = true);
 		int find(const CKObject* object) const;
+		// Adds a thing without any links, such as a sound that no rule uses. It stays until the next level
+		int include(EditorUI::EditorInterface& ui, CKObject* object);
+		int version() const { return m_version; }	// changes when things were added, removed or renamed
+
+		// Parts of one line of WHEN: whose, what, compared with what
+		CKObject* subjectOf(CKComparator* cmp) const;
+		std::string whatText(EditorUI::EditorInterface& ui, CKComparator* cmp) const;
+		std::string valueText(EditorUI::EditorInterface& ui, CKComparator* cmp) const;
+		std::string compareText(EditorUI::EditorInterface& ui, CKComparator* cmp) const;	// "value is 0"
+		void changed() { m_signature = 0; }	// things were added, or a rule waits for another event now
+		void refresh() { m_lastBuild = -10.0; }	// a rule was changed: build again at the next update
 
 		std::vector<RuleLine> whenLines(EditorUI::EditorInterface& ui, int rule);
 		std::vector<RuleLine> doLines(EditorUI::EditorInterface& ui, int rule);
 		// Values of an object with their names. known: the name is explained, not only a name from the code
-		struct Setting { std::string name, value; bool known; };
+		struct Setting { std::string name, value; bool known; CKObject* object = nullptr; };
 		std::vector<Setting> settings(EditorUI::EditorInterface& ui, int thing);
+		// What it could report, but no rule and nothing else is connected to
+		std::vector<std::string> unusedEvents(EditorUI::EditorInterface& ui, int thing);
+
+		// Every object sends its events through fixed slots, such as "pressed" and "released". All rules that wait for the same
+		// event are in the same slot
+		struct EventSource { CKObject* owner = nullptr; std::string slot; };
+		const EventSource* sourceOf(const CKComparedData* data) const;
 
 		int eventsWithOwner = 0, eventsTotal = 0; // for tests
 		std::vector<CKComparedData*> withoutOwner;
 	private:
-		std::unordered_map<const CKComparedData*, CKObject*> m_owners;
+		std::unordered_map<const CKComparedData*, EventSource> m_owners;
 		size_t m_signature = 0;
+		int m_namesVersion = -1;
 		double m_lastBuild = -1.0;
+		int m_version = 0;
+		std::vector<CKObject*> m_included;
 
 		void build(EditorUI::EditorInterface& ui);
 		void findOwners(EditorUI::EditorInterface& ui);

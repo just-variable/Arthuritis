@@ -12,6 +12,8 @@ Status: decoded by Claude, 2026-12-27
 **Inference**
 - Some bars open a gate (names such as "Barre - porte bloc") through their events.
 
+**Update 2026-12-29:** can be added in the editor, and the events have names: see [adding-blocks-and-bars.md](adding-blocks-and-bars.md).
+
 **Unknown**
 - The settings.
 - Fields named `unk` in the layout, or named only by number.

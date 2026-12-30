@@ -40,6 +40,15 @@ struct CCloneManager : CKGraphicalRenderable<3> {
 	void serialize(KEnvironment* kenv, File *file) override;
 };
 
+// Moves a model by an animation, in Arthur. See arthur-research/layouts/13_45.txt
+struct CKArAnimController : CKMRSubclass<CKArAnimController, CKReflectableGraphical, 45> {
+	uint32_t acUnk0 = 0;
+	kobjref<CKObject> acNode, acNext;
+	std::array<uint32_t, 4> acBones = {};
+	uint8_t acFirstBone = 0, acNumBones = 0;
+	void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+};
+
 struct CSectorAnimation : CKSubclass<CKGraphical, 55> {
 	struct Animation {
 		RwAnimAnimation rwAnim;

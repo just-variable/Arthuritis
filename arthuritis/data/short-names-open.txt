@@ -1,0 +1,350 @@
+_E03 - block02 fallen, waiting for arthur to leave the block02 zone
+_E05 - 2 blocks placed close for stacking / Start Beacon Step30_B24
+A block is picked up by the horizontal pass block
+Adjustable mirror to receptacle camera sector
+airlock 03-04, Start DOM Cam, Cam target Distance Choice (watch the crosses)
+airlock01-02 - sect01 loading end safety
+airlock01-02 - sect02 loading end safety
+airlock01-02, DOM, Cam Target Distance Choice (watch the crosses)
+airlock01-02, sect01 button goes down one notch
+airlock01-02, sect01 loading end safety
+airlock01-02, sect02 button goes down one notch
+airlock01-02, sect02 loading end safety
+airlock01-02, sector01 door - timer safety
+airlock01-02, sector01 loading end safety
+airlock01-02, sector02 door - timer safety
+airlock01-02, sector02 loading end safety
+airlock01-02, Start, DOM, Cam Target Distance Choice (watch the crosses)
+airlock01-05, Cam Target distance Choice (watch the crosses)
+airlock01-05, PO Cam from 01 to 05, door 01 closing
+airlock01-05, PO Cam from 01 to 05, door 05 opening
+airlock01-05, PO Cam from 05 to 01, door 05 closing
+airlock01-05, PO Cam from 05 to 01, door 1 opening
+airlock01-05, sector01 door - timer safety
+airlock01-05, sector05 door - timer safety
+airlock01-05, Start Dom_Cam Target distance Choice
+airlock01-10, sector01 door - timer_safety
+airlock01-10, sector10 door - timer_safety
+airlock02-03, sect02 button at bottom -> activate sect03 load end safety
+airlock02-03, sect03 button at bottom -> activate sect02 load end safety
+airlock03-04, from 03 to 04, closing 03
+airlock03-04, from 03 to 04, opening 04
+airlock03-04, from 04 to 03, closing 04
+airlock03-04, from 04 to 03, opening 03
+airlock03-04, PO Cam from 03 to 04, closing 03
+airlock03-04, PO Cam from 03 to 04, opening 04
+airlock03-04, PO Cam from 04 to 03, closing 04
+airlock03-04, PO Cam from 04 to 03, opening 03
+airlock03-09, PO Cam from 03 to 09, closing 03
+airlock03-09, PO Cam from 03 to 09, opening 09
+airlock03-09, PO Cam from 09 to 03, closing 09
+airlock03-09, PO Cam from 09 to 04, opening 04
+airlock04-05, airlock04-07, sector05/07 loading end safety
+airlock04-05, PO Cam from 04 to 05, closing 04
+airlock05-04, toggle -> sect04 starts to fall
+airlock05-04, toggle -> sect05 starts to fall
+airlock05-06, sect05 button goes down one notch
+airlock05-06, sect06 button goes down one notch
+airlock05-06, sector05 door - timer safety
+airlock05-06, sector06 door - timer safety
+airlock06-07, sect06 button goes down one notch
+airlock06-07, sect07 button goes down one notch
+airlock06-07, sector06 door - timer safety
+airlock06-07, sector07 door - timer safety
+airlock07-08, from s07 to s08, closing s07
+airlock07-08, from s07 to s08, opening s08
+airlock07-08, from s08 to s07, closing s08
+airlock07-08, from s08 to s07, opening s07
+airlock07-08, PO Cam from 07 to 08, closing 07
+airlock07-08, PO Cam from 07 to 08, opening 08
+airlock07-08, PO Cam from 08 to 07, closing 08
+airlock07-08, PO Cam from 08 to 07, opening 07
+airlock08-09, button 01 or 02 leaves the top
+airlock09-04, PO Cam from 04 to 09, closing 04
+airlock09-04, PO Cam from 04 to 09, opening 09
+airlock09-04, PO Cam from 09 to 04, closing 09
+airlock09-04, PO Cam from 09 to 04, opening 04
+Airlock_Toggle_to_Three_FightZone_Kill_Safety
+An enemy killed - Timer Start - Enemies run toward the pit
+Animated Character What’s this one going to find us this time
+Animated Character Yes, yet again one of those damn things—and this time, guess what, it doesn’t want to stay in its box, the jerk
+Arrival block pass camera sector deactivation
+Arrival pass-block camera sector deactivation
+Arthur arrives on the ledge before the 1st moving or before the 2nd moving
+Arthur before ledges B_01 B_02 B
+arthur far from a moving ledge, slow swap not yet started
+Arthur has not unlocked climbing evolution
+Arthur holds on longer while climbing
+Arthur or Sélénia approaches the airlock05-06
+arthur tracker call start ( (slab on AND arthur before ledge01) OR (slab off AND arthur before ledge02) )
+Arthur_Slab_Camera_Deactivation_Timer
+BChained_P1_02_02_09_J_AIDE (double jump, part05)
+beac_arthur_teleport on special attack start
+beac_Beacon Marker - FX Seq Falling stone Left
+beac_Beacon Marker - FX Seq Falling stone Right
+beac_Beacon Marker - selenia/betameche on the moving platform
+beac_Beacon Marker - Seq Destroyed Wall Smoke
+beac_Beacon Marker - Seq FX Brute Ground Smoke
+beac_Beacon Marker - Seq FX Brute ZF explosion
+beac_Beacon Marker - Seq FX Clever Mulmul Moustik Crash
+beac_Beacon Marker_descent_foreground_explosion
+beac_Beacon Marker_exploding_staircase02
+beac_Beacon Marker_step_49a_explosion6-3
+beac_betameche/selenia next to the moving platform
+beac_bétamèche_teleport on special attack start
+beac_double jump, part 2 - jump destination for bétamèche
+beac_MES - Moustik - Fake shots cata 02-01 - above the root
+beac_MES - Moustik - Fake shots cata 02-02 - above the root
+beac_MES - Moustik - Fake shots cata 02-02 - climb after A
+beac_MES - Moustik - Fake shots enm 02-02 - around the root
+beac_MES - Moustik - Fake shots enm 02-02 - climb after A
+beac_MES 01-01 - Tunnel explosion - shots
+Beacon - Waiting (wrong path) - after grass blade
+Beacon - Waiting (wrong path) - after the grass blade
+Beacon - Waiting - airlock01-02, before sect02
+Beacon - Waiting - airlock01-02, before staircase
+Beacon chained - Centipede_flee_arthur
+Beacon chained - Centipede_flee_betameche
+Beacon chained - Centipede_flee_sélénia
+Beacon chained Fall_Block_01_Beta (Step_187_B)
+Beacon chained Fall_Block_01_Sele (Step_187_A)
+Beacon chained Fall_Block_02_Beta (Step_187_D)
+Beacon chained Fall_Block_02_Sele (Step_187_C)
+beacon end P1_02_02_22 (bar, end02)
+Beacon exit the cave->all the mul-muls are freed_Bétamèche
+Beacon exit the cave->all the mul-muls are not freed_Bétamèche
+Beacon exit the cave->all the mul-muls are not freed_Selenia
+Beacon P1_02_02_24 (2 slabs, end)
+Beacon sequence - P1_02_02_24 (2 slabs, end) finished
+Beacon Step04 - Waiting - airlock01-02, at top of staircase (sequence wait)
+Beacon Step04_B02 - Waiting - airlock01-02, before sect02
+Beacon Step04_B03 - Waiting - before fork
+Beacon Step04_B05 - Waiting - before simple jump
+Beacon Step07 - Waiting / P1_02_02_09_J_HELP (double jump, part05)
+Beacon Step13 - P1_02_02_14_J_HELP_RWRD (void jump, failure)
+Beacon Step18_B05 - P1_02_02_20 (bar, descent01)
+Beacon Step18_B05 - P1_02_02_20 (bar, descent02)
+Beacon Step18_B05 - Waiting - bar, after explanation "descent01"
+Beacon Step18_B05 - Waiting - bar, after explanation "descent02"
+Beacon Step19_B06 - P1_02_02_22 (bar, end02)
+Beacon Step23_B09 - P1_02_02_24 (2 slabs, end)
+beacon trigger P1_02_02_22 (bar, end02)
+Behind final bétamèche passage, stop bales music
+Bet leader secret passage speech start
+Beta comes near the slab - Arthur stuck at end of climbing PF (Cbis->Cter)
+Beta comes near the slab - Arthur stuck at the bar (B->Bbis)
+Beta leaves the slab - Arthur stuck at end of climbing PF (Cter->Cbis)
+Beta leaves the slab - Arthur stuck at the bar (Bbis->B)
+Beta or Sele unlocks climbing evolution - Cinematic Start
+Beta Sele go near the entrance - Arthur stuck at the bar (Bter->B)
+Bottom block is handled - Increment Puzzle music progression Counter
+Bétamoul takes off -> detection boxes activation
+bétamèche activator deactivated and door open and hero caught by tongue
+bétamèche activator deactivated and door open and hero not caught by tongue
+bétamèche in place for rest of double jump tutorial
+Bétamèche in place for single jump explanation
+Bétamèche in place for void jump tutorial
+bétamèche is in place for void jump tutorial
+Bétamèche will get in place for rest of double jump explanation
+Bétamèche will get in place for single jump explanation
+bétamèche will get in place for void jump tutorial
+camera_safety_respawn_behind_mosquito / bridge closed
+camera_safety_respawn_behind_mosquito / bridge open
+Chained beacon - ground scolo - betameche
+Chained beacon - Waiting / P1_02_02_09_J_AIDE (double jump, part05)
+cinematic end Step43 - HP refill - egg sacks not picked up
+cinematic start "Step41 - door with 2 dummies opening"
+Climbing phase entry: switch forbidden
+climbing slab activated / slow swap cinematic already started
+climbing slab activated / slow swap cinematic not started
+D_Validation module Arthur reaches end of climbing (Block 01 not unlocked)
+Darkos_zf_collapse_cine_start_Timer - Restart
+Dbis_Validation module Arthur reaches end of climbing (Block 01 unlocked - Beta at the bottom)
+DEBUG Brute Defeated Video Start (5 sec after fight start)
+Distance S01 cage zone Anchor->Squad S01_Squad_Tracker
+Distance S02 cage Anchor->Squad S02_Squad_Tracker
+Distance S06 cage Anchor->Squad S06_Squad_Tracker
+double jump 01 succeeded, start P1_02_02_11 (long jump)
+double jump 02 succeeded, start P1_02_02_11 (long jump)
+Dter_Validation module Arthur reaches end of climbing (Block 01 unlocked - Beta at the top near the slab)
+E03 - block02 fallen, waiting for arthur to leave the block02 zone
+E05 - Bar activated, Arthur on the ground, start P1_02_02_22 (bar, end)
+End of Arthur Evo Cine - Inputs restored
+End of beacon "B18" -> start detector activation P1_02_03_02_J (PO block)
+End of Bridges opening cine - Cage Timer Restart
+End of Cine_Push obstacle falls - cage timer restart
+end of cinematic "Step41 - door with 2 dummies opening"
+End of Cinematic_901_A_update inputs and start 901_B
+End of Exploding staircase cine GT reactivation
+End of Fight Start Cine (With Flyers Behind Hero) Disabled
+End of fight tracker manager activation if fight not over
+End of Sentinel Death Cine-Moustik Controls Reactivation
+end Step935a - grate closes / start Step935b - how to open the grate
+Entrance Big Block No Path Portal deactivation
+Entrance Big Block No Path Portal Management
+Entrance Big Block No Path Portal Reactivation
+Evo_Beta_Multishoot - Timer End - Cinematic Start
+Evolution_Beam1_Selenia - Timer End - Cine Start
+Evolution_Betameche - Timer End - Cine Start
+Fight door / cage Main 02 1st key A
+First Mirror Inputs Reactivation - Betameche Tracker Call if on the mirror
+First Mirror Inputs Reactivation - Selenia Tracker Call
+Footbridge Camera Sectors deactivation
+GT_foot_outbound pollen_Off / Timer End
+GT_foot_outbound pollen_Off / Timer On
+Heroes approach the Mul-mul secret passage
+Heroes enter the cavern ->Bétamèche hint start
+Heroes in place - > Climb camera sectors deactivation
+Heroes move away from the Mul-mul secret passage
+Heroes no longer behind the sentinel outbound
+Heroes no longer behind the sentinel return
+Horizontal pass block camera sectors
+Incoming light ray Adjustable mirror Arthur
+Informer MM activation place entrance Z02
+Intermediate Jingle Start, mirrors activation
+Last Key Respawn - Other enemies Pulled Back
+Last slate shatter Jingle Start, Ambience change
+MES - Failed to catch second springboard
+Middle block climbs the first step - Increment Puzzle music progression Counter
+Minimoy letter 05 deactivation if mulmul place not empty
+Mul-Mul Zone L05 bridge 2nd totem (2)
+Mul-Mul Zone L05 right 1st totem (6)
+MulMul info Exit Place Z11 Start - Place not emptied
+MulMul Zone L04S01 Before Tunnel (13)
+MulMul Zone L04S06 MulMul Factory (19)
+MulMul Zone L04S09 Behind Palace (17)
+MulMul Zone L04S10 Front Palace (13)
+MulMul Zone L05 End of Climbing (9)
+MulMul Zone L05 Push Obstacle Course (4)
+N09_M??_Mod_S02_Video_P5_04_xx_01_N_SEQU
+Pass-block loaded->Sélénia tracker call
+PO arrives at X=18 - Entrance Big Block No Path Portal Deactivation
+PO returns to X=17 - Entrance Big Block No Path Portal Reactivation
+Pollen_tutorial_Spawn_of_1st_pollen_ball
+Progression Start after Beta activator activation, 1st time
+Push obstacle arrives between (-1,22) and (-4,22)
+Push obstacle between (-5,22) and (-7,22)
+Push obstacle between (3,22) and (2,22)
+Ray of light entering Adjustable mirror Bétamèche
+release climbing slab tracker, sector end
+release climbing slab tracker, sector start
+Respawn - Spider Position Update - After Fight
+RESPAWN_init door sect01->airlock01-02
+Restart_SP_Mogoth01_ground_start (Spawn twin stone 1)
+Restart_SP_Mogoth02_ground_start (Spawn twin stone 2)
+Restore inputs and climbing timers at end of cinematics
+Room 5 slabs pass-block camera sector deactivation
+S00 - Step 816 - Arrival below the wooden blocks zone (1st time)
+S00 - Step 829 - Arrival below the wooden blocks zone (2nd time)
+Second Padlock Open (Diff.-1 flyer arrival - but there are none left)
+Sector 00 - Progression after MulMul Place 09 video
+Sector 01 - Progression after slab plugs explosion
+Sector 02 - Disenchanted Jingle, mogoths don't like water
+Sector 03 - Progression the 3 heroes reunite with the blocks
+Sector 07/S07_Dom_Squad_Trackers/Is active
+Sequence end P1_02_02_09_J_AIDE (double jump, part05)
+Sequencer Destruction ZF Metal Darkos 2
+Sequencer S03 Flames to Extinguish 1st Catapult
+Sequencer Tremor ZF Metal Darkos 2
+Slab group deactivation -> cinematic interrupted: bottom elevator departure
+Slab_01 > Slab 02 - Slab_01 > Slab 03
+Slab_02 > Slab 01 - Slab_02 > Slab 03
+Slab_03 > Slab 01 - Slab_03 > Slab 02
+SP_Mogoth01 ground start activation (Spawn twin stone 1)
+SP_Mogoth02 ground start activation (Spawn twin stone 2)
+Spline 01A - Speed : normal after maneuver
+Spline 01A - Speed : Normal after overtaking
+Spline 02A - Camera : peri right chase start
+Spline 02A - Speed : very very fast chase start
+Spline 02C - Enemies : Charge attack 01 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Charge attack 02 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Charge attack Squad_reinforcement_Phase02
+Spline 02C - Enemies : Charge spawn 01 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Charge spawn 02 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Charge spawn Squad_reinforcement_Phase02
+Spline 02C - Enemies : Clear out 01 Squad_reinforcement_charge_Phase02
+Spline 02C - Enemies : Clear out 01 Squad_reinforcement_shooting_Phase02
+Spline 02C - Enemies : Clear out 02 Squad_reinforcement_charge_Phase02
+Spline 02C - Enemies : Clear out 02 Squad_reinforcement_shooting_Phase02
+Spline 02C - Enemies : Despawn 01 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Despawn 02 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Despawn 03 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Despawn 04 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Despawn Squad_reinforcement_Phase02
+Spline 02C - Enemies : Shooting attack 01 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Shooting attack 02 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Shooting attack Squad_reinforcement_Phase02
+Spline 02C - Enemies : Shooting spawn 01 Squad_reinforcement_Phase02
+Spline 02C - Enemies : Shooting spawn 02 Squad_reinforcement_Phase02
+Squad_Slab - Second_and_Third_Bars
+start beacon P1_02_02_22 (bar, end02)
+Start beacon sélénia moves a few meters toward arthur on scolo
+start P1_02_02_11 (long jump, 02)
+start Step253 - bee hitting the dandelion
+start Step254a - Arthur arrived at the end of the climb
+start Step254b - arthur on mushroom facing the house
+start Step255a - arthur next to the beta door
+start Step256a - arthur in the station ticket window
+Start Step263 - séide wall intro (P3_05_xx_01_N_SEQU)
+start Step272 - Hedge-hopping bee
+Start Step44 - 01_pinpin, egg sac - stage 03
+start Step922e - arthur just before the slab
+start Step923b - grandmother's footsteps
+start timer_Step251a - arthur go climbing
+Step 1009 -> 1012 - Climbing / Slab - Betameche
+Step 336 - Heroes in front of the three doors
+Step229a - slates intro / Step229b - slates intro, continued IG
+Step251b - Arthur before ledges B_01 B_02 B
+Step935a - grate closes / Step935b - how to open the grate
+Step_156 Start ("Brute Defeated")
+Step_173 (Activated if the evolution is picked up)
+Step_177_A (Tempo button tutorial)
+Step_184_A "This door must lead to the station"
+Step_195 "We are currently hearing MulMuls"
+Step_199 Code "Exit compass" event
+Step_201_A Timer Start (Entrance Door Closing)
+Step_202 (First Adjustable Mirror)
+Step_205_A_Activated_if_mirror_lit
+Step_207 Timer Start (Fight over)
+Step_210_Top_and_211 (formerly lancement_P3_01_07_01_N_MECA)
+Step_210_Triggered_near_the_climbing
+Step_211 After the_210 Start (and Cam sector activation)
+Step_211 on reaching the top Start (and Cam sectors activation)
+step_49b_arthur/betameche_chained_beacon_deactivation
+step_49b_betameche/arthur_chained_beacon_deactivation
+step_49b_betameche/selenia_chained_beacon_deactivation
+Stop Mogoth Music, ground ambience start
+Subdomains deactivation (Uncaptured leader arrived near the cage)
+sélénia tracker call start ( (slab off AND arthur before ledge01) OR (slab on AND arthur before ledge02) )
+The cage rises into the air (first tier)
+The leader advances in the cave -> trackers leave their beacon if still on it
+the leader moves away from the pollen ball spawner (sector start side)
+The leader pushed the branch and goes into the woodlice's home -> SP Activation
+The Leader tries a Stack at 2m but a Tracker is missing
+The tracker must not stay below the zeleeft if the krominos is upstairs...
+The vertical pass block just ejected a block
+The vertical pass block just swallowed a block
+Third_padlock_attempt_Send_Reinforcements
+Timer_step_49a_5th_explosion_3sec
+Timer_step_49b_low_flying_mosquito2_10sec
+Tracker teleport if the leader is about to leave without it !!!
+Trackers Staircase Fully Extended Entry PathFinding Opening
+Trackers Staircase Fully Retracted Exit PathFinding Closing
+Trackers Staircase Starts Extending Exit Pathfinding Opening
+Trackers Staircase Starts Retracting Entry Pathfinding Closing
+Treasure_room - sliding bridges closing
+Treasure_room - sliding bridges opening
+Trio Reunited Progression Music Start after bridge opening
+Trio reunited Progression Music Start after bridge opening
+vertical pass block tracker manager activation
+Zone mulmul L07 S04 Top stump back (17)
+Zone mulmul L07 S04 Top stump center (20)
+Zone mulmul L07 S08 woodlouse cave (15)
+Zone mulmul L09_Stunning_Bar_Left (15)
+Zone mulmul L10S03 Arrival of the spider (2)
+Zone mulmul L10S04 reserve left back (47)
+Zone mulmul L10S04 reserve left front (21)
+Zone mulmul L10S04 reserve left middle (45)
+Zone mulmul L10S04 Secret Reserve Door (27)
+Zone mulmul L10S04 Secret Reserve Vine (41)
+Zone mulmul L13_Entrance_of_Necropolis (20)

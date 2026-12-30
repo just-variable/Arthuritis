@@ -40,6 +40,89 @@ namespace GameOG {
 	struct CKHkScrapShower : CKPartlyUnknown<CKHook, 73> {};
 	struct CKHkA3Compass : CKPartlyUnknown<CKHook, 77> {};
 	struct CKHkLedge : CKPartlyUnknown<CKHook, 86> {};
+	// The same in Arthur, where all of it is known. See facts/class-2-86.md
+	struct CKHkArLedge : CKHookSubclass<CKHkArLedge, CKHook, 86> {
+		std::array<float, 8> ledgeNumbers = {};
+		KPostponedRef<CKSceneNode> ledgeModel;
+		KPostponedRef<CDynamicGround> ledgeGround;
+		KPostponedRef<CKSoundDictionaryID> ledgeSounds;
+		std::array<kobjref<CKObject>, 6> ledgeEffects;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	struct CKGrpArPushStack;
+	// Block to push and stack in Arthur. See facts/class-2-12.md
+	struct CKHkArPushStack : CKHookSubclass<CKHkArPushStack, CKHook, 12> {
+		uint8_t blockUnk0 = 0;
+		std::array<uint32_t, 3> blockUnk1 = {};
+		std::array<float, 12> blockNumbers = {};
+		uint8_t blockUnk2 = 0;
+		std::array<float, 4> blockNumbers2 = {};
+		kobjref<CKGrpArPushStack> blockGroup;
+		KPostponedRef<CKSoundDictionaryID> blockSounds;
+		kobjref<CKObject> blockUnk3;
+		KPostponedRef<CDynamicGround> blockGround;
+		std::array<KPostponedRef<CKSceneNode>, 3> blockEffects;	// moving, hitting, coming back
+		kobjref<CKHook> blockOther;
+		KPostponedRef<CKSceneNode> blockPart;
+		kobjref<CKObject> blockSpot;
+		std::array<kobjref<CKObject>, 2> blockUnk4;
+		std::array<EventNode, 9> blockEvents;
+		Vector3 blockStart, blockEnd, blockDirection;
+		kobjref<CKObject> blockShadow, blockTalk;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// Bar to swing on in Arthur. See facts/class-2-29.md
+	struct CKHkArBar : CKHookSubclass<CKHkArBar, CKHook, 29> {
+		std::vector<KPostponedRef<CKObject>> barHeroAnims;
+		KPostponedRef<CKObject> barAnims;
+		KPostponedRef<CKSoundDictionaryID> barSounds;
+		std::array<KPostponedRef<CGround>, 3> barGrounds;
+		std::array<KPostponedRef<CKSceneNode>, 3> barNodes;	// base, rope and bar. Rope and bar are not parts of the base
+		KPostponedRef<CKSceneNode> barWeight;
+		float barUnk1 = 0.0f;
+		kobjref<CKObject> barSphere;
+		std::array<kobjref<CKObject>, 4> barSpots;
+		kobjref<CKObject> barCamera;
+		float barUnk2 = 0.0f; uint32_t barUnk3 = 0; float barUnk4 = 0.0f; uint8_t barUnk5 = 0;
+		std::array<float, 11> barNumbers = {};
+		uint8_t barUnk6 = 0;
+		std::array<float, 4> barNumbers2 = {};
+		std::vector<std::array<float, 2>> barCurve;
+		std::array<float, 3> barNumbers3 = {};
+		std::array<EventNode, 5> barEvents;
+		std::array<float, 2> barNumbers4 = {};
+		uint8_t barUnk7 = 0;
+		std::array<float, 5> barNumbers5 = {};
+		std::array<uint8_t, 3> barUnk8 = {};
+		float barUnk9 = 0.0f; uint32_t barUnk10 = 0;
+		KPostponedRef<CKSceneNode> barExtra1, barExtra2;
+		uint32_t barUnk11 = 0;
+		KPostponedRef<CKSceneNode> barExtra3;
+		std::array<std::string, 2> barTexts;
+		std::array<uint8_t, 4> barUnk12 = {};
+		std::array<float, 7> barNumbers6 = {};
+		uint32_t barUnk13 = 0; uint8_t barUnk14 = 0;
+		std::array<kobjref<CKObject>, 3> barTalk;
+		std::vector<CKSceneNode*> looseNodes() const;	// rope and bar
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// Drawer bridge in Arthur. See facts/class-2-45.md
+	struct CKHkArBridge : CKHookSubclass<CKHkArBridge, CKHook, 45> {
+		struct Drawer { KPostponedRef<CGround> groundA; KPostponedRef<CKSceneNode> model; KPostponedRef<CGround> groundB; };
+		struct Part { KPostponedRef<CGround> ground; KPostponedRef<CKSceneNode> model; };
+		std::vector<Drawer> bridgeDrawers;
+		std::array<float, 5> bridgeNumbers = {};
+		std::vector<Part> bridgeParts;
+		KPostponedRef<CKSoundDictionaryID> bridgeSounds;
+		std::array<EventNode, 3> bridgeEvents;
+		std::array<uint8_t, 2> bridgeUnk1 = {};
+		float bridgeUnk2 = 0.0f;
+		std::array<kobjref<CKPFGraphTransition>, 4> bridgeWays;	// ways on the walking maps, only while it is open
+		uint8_t bridgeUnk3 = 0;
+		KPostponedRef<CGround> bridgeWall;	// only while it is closed
+		float bridgeUnk4 = 0.0f;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
 	struct CKHkHeroBall : CKPartlyUnknown<CKHook, 88> {};
 	struct CKHkHeroBallSpawner : CKPartlyUnknown<CKHook, 91> {};
 	//struct CKHkDoor : CKPartlyUnknown<CKHook, 101> {};
@@ -89,6 +172,22 @@ namespace GameOG {
 	//struct CKGroupRoot : CKPartlyUnknown<CKGroup, 1> {};
 	struct CKGrpStorage : CKPartlyUnknown<CKGroup, 8> {};
 	struct CKGrpPushStack : CKPartlyUnknown<CKGroup, 9> {};
+	// The same in Arthur: one for every sector with push blocks, unk2 is the number of the sector. See facts/class-4-9.md
+	struct CKGrpArPushStack : CKReflectableGroupSubclass<CKGrpArPushStack, CKGroup, 9> {
+		uint32_t stackUnk1 = 0;
+		KPostponedRef<CKObject> stackAnims;
+		std::array<kobjref<CKSceneNode>, 3> stackClones;
+		std::array<KPostponedRef<CKObject>, 3> stackHeroAnims;
+		KPostponedRef<CKSoundDictionaryID> stackSounds;
+		std::array<kobjref<CKObject>, 15> stackSpots;
+		std::array<KPostponedRef<CKSceneNode>, 3> stackEffects;	// stacked, blocked, arrow
+		std::array<uint32_t, 3> stackUnk2 = {};
+		uint8_t stackUnk3 = 0;
+		float stackUnk4 = 0.0f; uint32_t stackUnk5 = 0; float stackUnk6 = 0.0f; uint32_t stackUnk7 = 0;
+		std::array<float, 2> stackUnk8 = {};
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+		void onLevelLoaded(KEnvironment* kenv) override;
+	};
 	struct CKGrpA3BurriedBonus : CKPartlyUnknown<CKGroup, 16> {};
 	//struct CKGrpSquad : CKPartlyUnknown<CKGroup, 24> {};
 	//struct CKGrpA3BonusPool : CKPartlyUnknown<CKGroup, 31> {};

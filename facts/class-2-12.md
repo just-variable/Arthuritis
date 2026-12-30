@@ -13,8 +13,10 @@ Status: decoded by Claude, 2026-12-27
 **Inference**
 - The three push-block classes are the same kind of object with different extras.
 
+**Update 2026-12-29:** can be added in the editor, and the events have names: see [adding-blocks-and-bars.md](adding-blocks-and-bars.md).
+
 **Unknown**
-- Which event is which. Events that are empty in all objects were guessed from their place between real events.
+- What events 5 and 7 are. They are empty in all objects.
 - Fields named `unk` in the layout, or named only by number.
 
 Layout: `arthur-research/layouts/2_12.txt`

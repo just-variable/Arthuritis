@@ -97,8 +97,10 @@ namespace {
 				ImGui::PushID(node);
 				const std::string place = sector ? fmt::format("Sector {}", sector) : std::string("Common");
 				const std::string text = fmt::format("{}: {}", place, kenv.getObjectName(node));
-				if (ImGui::Selectable("##FoundNode", ui.selNode == node))
+				if (ImGui::Selectable("##FoundNode", ui.selNode == node)) {
 					ui.selNode = node;
+					ui.picked = node;
+				}
 				if (ImGui::IsItemHovered())
 					ImGui::SetTooltip("%s\n%s", node->getClassName(), text.c_str());
 				IGCopyNameMenu(ui, node);
@@ -126,6 +128,7 @@ namespace {
 		if (isAnimBranch) ImGui::PopStyleColor();
 		if (ImGui::IsItemClicked()) {
 			ui.selNode = node;
+			ui.picked = node;
 		}
 		if (g_revealNode == node)
 			ImGui::SetScrollHereY();

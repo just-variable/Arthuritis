@@ -85,7 +85,8 @@ void EditorUI::IGBeaconEditor(EditorInterface& ui)
 				}
 				else {
 					klusterIndex = srvBeacon->addKluster(kenv, spawnSector);
-					srvBeacon->addBeacon(spawnSector, klusterIndex, hs.handlerIndex, beacon);
+					const int beaconIndex = srvBeacon->addBeacon(spawnSector, klusterIndex, hs.handlerIndex, beacon);
+					srvBeacon->copyStartState(kenv, spawnSector, klusterIndex, hs.handlerIndex, beaconIndex);
 				}
 				srvBeacon->updateKlusterBounds(srvBeacon->beaconSectors[spawnSector].beaconKlusters[klusterIndex].get());
 			}

@@ -1,6 +1,5 @@
 {
 	"Q01": {"part": "text_cut", "title": "Cut long texts"},
-	"Q06": {"part": "unique_names", "title": "Tell equal names apart"},
 	"Q08": {"part": "history", "title": "Back and forward"},
 	"Q09": {"part": "search", "title": "Search"}
 }

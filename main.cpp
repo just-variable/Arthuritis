@@ -253,14 +253,20 @@ int wmain()
 	ClassRegister::registerClasses(kenv, gameVersion, gamePlatform, isRemaster);
 
 	// Load the game
-	kenv.loadGame(fsInputPath.u8string().c_str(), gameVersion, gamePlatform, isRemaster);
+	// GAME of the output folder comes first, because new levels saved there need their own entries in it
+	std::error_code ec;
+	const bool ownGame = fs::is_regular_file(fsOutputPath / testFile, ec);
+	kenv.loadGame((ownGame ? fsOutputPath : fsInputPath).u8string().c_str(), gameVersion, gamePlatform, isRemaster);
+	kenv.gamePath = kenv.levelPath = fsInputPath.u8string();
 	kenv.outGamePath = fsOutputPath.u8string();
 
 	// Load the level
 	if (initlevel == -1)
 		MakeEmptyXXL1Level(kenv);
-	else
-		kenv.loadLevel(initlevel);
+	else if (!kenv.openLevel(initlevel)) {
+		MsgBox_Ok(g_window, ("Level " + std::to_string(initlevel) + " does not exist. Choose another initial level in the project file.").c_str(), GuiUtils::MsgBoxIcon::Error);
+		return -1;
+	}
 
 	// Initialize the editor user interface
 	EditorUI::EditorInterface editUI(kenv, g_window, gfx, gameModule);

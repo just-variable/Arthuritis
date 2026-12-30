@@ -28,7 +28,9 @@ const char * CKUnknown::getClassName()
 
 std::span<const int> CKUnknown::getClassHierarchy()
 {
-	return std::span<const int>();
+	// Its own type is known even if its contents are not, so names from the encyclopedia can be found
+	static std::set<int> fullIds;	// the addresses stay valid
+	return std::span<const int>(&*fullIds.insert(clCategory | (clId << 6)).first, 1);
 }
 
 void CKUnknown::deserialize(KEnvironment* kenv, File * file, size_t length) {

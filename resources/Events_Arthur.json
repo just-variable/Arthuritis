@@ -111,14 +111,32 @@
 			"name": "CKHkPlatform",
 			"events": [
 				{
+					"id": "099A",
+					"name": "Stop platform (probably)"
+				},
+				{
+					"id": "099D",
+					"name": "Move back and forth without stopping (probably)"
+				},
+				{
 					"id": "099E",
-					"name": "Switch off platform (probably)"
+					"name": "Move platform to the end of its path (probably)"
 				},
 				{
 					"id": "099F",
-					"name": "Switch on platform (probably)"
+					"name": "Move platform back to the start (probably)"
 				}
-			]
+			],
+			"properties": {
+				"ckhpUnk7": {
+					"name": "Arrives at the end",
+					"elbName": "Arrivé à la fin"
+				},
+				"ckhpUnk8": {
+					"name": "Is back at the start",
+					"elbName": "Arrivé au début"
+				}
+			}
 		},
 		{
 			"category": 12,
@@ -143,6 +161,10 @@
 				{
 					"id": "0500",
 					"name": "Start cutscene (probably)"
+				},
+				{
+					"id": "0501",
+					"name": "Stop cutscene (probably)"
 				}
 			]
 		},
@@ -154,6 +176,10 @@
 				{
 					"id": "2701",
 					"name": "Start dialogue (probably)"
+				},
+				{
+					"id": "2702",
+					"name": "Stop dialogue (probably)"
 				}
 			]
 		},
@@ -164,7 +190,11 @@
 			"events": [
 				{
 					"id": "0603",
-					"name": "Shake camera (probably)"
+					"name": "Shake camera"
+				},
+				{
+					"id": "0604",
+					"name": "Stop all camera shakes (probably)"
 				}
 			]
 		},
@@ -174,6 +204,10 @@
 			"name": "Group of the heroes",
 			"events": [
 				{
+					"id": "0C06",
+					"name": "Forbid (1) or allow (0) switching heroes (probably)"
+				},
+				{
 					"id": "0C07",
 					"name": "Prepare heroes for a cutscene (probably)"
 				},
@@ -182,6 +216,71 @@
 					"name": "Give control back after a cutscene (probably)"
 				}
 			]
+		},
+		{
+			"category": 2,
+			"id": 12,
+			"name": "CKHkPushStack",
+			"properties": {
+				"blockSounds": "Sounds",
+				"blockGround": "Moving ground",
+				"blockEvent1": {
+					"name": "Starts to be pushed",
+					"elbName": "Le Leader commence à déplacer le Bloc"
+				},
+				"blockEvent2": {
+					"name": "No longer pushed",
+					"elbName": "Le Leader arrête de déplacer le Bloc"
+				},
+				"blockEvent3": {
+					"name": "Falls out of the level",
+					"elbName": "Le Bloc fait une chute infinie"
+				},
+				"blockEvent4": {
+					"name": "Cannot be stacked 2 m high, a helper is missing",
+					"elbName": "Le Leader essaie un Empilement à 2m mais il manque un Tracker"
+				},
+				"blockEvent6": {
+					"name": "Stacked 1 m high",
+					"elbName": "Le Bloc finit un empilement à 1m"
+				},
+				"blockEvent8": {
+					"name": "Help needed for stacking",
+					"elbName": "Le Leader demande de l'aide aux trackers pour empiler'"
+				},
+				"blockEvent9": {
+					"name": "Falls",
+					"elbName": "Le Bloc tombe"
+				}
+			}
+		},
+		{
+			"category": 2,
+			"id": 29,
+			"name": "CKHkBar",
+			"properties": {
+				"barSounds": "Sounds",
+				"barEvent1": {
+					"name": "Pulled down",
+					"elbName": "Barre: activée"
+				},
+				"barEvent2": {
+					"name": "Goes back up",
+					"elbName": "Barre: désactivée"
+				},
+				"barEvent3": {
+					"name": "A hero grabs it",
+					"elbName": "Barre: le héros s'accroche"
+				},
+				"barEvent4": {
+					"name": "A hero lets go",
+					"elbName": "Barre: le héros se decroche"
+				},
+				"barEvent5": {
+					"name": "Repaired",
+					"elbName": "Barre réparée"
+				}
+			}
 		},
 		{
 			"category": 2,
@@ -235,7 +334,7 @@
 			"events": [
 				{
 					"id": "0200",
-					"name": "Mark game step as finished or not finished (probably)",
+					"name": "Mark as finished (1) or mark as not finished (0) (probably)",
 					"parameter": "Finished"
 				}
 			]
@@ -289,6 +388,10 @@
 					"id": "1B00",
 					"name": "Play this effect at an object (probably)",
 					"parameter": "Object"
+				},
+				{
+					"id": "1B02",
+					"name": "Play this effect at an object or character (probably)"
 				}
 			]
 		},
@@ -298,9 +401,17 @@
 			"name": "CKParticlesFx",
 			"events": [
 				{
+					"id": "1B00",
+					"name": "Play these particles at a marker (probably)"
+				},
+				{
 					"id": "1B01",
 					"name": "Play these particles at an object (probably)",
 					"parameter": "Object"
+				},
+				{
+					"id": "1B02",
+					"name": "Stop these particles (probably)"
 				}
 			]
 		},
@@ -313,6 +424,14 @@
 					"id": "0900",
 					"name": "Play particle sequence number (probably)",
 					"parameter": "Sequence number"
+				},
+				{
+					"id": "0901",
+					"name": "Move the particles to a marker (probably)"
+				},
+				{
+					"id": "0902",
+					"name": "Stop the particles (probably)"
 				}
 			]
 		},
@@ -322,8 +441,32 @@
 			"name": "CKHkLinkedBeacon",
 			"events": [
 				{
-					"id": "099F",
+					"id": "0997",
+					"name": "Stop this beacon (probably)"
+				},
+				{
+					"id": "099B",
+					"name": "Switch off this beacon (probably)"
+				},
+				{
+					"id": "099C",
+					"name": "Switch off this whole chain of beacons (probably)"
+				},
+				{
+					"id": "099D",
 					"name": "Switch on this beacon (probably)"
+				},
+				{
+					"id": "099E",
+					"name": "Switch on this whole chain of beacons (probably)"
+				},
+				{
+					"id": "099F",
+					"name": "Call companion to this beacon (probably)"
+				},
+				{
+					"id": "09A0",
+					"name": "Play step number (probably)"
 				}
 			]
 		},
@@ -336,6 +479,30 @@
 					"id": "0928",
 					"name": "Set speed to number in its speed list (probably)",
 					"parameter": "Speed number"
+				},
+				{
+					"id": "092A",
+					"name": "Camera in front of Moustik (probably)"
+				},
+				{
+					"id": "092B",
+					"name": "Camera behind Moustik (probably)"
+				},
+				{
+					"id": "092C",
+					"name": "Camera to the left of Moustik (probably)"
+				},
+				{
+					"id": "092D",
+					"name": "Camera to the right of Moustik (probably)"
+				},
+				{
+					"id": "0931",
+					"name": "Lock (1) or free (0) the controls of Moustik (probably)"
+				},
+				{
+					"id": "0933",
+					"name": "Failure mode on (1) or off (0) (probably)"
 				}
 			]
 		},
@@ -368,12 +535,425 @@
 			"name": "CKHkCrumblyZone",
 			"events": [
 				{
+					"id": "0900",
+					"name": "Make it whole again with effects (probably)"
+				},
+				{
 					"id": "0901",
 					"name": "Destroy it (probably)"
 				},
 				{
+					"id": "0902",
+					"name": "Make it whole again (probably)"
+				},
+				{
 					"id": "099E",
 					"name": "Remove it without a show (probably)"
+				}
+			]
+		},
+		{
+			"category": 7,
+			"id": 10,
+			"name": "CKCameraPassivePathTrack",
+			"events": [
+				{
+					"id": "0600",
+					"name": "Choose how fast the look point moves ahead (used by 0601) (probably)"
+				},
+				{
+					"id": "0601",
+					"name": "Move the look point ahead (+) or back (-) (probably)"
+				},
+				{
+					"id": "0603",
+					"name": "Set height of the look point (probably)"
+				},
+				{
+					"id": "0604",
+					"name": "Choose how fast the camera height changes (used by 0605) (probably)"
+				},
+				{
+					"id": "0605",
+					"name": "Set height of the camera (probably)"
+				},
+				{
+					"id": "0607",
+					"name": "Move the camera along its track (+ or -) (probably)"
+				}
+			]
+		},
+		{
+			"category": 4,
+			"id": 95,
+			"name": "CKGrpFightZone",
+			"events": [
+				{
+					"id": "0D01",
+					"name": "Send enemy wave number (probably)"
+				},
+				{
+					"id": "0D04",
+					"name": "Switch off fight zone (probably)"
+				},
+				{
+					"id": "0D06",
+					"name": "Move enemies to another squad, transfer number (probably)"
+				},
+				{
+					"id": "0D09",
+					"name": "Lower the difficulty by (probably)"
+				},
+				{
+					"id": "0D0B",
+					"name": "Set the difficulty back to 0 (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 22,
+			"name": "CKCameraBeacon",
+			"events": [
+				{
+					"id": "0700",
+					"name": "Switch on camera beacon (probably)"
+				},
+				{
+					"id": "0701",
+					"name": "Switch off camera beacon (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 61,
+			"name": "CKHkTrackerManager",
+			"events": [
+				{
+					"id": "0996",
+					"name": "Switch on tracker manager (probably)"
+				},
+				{
+					"id": "0997",
+					"name": "Switch off tracker manager (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 10,
+			"name": "CKBlurFxData",
+			"events": [
+				{
+					"id": "1B00",
+					"name": "Start blur (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 92,
+			"name": "CKFlashFxData",
+			"events": [
+				{
+					"id": "1B00",
+					"name": "Flash the screen"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 153,
+			"name": "CKTimeScalingFxData",
+			"events": [
+				{
+					"id": "1B00",
+					"name": "Start slow motion (probably)"
+				}
+			]
+		},
+		{
+			"category": 8,
+			"id": 29,
+			"name": "CKPauseCinematicBloc",
+			"events": [
+				{
+					"id": "0500",
+					"name": "Start this cutscene step (pause) (probably)"
+				}
+			]
+		},
+		{
+			"category": 8,
+			"id": 36,
+			"name": "CKLockUnlockCinematicBloc",
+			"events": [
+				{
+					"id": "0500",
+					"name": "Start this cutscene step (lock or unlock) (probably)"
+				}
+			]
+		},
+		{
+			"category": 8,
+			"id": 5,
+			"name": "CKFlaggedPathCinematicBloc",
+			"events": [
+				{
+					"id": "0500",
+					"name": "Start this cutscene step (walk a path) (probably)"
+				},
+				{
+					"id": "0501",
+					"name": "Stop this cutscene step (walk a path) (probably)"
+				}
+			]
+		},
+		{
+			"category": 8,
+			"id": 23,
+			"name": "CKManageCameraCinematicBloc",
+			"events": [
+				{
+					"id": "0501",
+					"name": "Stop this cutscene step (camera) (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 10,
+			"name": "CKHkArHero",
+			"events": [
+				{
+					"id": "0C3A",
+					"name": "Send companion to a marker (probably)"
+				},
+				{
+					"id": "0C3B",
+					"name": "Companion follows again (probably)"
+				},
+				{
+					"id": "0C3D",
+					"name": "Move companion to a marker at once (probably)"
+				},
+				{
+					"id": "0C41",
+					"name": "Companion waits here (probably)"
+				},
+				{
+					"id": "0C44",
+					"name": "Bring companion to the leader at once (probably)"
+				},
+				{
+					"id": "0C45",
+					"name": "Make this hero the leader (probably)"
+				},
+				{
+					"id": "0C47",
+					"name": "Special mode for the Moustik flight on (probably)"
+				},
+				{
+					"id": "0C4B",
+					"name": "Pause the countdown of the hero (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 37,
+			"name": "CKHkMulMulInformer",
+			"events": [
+				{
+					"id": "0996",
+					"name": "Start the Mul-Mul informer (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 73,
+			"name": "CKHkScrapShower",
+			"events": [
+				{
+					"id": "0996",
+					"name": "Start debris shower (probably)"
+				},
+				{
+					"id": "0997",
+					"name": "Stop debris shower (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 156,
+			"name": "CKDetectorBase",
+			"events": [
+				{
+					"id": "1100",
+					"name": "Switch on detector (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 189,
+			"name": "CKDetectorMusic",
+			"events": [
+				{
+					"id": "1100",
+					"name": "Switch on music area (probably)"
+				},
+				{
+					"id": "1101",
+					"name": "Switch off music area (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 40,
+			"name": "CKHkHerosBalance",
+			"events": [
+				{
+					"id": "099F",
+					"name": "Put Mogoth at a stop (probably)"
+				},
+				{
+					"id": "09A2",
+					"name": "Obstacle camera on (0 or 1 = side) (probably)"
+				},
+				{
+					"id": "09A3",
+					"name": "Obstacle camera off (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 28,
+			"name": "CKHkFlyingHeroCage",
+			"events": [
+				{
+					"id": "0997",
+					"name": "Cage arrives (start of the fight) (probably)"
+				},
+				{
+					"id": "0998",
+					"name": "Cage leaves (end of the fight) (probably)"
+				},
+				{
+					"id": "099A",
+					"name": "Show cage (probably)"
+				},
+				{
+					"id": "099B",
+					"name": "Pause cage timer (probably)"
+				},
+				{
+					"id": "099C",
+					"name": "Continue cage timer (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 26,
+			"name": "CKHkSentry",
+			"events": [
+				{
+					"id": "0996",
+					"name": "Sentinel arrives along its path (probably)"
+				},
+				{
+					"id": "099A",
+					"name": "Show sentinel (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 45,
+			"name": "CKHkButterflyBridge",
+			"events": [
+				{
+					"id": "0996",
+					"name": "Open drawer bridge"
+				},
+				{
+					"id": "0997",
+					"name": "Close drawer bridge"
+				}
+			],
+			"properties": {
+				"bridgeEvent1": {
+					"name": "Is open",
+					"elbName": "Pont ouvert"
+				},
+				"bridgeEvent3": {
+					"name": "Is closed",
+					"elbName": "Pont fermé"
+				}
+			}
+		},
+		{
+			"category": 4,
+			"id": 20,
+			"name": "CKGrpArSpCrumblyZone",
+			"events": [
+				{
+					"id": "0997",
+					"name": "Stop making crumbling platforms (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 256,
+			"name": "CKHkRollingBarrel",
+			"events": [
+				{
+					"id": "0997",
+					"name": "Switch off rolling barrels (probably)"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 83,
+			"name": "CKHkSceneObject",
+			"events": [
+				{
+					"id": "0996",
+					"name": "Start its movement (probably)"
+				}
+			]
+		},
+		{
+			"category": 12,
+			"id": 22,
+			"name": "CKArGameManager",
+			"events": [
+				{
+					"id": "2671",
+					"name": "Show call for Arthur, seconds (probably)"
+				},
+				{
+					"id": "2690",
+					"name": "Show message number"
+				}
+			]
+		},
+		{
+			"category": 2,
+			"id": 13,
+			"name": "CKHkPressionStoneGroup",
+			"events": [
+				{
+					"id": "0996",
+					"name": "Release companions from the plates (probably)"
 				}
 			]
 		}

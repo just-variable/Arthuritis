@@ -11,6 +11,8 @@ Status: decoded by Claude, 2026-12-27
 **Inference**
 - The floats at 0x28 to 0x34 may be two points or directions that mirror each other.
 
+**Known since 2026-12-29:** the node (11,9) has exactly one child, the model. See [adding ledges](adding-ledges-and-markers.md).
+
 **Unknown**
 - The first four floats. There are only 10 different sets of values in 51 objects.
 

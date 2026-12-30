@@ -1,8 +1,12 @@
 #pragma once
 
+#include "AddWindow.h"
+#include "LevelLines.h"
 #include "Logic.h"
+#include "WhatIf.h"
 #include "../contracts/history.h"
 
+#include <algorithm>
 #include <set>
 
 namespace arthuritis {
@@ -14,14 +18,29 @@ namespace arthuritis {
 	//   double-click: a new map that starts with this thing
 	struct MapWindow {
 		bool showMap = true, showDetails = true;
-		bool useFrench = false;
+		bool logicNeeded = false;	// by another window, although both are closed
 
 		void windows(EditorUI::EditorInterface& ui);
+		void changeRule(EditorUI::EditorInterface& ui, CKTrigger* rule);	// shows a new rule in Details, ready to be changed
+		// Builds the list of things again if needed, and tells everything that keeps their numbers
+		void updateLogic(EditorUI::EditorInterface& ui, bool periodic = true);
+		void thingsRemoved(EditorUI::EditorInterface& ui);	// forgets everything that is gone
+		void changeRulesForTest(bool on) { m_changeRules = on; }
 		void toggleLarge() { m_large = !m_large; m_changeSize = true; }
 		void windowsReset() { m_large = false; m_changeSize = false; }
 		void select(CKObject* object);		// shows it: in the map as it is, next to the selected thing, or in a new map
 		void startMap(CKObject* object);	// new map
+		void selectAny(EditorUI::EditorInterface& ui, CKObject* object);	// also things without logic
+		void flyTo(EditorUI::EditorInterface& ui, CKObject* object);		// does nothing if it has no place in the 3D view
 		CKObject* selected() const;
+		// Pinned things stay in every new map, with the chain that connects them to it
+		bool isPinned(const CKObject* object) const { return std::find(m_pinned.begin(), m_pinned.end(), object) != m_pinned.end(); }
+		void setPinned(CKObject* object, bool pinned);
+		void goBack();
+		void goForward();
+		bool canGoBack() const { return m_history.canGoBack(); }
+		bool canGoForward() const { return m_history.canGoForward(); }
+		std::vector<CKObject*> recent(int count) const;	// newest first
 
 		enum Side { CAUSES = 0, EFFECTS = 1 };
 		struct Box {
@@ -40,6 +59,10 @@ namespace arthuritis {
 		float originX = 0, originY = 0, zoom = 1.0f;	// position of the map on the screen
 		int clickedLine = -1;
 		Logic logic;
+		LevelLines levelLines;
+		WhatIf whatIf;
+		RemoveQuestion removing;
+		std::vector<CKObject*> pointed;		// things of the box below the mouse, they light up in the level
 
 		int boxOf(const CKObject* object) const;
 		void toggle(int box, Side side);
@@ -50,15 +73,22 @@ namespace arthuritis {
 		CKObject* m_root = nullptr;
 		std::vector<Step> m_steps;
 		std::set<const CKObject*> m_opened;		// piles with these objects are shown one by one
+		std::vector<CKObject*> m_pinned;
 		std::vector<CKObject*> m_trail;			// the way of the user, oldest first
 		History m_history;
 		std::string m_search;
+		CKObject* m_renaming = nullptr;	// Details shows a field for its own name
+		bool m_startRenaming = false;
+		bool m_changeRules = false;		// Details shows rules with parts that can be changed
+		std::set<std::string> m_unfolded;	// long lists in Details that are shown completely
+		char m_newName[128] = "";
 		bool m_large = false, m_changeSize = false;
 		float m_screen[4] = {};	// place and size of the screen, when the map is outside of the main window
 		float m_normal[4] = { 352.0f, 105.0f, 560.0f, 500.0f };	// place and size before "Large"
 		int m_restingBox = -1; float m_resting = 0.0f;	// how long the mouse is on a box
 
 		bool m_dirty = true, m_chooseSteps = false;
+		bool m_showAll = false;					// the user wants the whole map, also if the texts get small
 		bool m_center = true;					// move the view to the whole map
 		bool m_reveal = false;					// move the view only as far as needed to see the new boxes
 		const CKObject* m_anchor = nullptr;		// this box stays where it is on the screen when the map changes
@@ -66,11 +96,15 @@ namespace arthuritis {
 		float m_offsetX = 0, m_offsetY = 0, m_targetX = 0, m_targetY = 0, m_targetZoom = 1.0f;
 		std::vector<Box> m_leaving;				// boxes that are fading out
 		std::unordered_map<const CKObject*, int> m_shown;	// object -> its box
-		CKObject *m_lastHook = nullptr, *m_lastGroup = nullptr, *m_lastTrigger = nullptr;
+		CKObject* m_everywhere = nullptr;	// what is selected in the other windows and the 3D view
+		int m_levelLoads = -1;
 
 		void visit(CKObject* object);
 		void show(CKObject* object);
-		void followOldWindows(EditorUI::EditorInterface& ui);
+		void followOtherWindows(EditorUI::EditorInterface& ui);
+		void keys(EditorUI::EditorInterface& ui);
+		void selectionBar();		// back, forward, favourite, recent
+		CKObject* selectionLists();	// favourites and recent things. Returns the clicked one
 		void build();
 		void layout();
 		void continueFrom(std::vector<Box>&& oldBoxes);
@@ -78,6 +112,7 @@ namespace arthuritis {
 		void canvas(EditorUI::EditorInterface& ui);
 		void details(EditorUI::EditorInterface& ui);
 		bool link(int thing, bool withType = false);	// clickable name of a thing
+		bool linkAny(EditorUI::EditorInterface& ui, CKObject* object);	// also things without logic
 		std::string shortName(int thing, int maxChars = 30) const;
 	};
 }

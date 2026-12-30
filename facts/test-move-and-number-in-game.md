@@ -15,7 +15,7 @@ Both changes are on the gate at the start of level 3, `s01_mec_Porte`.
 # What we know about doors (2,101)
 
 **Confirmed**
-- The barrier is separate from the model. Moving the node moves only the picture. The barrier is probably `ckhdGround`, a fixed ground of its own ("Ground statique"). **Rule for the editor:** a tool that moves doors must move both.
+- The barrier is separate from the model. Moving the node moves only the picture. The barrier is probably `ckhdGround`, a fixed ground of its own ("Ground statique"). **Rule for the editor:** a tool that moves doors must move both. Arthuritis does since 2026-12-29.
 - Three numbers. There are only 13 different sets in the 108 doors of the game.
 - `ckhdUnk6` is the second leaf. Doors with one leaf have none.
 

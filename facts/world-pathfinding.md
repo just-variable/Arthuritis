@@ -9,7 +9,7 @@
 
 **Inference:** the quadtree goes stale after nodes are added, removed or resized.
 
-**Unknown:** the quadtree layout, and whether cell values 0, 1, 4 and 7 mean the same as in Asterix.
+**Update 2026-12-30:** the tree and the values are understood for Arthur, see [walking-maps.md](walking-maps.md). A new map must be listed in the tree. The old window does not do that.
 
 ---
 Basis: reading the source at commit `d606cfc`. Not tested on Arthur game files. Labels are explained in [README.md](README.md).

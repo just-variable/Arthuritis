@@ -1,6 +1,9 @@
 #include "KEnvironment.h"
 #include "File.h"
 #include "KObject.h"
+#include <cstring>
+#include <fstream>
+#include <vector>
 #include <cassert>
 #include <stack>
 #include <algorithm>
@@ -15,7 +18,7 @@ static auto ConcatGamePath(const std::string& gameDir, const std::string_view& g
 
 void KEnvironment::loadGame(const char * path, int version, int platform, bool isRemaster)
 {
-	this->gamePath = this->outGamePath = path;
+	this->gamePath = this->outGamePath = this->levelPath = path;
 	this->version = version;
 	this->platform = platform;
 	this->isRemaster = isRemaster;
@@ -177,6 +180,76 @@ void KEnvironment::saveGameFile()
 	}
 }
 
+std::filesystem::path KEnvironment::levelFile(const std::string& folder, int lvlNumber) const
+{
+	char lvlfn[32];
+	const char* fnfmt = isUsingNewFilenames() ? "LVL%03u/LVL%03u.%s" : "LVL%03u/LVL%02u.%s";
+	snprintf(lvlfn, sizeof(lvlfn), fnfmt, lvlNumber, lvlNumber, platformExt[platform]);
+	return ConcatGamePath(folder, lvlfn);
+}
+
+static bool SameContents(const std::filesystem::path& a, const std::filesystem::path& b)
+{
+	std::error_code ec;
+	const auto size = std::filesystem::file_size(a, ec);
+	if (ec || size != std::filesystem::file_size(b, ec) || ec)
+		return false;
+	std::ifstream fa(a, std::ios::binary), fb(b, std::ios::binary);
+	std::vector<char> ba(1 << 20), bb(1 << 20);
+	for (uintmax_t left = size; left > 0;) {
+		const auto n = (std::streamsize)std::min<uintmax_t>(left, ba.size());
+		if (!fa.read(ba.data(), n) || !fb.read(bb.data(), n) || memcmp(ba.data(), bb.data(), (size_t)n))
+			return false;
+		left -= n;
+	}
+	return true;
+}
+
+bool KEnvironment::hasOriginalLevel(int lvlNumber) const
+{
+	std::error_code ec;
+	return !std::filesystem::equivalent(std::filesystem::u8path(gamePath), std::filesystem::u8path(outGamePath), ec)
+		&& std::filesystem::is_regular_file(levelFile(gamePath, lvlNumber), ec);
+}
+
+KEnvironment::LevelVersion KEnvironment::savedVersion(int lvlNumber) const
+{
+	namespace fs = std::filesystem;
+	std::error_code ec;
+	const fs::path own = levelFile(outGamePath, lvlNumber), original = levelFile(gamePath, lvlNumber);
+	if (!fs::is_regular_file(own, ec))
+		return LevelVersion::ORIGINAL;
+	if (!hasOriginalLevel(lvlNumber))
+		return LevelVersion::OWN;
+	// Level and sector files belong together, so a folder with missing sectors cannot be opened
+	const std::string extension = std::string(".") + platformExt[platform];
+	bool same = SameContents(own, original);
+	for (auto& entry : fs::directory_iterator(original.parent_path(), ec)) {
+		const std::string name = entry.path().filename().u8string();
+		if (_strnicmp(name.c_str(), "STR", 3) || _stricmp(entry.path().extension().u8string().c_str(), extension.c_str()))
+			continue;
+		const fs::path sector = own.parent_path() / entry.path().filename();
+		if (!fs::is_regular_file(sector, ec))
+			return LevelVersion::ORIGINAL;
+		same = same && SameContents(sector, entry.path());
+	}
+	return same ? LevelVersion::UNCHANGED_COPY : LevelVersion::OWN;
+}
+
+bool KEnvironment::openLevel(int lvlNumber, bool original)
+{
+	const LevelVersion version = original ? LevelVersion::ORIGINAL : savedVersion(lvlNumber);
+	const std::string& folder = version == LevelVersion::ORIGINAL ? gamePath : outGamePath;
+	std::error_code ec;
+	if (lvlNumber < 0 || !std::filesystem::is_regular_file(levelFile(folder, lvlNumber), ec))
+		return false;
+	levelPath = folder;
+	loadLevel(lvlNumber);
+	openedLevel = lvlNumber;
+	openedVersion = version;
+	return true;
+}
+
 void KEnvironment::loadLevel(int lvlNumber)
 {
 	if (levelLoaded)
@@ -187,7 +260,7 @@ void KEnvironment::loadLevel(int lvlNumber)
 	const char* fnfmt = isUsingNewFilenames() ? "LVL%03u/LVL%03u.%s" : "LVL%03u/LVL%02u.%s";
 	snprintf(lvlfn, sizeof(lvlfn), fnfmt, lvlNumber, lvlNumber, platformExt[platform]);
 
-	std::unique_ptr<File> lvlFilePtr = GetGzipFile(ConcatGamePath(gamePath, lvlfn).c_str(), "rb", *this);
+	std::unique_ptr<File> lvlFilePtr = GetGzipFile(ConcatGamePath(levelPath, lvlfn).c_str(), "rb", *this);
 	File& lvlFile = *lvlFilePtr;
 	if (platform == PLATFORM_PC && version == KVERSION_XXL1 && !isRemaster) {
 		std::string asthead = lvlFile.readString(8);
@@ -541,7 +614,7 @@ bool KEnvironment::loadSector(int strNumber, int lvlNumber)
 	const char* fnfmt = isUsingNewFilenames() ? "LVL%03u/STR%03u%02u.%s" : "LVL%03u/STR%02u_%02u.%s";
 	snprintf(strfn, sizeof(strfn), fnfmt, lvlNumber, lvlNumber, strNumber, platformExt[platform]);
 
-	std::unique_ptr<File> strFilePtr = GetGzipFile(ConcatGamePath(gamePath, strfn).c_str(), "rb", *this);
+	std::unique_ptr<File> strFilePtr = GetGzipFile(ConcatGamePath(levelPath, strfn).c_str(), "rb", *this);
 	File& strFile = *strFilePtr;
 
 	KObjectList &strObjList = this->sectorObjects[strNumber];
@@ -707,7 +780,7 @@ void KEnvironment::loadAddendum(int lvlNumber)
 {
 	char addfn[32];
 	snprintf(addfn, sizeof(addfn), "LVL%03u/XEADD%03u.%s", lvlNumber, lvlNumber, platformExt[platform]);
-	auto addPath = ConcatGamePath(gamePath, addfn);
+	auto addPath = ConcatGamePath(levelPath, addfn);
 	if (!std::filesystem::exists(addPath))
 		return;
 

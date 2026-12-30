@@ -6,6 +6,8 @@
 #include "CKHook.h"
 #include "CKGroup.h"
 #include "CKComponent.h"
+#include <algorithm>
+#include <map>
 #include <numbers>
 
 void CKSrvEvent::deserialize(KEnvironment * kenv, File * file, size_t length)
@@ -414,6 +416,39 @@ std::pair<int, int> CKSrvBeacon::addBeaconToNearestKluster(KEnvironment& kenv, i
 		const int beaconIndex = addBeacon(sectorIndex, klusterIndex, handlerIndex, beacon);
 		return { klusterIndex, beaconIndex };
 	}
+}
+
+bool CKSrvBeacon::copyStartState(KEnvironment& kenv, int sectorIndex, int klusterIndex, int handlerIndex, int beaconIndex)
+{
+	if (kenv.version != KEnvironment::KVERSION_ARTHUR)
+		return false;
+	auto& target = beaconSectors[sectorIndex].beaconKlusters[klusterIndex]->bings[handlerIndex];
+	std::map<uint32_t, int> states;	// state -> how often
+	bool found = false;
+	for (auto& sector : beaconSectors)
+		for (auto& kluster : sector.beaconKlusters) {
+			auto& bing = kluster->bings[handlerIndex];
+			if (!bing.active || bing.beacons.empty())
+				continue;
+			for (size_t b = 0; b < bing.beacons.size(); b++) {
+				if (&bing == &target && (int)b == beaconIndex)
+					continue;
+				uint32_t state = 0;
+				for (int i = 0; i < bing.numBits; i++)
+					state |= (uint32_t)sector.bits[bing.bitIndex + b * bing.numBits + i] << i;
+				states[state]++;
+				if (!found && &bing != &target)
+					target.unk6 = bing.unk6;
+				found = true;
+			}
+		}
+	if (!found)
+		return false;
+	const uint32_t state = std::max_element(states.begin(), states.end(), [](auto& a, auto& b) { return a.second < b.second; })->first;
+	auto bit = getBeaconBitIterator(sectorIndex, klusterIndex, handlerIndex, beaconIndex);
+	for (int i = 0; i < target.numBits; i++)
+		*bit++ = (state >> i) & 1;
+	return true;
 }
 
 void CKSrvBeacon::cleanEmptyKlusters(KEnvironment& kenv, int sectorIndex)

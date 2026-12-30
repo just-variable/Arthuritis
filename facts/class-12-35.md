@@ -10,8 +10,7 @@ Status: decoded by Claude, 2026-12-27
 **Inference**
 - The three markers are the positions of the three heroes. The event runs when the game starts here.
 
-**Unknown**
-- The short list near the end.
+**The short list near the end** says which hero leads: see [start-points-and-heroes.md](start-points-and-heroes.md).
 
 **Risk:** if beacons or klusters are added, deleted or renumbered, these numbers can point to the wrong beacon. The editor does not update them.
 

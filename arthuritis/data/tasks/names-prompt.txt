@@ -1,0 +1,13 @@
+The file names.tsv lists names of things and rules in a video game level (Arthur and the Minimoys). Write a short, clear name for each one, for a list in a level editor.
+
+Columns: id, name, must_keep, old_short (a bad short name, only for comparison).
+
+Rules:
+- At most 30 characters, spaces included. Shorter is better.
+- Simple English. If a word is French, translate it.
+- The words in must_keep are the most important ones. You may shorten them, such as "deact." for deactivation. Leave out other words instead.
+- Keep every number exactly as it is, and every abbreviation in capital letters that you do not know.
+- Use spaces, no underscores. Start with a capital letter. Do not invent anything.
+- Similar names must stay different from each other.
+
+Answer only with TSV: one line for each row, the id, a tab and the new short name. No header, no other text. Do not skip a row.

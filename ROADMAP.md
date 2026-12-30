@@ -4,9 +4,9 @@
 
 It is based on XXL Editor and made for the PC disc version of the game. From phase 2 on it gets its own program, called **Arthuritis**.
 
-**Last updated:** 2026-12-28
-**We are here:** Phase 2, Arthuritis. The logic map works, and windows can leave the program
-**Next step:** try 2.4 on a real second screen, then 2.5, short and simple names
+**Last updated:** 2026-12-30
+**We are here:** Phase 2 is done except for its big test (2.13), which waits. Now phase 4, with a test level. Phase 3 is on hold
+**Next step:** light rays (4.9). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
 
 ## How to use this document
 
@@ -22,7 +22,7 @@ It is based on XXL Editor and made for the PC disc version of the game. From pha
 |---|---|---|---|
 | 1 | Understand the game files | We know the rules for changing a level, and have seen each basic kind of change work in the game | ✅ |
 | 2 | Arthuritis, the new editor | You follow the logic of an object from the 3D view, change a rule and see it in the game, without the old Hooks or Triggers window | 🔶 |
-| 3 | Edit without losing work | A level is changed over three separate sessions, nothing gets lost, and it can be played to the end | ⬜ |
+| 3 | Edit without losing work | A level is changed over three separate sessions, nothing gets lost, and it can be played to the end | on hold, only 3.1 is done now |
 | 4 | Add and remove objects | A new pressure plate opens a new door in the game | ⬜ |
 | 5 | First public version | Another person makes a small remix with only our guide | ⬜ |
 | 6 | Your own content | A model made by you stands in a level, and Arthur can walk on it | ⬜ |
@@ -152,56 +152,65 @@ Click a box to select it everywhere. Double-click to put it in the middle and co
 - The sketch is built and works in all 14 levels. The first version was too confusing. In the second one a click never moves the map, and it only grows where you press a +. A real change to the gate was made with it.
 - *Done when* you say it is clear. Changing the look is cheap now and expensive later.
 
-**2.4 Windows on another screen 🔶**
+**2.4 Windows on another screen ✅**
 - Every window can be dragged out of the program and back. Arthuritis remembers where they were, and one button puts everything back.
 - *Done when* the logic map stays on your second screen after a restart. If that screen is missing, the window comes back to the main one.
-- Built, and it passed all tests on one screen. Only a try on a real second screen is missing. [How it works](facts/windows-on-another-screen.md).
+- Works on a real second screen. [How it works](facts/windows-on-another-screen.md).
+- *For later:* resizing a window sometimes gets stuck there. It is manageable, so it does not hold up the next steps. Fix it at the latest in 2.13.
 
-**2.5 Short, simple names ⬜**
+**2.5 Short, simple names 🔶**
 - No codes, no path, no two languages in one line. An icon and a color show the type, instead of text.
 - One button switches between English and French. You can give any object your own name.
 - If two names are the same, a small number or the sector tells them apart. The full original name is in the details.
 - *Done when* names in lists and in the logic map have at most 30 characters, and no two things in a sector look the same.
+- Built, and true in all 14 levels: [how it works](facts/short-names.md). Better short names for the long ones come from a local model, as a [text task](facts/text-tasks.md).
 
-**2.6 One selection, with back and forward ⬜**
+**2.6 One selection, with back and forward ✅**
 - Selecting something in one place selects it everywhere: 3D view, list, logic map and details.
 - Back and forward buttons as in a web browser, a list of recent objects, and favourites.
 - *Done when* you can follow the gate from the plate to the door and go back step by step.
+- Built, and this works in tests with simulated clicks: [how it works](facts/one-selection.md).
 
-**2.7 One list to find everything ⬜**
+**2.7 One list to find everything ✅**
 - One search for hooks, triggers, scenes, detectors and more, with the best result first.
 - Filters: type, sector, near the camera, and "only things with logic".
+- Built as the "Find" window, Ctrl + F. [How it works](facts/find-window.md). The [list for actions](facts/choosing-actions.md) uses the same search.
 - *Done when* you find the gate, its plate and its triggers within seconds, without knowing their French names.
 
-**2.8 The logic map ⬜**
+**2.8 The logic map ✅**
 - The selected thing is in the middle. Left is what sets it off, right is what it causes. The lines say what happens, such as "released" or "open".
 - Everything can be clicked. A plus sign shows more, and you can pin what you want to keep.
 - Many similar things become one box, such as "12 breakable objects". Some objects have over 130 triggers.
 - It also shows scenes, dialogues, timers, detectors and music, because these often connect things.
 - *Done when* the whole gate can be followed in the map, including the scene that opens it.
+- Built, and the gate works in the tests: [how it works](facts/arthuritis-logic-map.md).
 
-**2.9 Clear details for objects ⬜**
+**2.9 Clear details for objects ✅**
 - Four parts: what it is, what it is told to do, what it sets off, and its settings.
 - Settings with a known meaning come first. Unknown ones are folded away.
 - *Done when* you can explain a door, a plate and an enemy group only by reading their details.
+- Built: [how it works](facts/details-window.md). About 65 types still show few settings.
 
-**2.10 Clear details for triggers ⬜**
+**2.10 Clear details for triggers ✅**
 - A trigger reads like a sentence: WHEN the plate is released, DO close the gate. You click a part of the sentence to change it.
 - Change the command, its target, the value and the comparison. Add and remove commands.
 - New rules, and choosing another event to wait for, come in phase 4.
 - *Done when* the gate lesson can be done in this window alone, and works in the game.
+- Built and confirmed in the game: [how it works](facts/changing-rules.md).
 
-**2.11 Logic in the 3D view ⬜**
+**2.11 Logic in the 3D view ✅**
 - Thin lines go from the selected object to the things it is connected to, in the colors of the logic map. They can be switched off.
 - Pointing at a box in the map lights up the object in the level.
 - *Done when* you can see in the level which door belongs to which plate.
+- Built: [how it works](facts/lines-in-the-level.md).
 
-**2.12 "What happens if...?" and warnings ⬜**
+**2.12 "What happens if...?" and warnings ✅**
 - Choose an event, such as stepping on a plate, and see the whole chain of what follows, step by step.
 - Warnings for rules that look broken, such as a command without a target.
 - *Done when* the chain for the gate matches what happens in the game, and the original levels give almost no false warnings.
+- Built: [how it works](facts/what-happens-if.md).
 
-**2.13 The big test ⬜**
+**2.13 The big test ⬜ (waits)**
 - You choose a place in level 2 or 3 that we have never looked at, find out how it works, and change it.
 - *Done when* it works in the game and you never needed the old Hooks or Triggers window. Then phase 2 is finished.
 
@@ -232,11 +241,13 @@ If Qwen is off or gets stuck, nothing stops: Claude uses a simple stand-in and c
 
 **Good to know:** until phase 3, Arthuritis opens the original level each time, like the old editor. So changes from an earlier session are lost when you save again.
 
-## Phase 3: Edit without losing work ⬜
+## Phase 3: Edit without losing work ⬜ (on hold)
+
+**On hold since 2026-12-29:** we are still trying things out, so safe saving, backups and undo can wait. Only 3.1 is kept, as step 4.2, because the test level has to open the way it was left.
 
 **Milestone:** a level is changed over three separate sessions, nothing gets lost, and it can be played to the end.
 
-**Today:** the editor always loads the original level, so saving again wipes earlier changes. It saves straight over the old file, has no undo, and closes without a warning.
+**Today:** the editor opens your saved version of a level (since step 4.2). It saves straight over the old file, has no undo, and closes without a warning.
 
 All steps are built into Arthuritis, the new editor from phase 2.
 
@@ -244,7 +255,7 @@ All steps are built into Arthuritis, the new editor from phase 2.
 
 ### Steps
 
-**3.1 Continue from your saved level ⬜**
+**3.1 Continue from your saved level ✅ (done as step 4.2)**
 - "Load" opens your version if there is one, otherwise the original. The editor shows which one is open.
 - A separate button loads the original.
 - *Done when* you change something, save, restart the editor, and the change is still there.
@@ -290,7 +301,55 @@ All steps are built into Arthuritis, the new editor from phase 2.
 
 So far we only change what already exists. This phase teaches the editor the decoded types, so it can copy, add and delete objects without breaking a level. It follows the [rules for adding and removing objects](facts/rules-adding-removing-objects.md).
 
-Enemies should become visible in the 3D view here too. Today the editor does not draw them for Arthur.
+Everything is tried in a **test level**: a copy of level 3 as a new level 11, in the working copy of the game. [What is possible](facts/test-level-plan.md)
+
+### Steps
+
+**4.1 The test level ✅**
+- A copy of level 3 with its own number, next to the original levels.
+- A way in from the Chapters menu: chapter 1 (training) starts it. The game does not start chapters after the 13th, so a new one is not possible.
+- It starts in the game (confirmed 2026-12-29).
+- *Done when* you start it from the menu, and the original level 3 still works.
+
+**4.2 Continue from your saved level ✅**
+- This is step 3.1. The test level opens the way you left it.
+- *Done when* you change something, save, restart the editor, and the change is still there.
+
+**4.3 A new sector with floor and sky ✅**
+- A tenth sector with a big flat floor, and the hero starts on it.
+- If the game does not accept a new sector, the floor goes into an existing one, far away from everything.
+- *Done when* you can walk around on it in the game.
+
+**4.4 The first new objects ✅**
+- A copy of the plate and of the door on the floor, with a rule that connects them. This shows if adding objects works at all.
+- *Done when* the new plate opens the new door in the game.
+
+**4.5 An "Add" button ✅**
+- Choose a thing from a list, it appears in front of you, and you carry it to its place. Also new rules, and choosing the event they wait for.
+- *Done when* you build a small puzzle on your own.
+
+**4.6 Remove objects ✅**
+- First only what you added, later everything.
+- *Done when* removed objects are gone in the game and nothing else breaks.
+
+**4.7 More kinds of things ✅**
+- Ledges, brambles and dragonfly eggs: work in the game ✅
+- [Swing bars](facts/adding-blocks-and-bars.md): work in the game ✅
+- Push blocks: work in the game ✅ New floors need a [walking map](facts/walking-maps.md), the editor makes it.
+- Later: [surprise snails](facts/surprise-snails.md), they need more than a marker. Ting-tongs (tongues), they must come from another level.
+- The test level now starts [with all three heroes, Arthur leads](facts/start-points-and-heroes.md). Ledges come back after he dies ✅
+- Friends follow in the test level ✅ Later: switching heroes with the normal button. Three flagstones do it for now.
+- *Done when* push blocks and swing bars work in the game too.
+
+**4.8 Lifts and bridges ✅**
+- [Lifts and drawer bridges](facts/adding-lifts-and-bridges.md) can be added, moved, set up and removed. Lifts have simple settings: how far, how fast, by themselves or with a rule.
+- Both work in the game ✅
+- *Done when* a new lift and a new bridge work in the game.
+
+**4.9 Light rays ⬜**
+- *Done when* a new light ray works in the game.
+
+**Later in this phase:** things from other levels, and things that open by themselves. Enemies should become visible in the 3D view too. Today the editor does not draw them for Arthur.
 
 ## Phase 5: First public version ⬜
 
@@ -330,6 +389,39 @@ An easy way to share and install mods, a complete guide and a stable release. Mo
 
 ## Changes
 
+- **2026-12-30:** new lifts and bridges confirmed in the game, 4.8 done. Next are light rays (4.9).
+- **2026-12-30:** lifts and drawer bridges can be added and removed (4.8). The test in the game is missing.
+- **2026-12-30:** pushing blocks confirmed in the game, 4.7 done. With the walking map the friends follow too.
+- **2026-12-30:** swing bars and ledges that come back confirmed in the game. Blocks could not be pushed: the editor now makes walking maps for new floors. The test in the game is missing.
+- **2026-12-29:** push blocks and swing bars can be added and removed (4.7), and bars can start rules. The test level starts with all three heroes, Arthur leads. Both not tried in the game yet.
+- **2026-12-29:** ledges, brambles, eggs and the repaired big gates confirmed in the game. Surprise snails do not work yet and are put off.
+- **2026-12-29:** the user chose more things before terrain (4.7). Ledges, brambles, eggs and snails can be added and removed. Nearly all plates and gates can be copied now. Fixed: resized gates lost their invisible wall. The test in the game is missing.
+- **2026-12-29:** 4.6 confirmed in the game for added things. New: walk mode (Space twice), slower flying, new plates 0.11 above the floor. Wish of the user for later: plates in a hole in the ground, as in the original levels.
+- **2026-12-29:** added plates, gates and rules can be removed (4.6). The test in the game is missing. Things of the original game cannot be removed yet.
+- **2026-12-29:** 4.5 confirmed in the game: a puzzle built with the "Add" button works. 4.6 started.
+- **2026-12-29:** the "Add" button is built (4.5): new plates, gates and rules, and choosing the event of a rule. The test in the game is missing. Moving a gate now takes its barrier along.
+- **2026-12-29:** 4.4 confirmed in the game: the new plate works the new gate. 4.5 started.
+- **2026-12-29:** a copy of the plate and the gate stands on the floor of the test level, with two new rules (4.4). The test in the game is missing.
+- **2026-12-29:** 4.3 confirmed in the game: the hero walks on the new floor.
+- **2026-12-29:** the test level has a tenth sector with a big floor, and the hero starts on it (4.3). Built and checked in the editor, the test in the game is missing.
+- **2026-12-29:** the test level starts in the game (4.1). The editor opens your saved version of a level, shows which version is open, and asks before a save replaces it (4.2).
+- **2026-12-29:** the test level exists: a copy of level 3 as level 11, started by chapter 1 of the working copy.
+- **2026-12-29:** new order. After 2.12 comes a test level with a floor to try new objects on (phase 4). Phase 3 is on hold, except for opening your own saved level.
+- **2026-12-29:** "What happens if...?" follows an event through the rules, and a list of warnings shows rules that look broken (step 2.12).
+- **2026-12-29:** two experiments by the user work in the game: [new actions](facts/test-earthquake-gate.md) and a [gate with a countdown](facts/test-timed-gate.md) over three rules.
+- **2026-12-29:** 79 more commands have a name, read from the code of the game. 94% of all commands in rules show a name now. Three older names were corrected.
+- **2026-12-29:** lines in the level show what belongs together, and pointing at a box in the logic map marks the thing in the level (step 2.11).
+- **2026-12-29:** rules can be changed right in Details, with undo (step 2.10). Confirmed in the game.
+- **2026-12-29:** step 2.9 is done. Details explain what a thing is, what it is told to do, what it sets off and its known settings.
+- **2026-12-29:** five commands that had a name were shown as unknown. Fixed: 76% of all commands in rules show a name now, before 70%.
+- **2026-12-29:** translations and other text tasks no longer go to Qwen. A script writes them to a TSV file, and the user gives it to a faster local model.
+- **2026-12-28:** in camera mode, objects can be held and carried while flying.
+- **2026-12-28:** things can be pinned in the logic map, and it shows the chain that connects them (step 2.8).
+- **2026-12-28:** one window to find everything in a level, with filters (step 2.7).
+- **2026-12-28:** choosing the target and command of an action has a search, categories, clear names and a checkbox for only this sector.
+- **2026-12-28:** windows work on a real second screen (step 2.4). Resizing them sometimes gets stuck, to be fixed later.
+- **2026-12-28:** one selection for all windows and the 3D view, with back, forward, recent things and favourites (step 2.6).
+- **2026-12-28:** short names in all windows, and your own names (step 2.5).
 - **2026-12-28:** windows can be dragged out of Arthuritis (step 2.4).
 - **2026-12-28:** from now on there is only one editor, Arthuritis. The old XXL Editor is not built any more.
 - **2026-12-28:** both editors have buttons to choose which sectors are shown, because [sectors cover each other with rough copies](facts/sector-copies.md).

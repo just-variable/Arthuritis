@@ -18,7 +18,7 @@ Found 2026-12-27 for step 1.9 of the [roadmap](../ROADMAP.md), from the game fil
 **Unknown**
 - Whether progress in the extra level is saved. The saved states (12,32) list 14 stages each, and the new one was not added to them.
 - Whether travelling with 0203 into the new level works in story mode. In chapter mode it ends the level.
-- Whether the menu can show a 15th chapter. In the test an existing chapter was redirected.
+- Not possible without changing the program: a 14th chapter in the menu, see [the test level](test-level-plan.md). An existing chapter can be redirected.
 
 ## What a new level needs
 

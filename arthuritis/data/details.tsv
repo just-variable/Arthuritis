@@ -1,0 +1,215 @@
+# What the Details window says about each type. text: what it is. setting: a readable name for a member. event: a clearer word for something it reports. A type without number stands for the whole category.
+text	1,3	The camera of the level. Rules use it for example to shake the picture.
+text	1,10	Controls all dialogues of the level.
+text	1,20	Controls all music of the level.
+text	2,3	A ray of light. It is part of the light puzzles with mirrors and receptacles.
+text	2,4	Receives a ray of light in a light puzzle. It can report that to rules.
+text	2,5	A mirror that cannot be turned. It passes a ray of light on.
+text	2,8	A mirror the player can turn, to send a ray of light somewhere else.
+text	2,10	One of the three heroes. Each level has all three.
+text	2,11	The mosquito the heroes fly on.
+text	2,12	A block the heroes can push and stack.
+text	2,13	Several pressure plates that belong together, probably all have to be pressed.
+text	2,15	Moves a block sideways, along a line.
+text	2,16	Moves a block up or down, to another height.
+text	2,17	A puzzle: three blocks have to be stacked on this slab, probably in the right order.
+text	2,21	A plate in the ground that goes down when a hero or a block is on it.
+text	2,22	A place that controls the camera when the hero is near.
+text	2,24	A flower where the game is saved.
+text	2,25	An enemy soldier. The fight zones decide where it appears.
+text	2,26	A guard that watches a zone, and probably shoots when it sees a hero there.
+text	2,28	A cage. In a fight it opens and enemies come out.
+text	2,29	A bar the heroes can swing on. Some bars open something.
+text	2,30	A creature that moves along a path. The game has only one, in level 7.
+text	2,32	An enemy that flies on a mosquito.
+text	2,33	Something heavy that a hero can push out of the way.
+text	2,34	The vehicle that is driven in level 14.
+text	2,35	A block that probably runs away when it is pushed.
+text	2,36	A larger block the heroes can push and stack.
+text	2,37	A Mul-Mul that probably tells how many Mul-Muls are left in this place.
+text	2,38	A vine to swing on, and to jump from to the next one.
+text	2,40	A big animal that carries the heroes along fixed routes.
+text	2,42	Something the three heroes tip over together.
+text	2,43	A stack of cages, part of the Mul-Muls to rescue.
+text	2,45	A bridge that slides out like a drawer.
+text	2,46	A caged Mul-Mul the player can free.
+text	2,48	A zone where drops of water fall.
+text	2,51	A zone with caged Mul-Muls. The game remembers how many were freed.
+text	2,53	Something that pushes the heroes and kills them.
+text	2,55	One of the Minimoy letters to collect.
+text	2,56	A door that probably closes when a fight starts and opens when it is won.
+text	2,58	A place where Betameche opens something with his tools.
+text	2,61	Probably moves the marker that shows the player where to go next.
+text	2,63	A flying creature the heroes can stand on.
+text	2,64	A point on the way of a hero that the computer controls. It leads to the next one.
+text	2,65	A machine that fires shots in a fixed order.
+text	2,66	A spider that probably walks along a path.
+text	2,67	A slug that attacks by surprise when a hero comes close.
+text	2,68	A button to press. Some have several steps.
+text	2,69	A tongue the heroes can hang on.
+text	2,70	An obstacle in the ship level.
+text	2,73	Debris that falls from above, in a fixed rhythm or by chance.
+text	2,74	A leg of the praying mantis. It hits the ground.
+text	2,75	A falling obstacle in the ship level.
+text	2,76	A spring to collect in the ship level.
+text	2,77	The arrow that shows the way to the next caged Mul-Mul.
+text	2,79	Debris that blocks the way. Probably each hit removes a part.
+text	2,81	A flying egg in the mosquito levels.
+text	2,83	An object that scenes move or animate, for example a falling rock.
+text	2,85	A platform that breaks when a hero stands on it. The game takes it from a pool.
+text	2,86	A ledge that breaks away.
+text	2,87	The small game in which the heroes keep their balance on the Mogoth.
+text	2,88	A ball of pollen the heroes can use.
+text	2,91	Makes a new ball of pollen when the old one is gone.
+text	2,92	The centipede of level 6. A sequence manager controls it.
+text	2,99	Controls a creature, such as the centipede, step by step.
+text	2,100	An arrow that points the way.
+text	2,101	A door or gate. It opens and closes when a rule tells it to.
+text	2,102	An object that can break.
+text	2,104	A place where a hero can switch something on.
+text	2,114	Something to collect.
+text	2,208	A character or object with animations. Rules can show, hide and move it.
+text	2,213	A falling drop of water.
+text	2,231	An object that moves by itself, such as a windmill, or can be moved by rules.
+text	2,233	A platform that moves.
+text	2,234	The sky and clouds of the level.
+text	2,251	Plays particle effects, one after another.
+text	2,256	Something that rolls along a path, such as a barrel.
+text	4,1	Holds all other groups of the level.
+text	4,5	The three heroes together. Rules use it when something concerns all of them.
+text	4,6	Holds the mechanisms of the level.
+text	4,8	Holds the camera beacons of the level.
+text	4,9	The push blocks of one sector.
+text	4,10	All Mul-Muls to rescue in this level.
+text	4,15	The bonuses of one kind that can appear in this level.
+text	4,16	The surprise slugs of the level.
+text	4,17	Obstacles of the ship level.
+text	4,18	Falling obstacles of the ship level.
+text	4,19	The springs to collect in the ship level.
+text	4,20	Crumbling platforms that can appear in this level.
+text	4,24	Enemies that fight together. Rules switch it from one state to another.
+text	4,44	All enemies of one kind. Fight zones take their enemies from here.
+text	4,82	The drops of water of the level.
+text	4,89	Holds the parts of the level.
+text	4,92	Holds the bonuses of the level.
+text	4,94	All enemies and fights of the level.
+text	4,95	A place where a fight happens, with its squads and the points where enemies appear.
+text	4,99	Holds the enemies of the level, one pool for each kind.
+text	4,100	The fight zones of one sector.
+text	7,7	A camera that follows the hero along a line.
+text	7,10	A camera that moves on a track.
+text	12,2	A link between two places that characters can walk through. Rules open and close it.
+text	12,4	A part of the level that is loaded and removed as a whole.
+text	12,8	An area with its own camera. Rules switch it on and off.
+text	12,10	Makes the picture blurry for a moment.
+text	12,18	Ground that can be walked on.
+text	12,22	The settings of the whole game.
+text	12,23	A path that something moves along.
+text	12,26	A step of the game that can be finished, such as a secret passage or a video.
+text	12,35	A place where the heroes start in a level or sector.
+text	12,37	A scene the player watches, made of steps such as cameras and animations.
+text	12,60	Makes the picture glow.
+text	12,61	Spoken lines, played one after another.
+text	12,92	A short flash over the whole screen.
+text	12,104	A colour or picture over the whole screen.
+text	12,106	An explosion or similar effect. Rules play it at an object.
+text	12,114	The place of a group of Mul-Muls.
+text	12,131	A particle effect. Rules play it at an object.
+text	12,135	A clock. Rules start it, and it reports when its time is over.
+text	12,136	A number that rules count up or down. It reports when it reaches its end.
+text	12,142	Waits for something to happen, and then gives commands.
+text	12,153	Makes the game run slower for a moment.
+text	12,156	An invisible area that notices when somebody is inside. An object uses it.
+text	12,160	An invisible area that notices when somebody enters, stays or leaves.
+text	12,163	Rules that belong together. They can be switched on and off together.
+text	12,171	A sound at one place in the level.
+text	12,187	Music with one or more pieces.
+text	12,189	An invisible area with its own music.
+setting	2,101	ckhdUnk0	Opening distance
+setting	2,101	ckhdNonFinalFloat	Speed (opening and closing)
+setting	2,101	ckhdUnk3	Sounds
+setting	2,101	ckhdGround	Invisible wall (probably)
+setting	2,101	ckhdUnk6	Second leaf
+setting	2,101	ckhdDetectors	Detector
+setting	2,101	ckhdUnk7	Path for characters, one way
+setting	2,101	ckhdUnk8	Path for characters, other way
+setting	2,101	pfxData	Particles
+setting	2,101	node	3D model
+setting	2,21	node	3D model
+setting	2,21	ckhpsUnk7	Moving ground
+setting	2,21	ckhpsUnk8	Fixed ground
+setting	2,21	ckhpsUnk9	Sounds
+setting	2,21	ckhpsUnk14	Height when pressed (probably)
+setting	2,22	node	Position
+setting	2,102	node	3D model
+setting	2,102	ckhczUnk0	Sounds
+setting	2,102	ckhczUnk1	Ground
+setting	2,102	ckhczUnk3	Broken 3D model
+setting	2,102	ckhczUnk6	Particles when it breaks
+setting	2,102	ckhczUnk7	Particles when it shakes
+setting	2,102	ckhczGroundList1	More ground
+setting	2,114	node	3D model
+setting	2,114	pool	Pool
+setting	2,114	hero	Hero
+setting	2,208	node	3D model
+setting	2,208	ckhmcUnk25	Animations
+setting	2,208	ckhmcUnk26	Sounds
+setting	2,208	ogObj1	Path
+setting	2,231	node	3D model
+setting	2,231	arUnkRef	Ground
+setting	2,233	node	3D model
+setting	2,233	ckhpGrounds	Ground
+setting	2,233	ckhpSpline	Path
+setting	2,233	ckhpUnk6	Sounds
+setting	2,234	ckhwcUnk0	Sky
+setting	2,234	ckhwcUnk1	Clouds
+setting	2,234	ckhwcCloudsNodeFx	Cloud particles
+setting	2,256	ogBarrelPool	Kind of object
+setting	2,256	ckhrbUnk1	Path
+setting	2	node	3D model
+setting	4	parentGroup	Belongs to
+setting	4,15	parentGroup	Belongs to
+setting	7,10	kcamFOV	Field of view (degrees)
+setting	7,10	kcamFarDistance	Visible distance
+setting	7,10	kcamPosition	Position
+setting	7,10	kcamLookAt	Looks at
+setting	7,10	kcamNextCam	Next camera
+setting	7,10	ogFogData	Fog
+setting	7,10	kcpptSpline	Path
+setting	7,10	kcpptSecondSpline	Second path
+setting	7,7	kcamFOV	Field of view (degrees)
+setting	7,7	kcamFarDistance	Visible distance
+setting	7,7	kcamPosition	Position
+setting	7,7	kcamLookAt	Looks at
+setting	7,7	kcamNextCam	Next camera
+setting	12,8	ckcsCameras	Camera
+setting	12,61	sizeFor_sekLines	Number of lines
+setting	12,61	sekSkippable	Can be skipped	yesno
+setting	12,135	maxTime	Time	seconds
+setting	12,135	maxLoops	Repeats (0: probably endless)
+setting	12,136	startValue	Starts at
+setting	12,136	minValue	Lowest number
+setting	12,136	maxValue	Highest number
+setting	12,136	maxLoops	Repeats (0: probably endless)
+setting	12,171	sndWaveObj	File
+setting	12,171	sndVolume	Volume (1 = normal)
+setting	12,171	sndSpeed	Speed (1 = normal)
+setting	12,171	sndPosition	Position
+setting	12,171	sndVal4	Full volume up to this distance (probably)
+setting	12,171	sndVal5	Silent from this distance (probably)
+setting	12,187	x2Streams_size	Number of pieces
+event	2,21	activation	pressed
+event	2,21	activation by a hero	pressed by a hero
+event	2,21	activation by hero	pressed by a hero
+event	2,21	activation by a mechanism	pressed by a mechanism
+event	2,21	activation by mechanism	pressed by a mechanism
+event	2,21	deactivation	released
+event	12,135	max value reached	time is up
+setting	2,86	ledgeModel	3D model
+setting	2,86	ledgeGround	Moving ground
+setting	2,86	ledgeSounds	Sounds
+setting	2,12	blockSounds	Sounds
+setting	2,12	blockGround	Moving ground
+setting	2,12	blockStart	Start place
+setting	2,29	barSounds	Sounds
+setting	2,29	barCamera	Camera

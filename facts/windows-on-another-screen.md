@@ -19,4 +19,8 @@ Built 2026-12-28 for step 2.4. Every Arthuritis window can be dragged out of the
 
 **Checked, with simulated mouse and one screen:** drag out and back, half outside, typing and clicking outside, large and small, moving, resizing, maximizing and minimizing the program, restart, a missing screen (faked in the file), reset, Alt+F4 on a window. All 14 levels open, and level 3 saves the same 10 files.
 
-**Not checked yet:** a real second screen, and screens with different scaling.
+**Tried on a real second screen (2026-12-28):** windows pop out to it and work properly.
+
+**Known problem, for later:** resizing sometimes gets stuck. The cause is not known yet. To find out: does it happen only on the second screen, which edge or corner is dragged, and do the two screens have different scaling?
+
+**Not checked yet:** screens with different scaling.

@@ -16,6 +16,8 @@
 #include <cstring>
 #include <unordered_set>
 
+EditorUI::ActionPickers EditorUI::actionPickers;
+
 namespace
 {
 	using namespace EditorUI;
@@ -24,6 +26,9 @@ namespace
 	{
 		if (!obj)
 			return "(nothing)";
+		if (EnglishNames::shortNames)
+			if (const std::string& name = EnglishNames::shortNames(obj); !name.empty())
+				return name;
 		const std::string& english = EnglishNames::translate(kenv, kenv.getObjectName(obj));
 		if (!english.empty())
 			return english;
@@ -380,8 +385,10 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 					continue;
 				bool open = ImGui::TreeNodeEx(trigger.get(), ImGuiTreeNodeFlags_Leaf | (ui.selectedTrigger.get() == trigger.get() ? ImGuiTreeNodeFlags_Selected : 0),
 					"%s", EnglishNames::label(kenv, trigger.get(), false).c_str());
-				if (ImGui::IsItemClicked())
+				if (ImGui::IsItemClicked()) {
 					ui.selectedTrigger = trigger.get();
+					ui.picked = trigger.get();
+				}
 				if (reveal == trigger.get())
 					ImGui::SetScrollHereY();
 				if (open)
@@ -579,7 +586,7 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 			bool updateParameter = false;
 			
 			ImGui::SetNextItemWidth(-32.0f);
-			if (IGObjectSelectorRef(ui, "##EventObj", act.target)) {
+			if (actionPickers.object && act.target.bound ? actionPickers.object(ui, "##EventObj", act.target, nullptr, 0) : IGObjectSelectorRef(ui, "##EventObj", act.target)) {
 				updateParameter = true;
 			}
 			ImGui::SameLine();
@@ -589,7 +596,7 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 			ImGui::SetItemTooltip("Delete");
 
 			ImGui::SetNextItemWidth(-32.0f);
-			if (IGEventMessageSelector(ui, "##EventID", act.event, act.target.get())) {
+			if (actionPickers.command ? actionPickers.command(ui, act) : IGEventMessageSelector(ui, "##EventID", act.event, act.target.get())) {
 				updateParameter = true;
 			}
 
@@ -651,7 +658,14 @@ void EditorUI::IGTriggerEditor(EditorInterface& ui)
 				}
 				case 1: ImGui::InputScalar(knownParameterName, ImGuiDataType_U32, &std::get<uint32_t>(act.value)); break;
 				case 2: ImGui::InputScalar(knownParameterName, ImGuiDataType_Float, &std::get<float>(act.value)); break;
-				case 3: IGObjectSelectorRef(ui, knownParameterName, std::get<KPostponedRef<CKObject>>(act.value)); break;
+				case 3: {
+					auto& ref = std::get<KPostponedRef<CKObject>>(act.value);
+					if (actionPickers.object && ref.bound && act.target.bound && act.target.get())
+						actionPickers.object(ui, knownParameterName, ref, act.target.get(), act.event);
+					else
+						IGObjectSelectorRef(ui, knownParameterName, ref);
+					break;
+				}
 				}
 			}
 			ImGui::PopID();

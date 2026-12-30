@@ -8,7 +8,7 @@ Started 2026-12-28 (step 2.2 of the roadmap).
 - **Shell:** `EditorShell.h`. The editor asks the shell for the toolbar and extra windows. Without one it is the old XXL Editor. Arthuritis' own shell is `arthuritis/app/ArthuritisShell.cpp`.
 - Project files (`.xecproj`) work in both programs.
 
-- **Only Arthuritis is built, directly into `Release`** (decided by the user, 2026-12-28: work on one editor only). The old XXL Editor is no longer built or updated. Its windows are in Arthuritis under Logic and Advanced. `Release/next` is not used any more. Close Arthuritis before building, an open program cannot be replaced.
+- **Only Arthuritis is built, directly into `Release`** (decided by the user, 2026-12-28: work on one editor only). The old XXL Editor is no longer built or updated. Its windows are in Arthuritis under Logic and Advanced. An open program cannot be replaced: if Arthuritis is open, the new version goes to `Release/next` (user, 2026-12-29). It is moved to `Release` as soon as Arthuritis is closed, and `next` is removed again.
 
 **Checked:** all 14 levels open with every window at once. Level 3 saved without changes is the same as from the old editor, 10 of 10 files.
 

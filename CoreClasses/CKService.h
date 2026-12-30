@@ -278,6 +278,8 @@ struct CKSrvBeacon : CKSubclass<CKService, 11> {
 	void enableBing(int sectorIndex, int klusterIndex, int bingIndex);
 	int addBeacon(int sectorIndex, int klusterIndex, int handlerIndex, const SBeacon& beacon);
 	std::pair<int, int> addBeaconToNearestKluster(KEnvironment& kenv, int sectorIndex, int handlerIndex, const SBeacon& beacon);
+	// Arthur: a new beacon starts like the others of its kind, for example "not destroyed yet". False if there are no others
+	bool copyStartState(KEnvironment& kenv, int sectorIndex, int klusterIndex, int handlerIndex, int beaconIndex);
 	void cleanEmptyKlusters(KEnvironment& kenv, int sectorIndex);
 	void updateKlusterBounds(CKBeaconKluster* kluster);
 

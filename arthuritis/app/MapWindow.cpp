@@ -1,4 +1,13 @@
 #include "MapWindow.h"
+#include "AddThings.h"
+#include "WalkingMap.h"
+#include "Lift.h"
+#include "AddWindow.h"
+#include "GameClasses/CKGameOG.h"
+#include "Names.h"
+#include "Describe.h"
+#include "RuleEditor.h"
+#include "ThingList.h"
 
 #include "EditorInterface.h"
 #include "KEnvironment.h"
@@ -6,6 +15,8 @@
 #include "CoreClasses/CKHook.h"
 #include "CoreClasses/CKLogic.h"
 #include "CoreClasses/CKNode.h"
+#include "window.h"
+#include <SDL2/SDL.h>
 #include "../contracts/search.h"
 #include "../contracts/text_cut.h"
 
@@ -25,7 +36,16 @@ namespace {
 	const int LINE_CHARS = 20;			// of the text on a line
 	const size_t PILE_FROM = 4;			// this many similar things become one box
 	const size_t MOST_NEW = 6;			// a + adds at most this many boxes, the last one can be "12 more"
+	const int LONGEST_CHAIN = 4;		// plate > rule > scene > rule > door
+	const float PIN_WIDTH = 14.0f;
+	const size_t SHORT_LIST = 5;		// Details shows this many rules for one command, the rest after a click
 	const int BUSY = 30;				// things with more links are not worth showing first
+
+	std::string lowerFirstLetter(std::string s)
+	{
+		if (!s.empty()) s[0] = (char)std::tolower((unsigned char)s[0]);
+		return s;
+	}
 
 	uint32_t idOf(const CKObject* object) { return (uint32_t)(uintptr_t)object; }
 
@@ -46,6 +66,17 @@ namespace {
 		const float u = 1.0f - t, w0 = u * u * u, w1 = 3 * u * u * t, w2 = 3 * u * t * t, w3 = t * t * t;
 		return { w0 * a.x + w1 * b.x + w2 * c.x + w3 * d.x, w0 * a.y + w1 * b.y + w2 * c.y + w3 * d.y };
 	}
+}
+
+void MapWindow::setPinned(CKObject* object, bool pinned)
+{
+	if (pinned == isPinned(object))
+		return;
+	if (pinned) m_pinned.push_back(object);
+	else std::erase(m_pinned, object);
+	m_anchor = object;
+	clickedLine = -1;
+	m_dirty = true;
 }
 
 CKObject* MapWindow::selected() const
@@ -119,6 +150,29 @@ void MapWindow::select(CKObject* object)
 	show(object);
 }
 
+void MapWindow::selectAny(EditorInterface& ui, CKObject* object)
+{
+	const int index = logic.include(ui, object);
+	if (index != -1 && logic.things[index].object != selected())
+		select(logic.things[index].object);
+}
+
+void MapWindow::flyTo(EditorInterface& ui, CKObject* object)
+{
+	Vector3 place;
+	if (!placeOfThing(object, place))
+		return;
+	CKHook* hook = object->dyncast<CKHook>();
+	if (hook)
+		ui.flyToNode(hook->node.get());
+	else {
+		ui.camera.position = place - ui.camera.direction * 8.0f;
+		if (const int sector = sectorOfThing(ui, object); sector > 0 && sector < (int)ui.shownSectors.size() && !ui.isSectorShown(sector))
+			ui.showOnlySector(sector);
+	}
+	ui.selectEverywhere(selected());	// its sector may have been hidden before
+}
+
 void MapWindow::toggle(int index, Side side)
 {
 	const Box& box = boxes[index];
@@ -137,20 +191,136 @@ void MapWindow::toggle(int index, Side side)
 
 std::string MapWindow::shortName(int thing, int maxChars) const
 {
-	return cutText(logic.things[thing].name(useFrench), maxChars);
+	return cutText(logic.things[thing].name(names().useFrench), maxChars);
 }
 
-// "Find hook" and the ">" buttons of the old windows also select in the map
-void MapWindow::followOldWindows(EditorInterface& ui)
+void MapWindow::goBack()
 {
-	auto follow = [&](CKObject* now, CKObject*& last) {
-		if (now != last && now && logic.find(now) != -1)
-			select(now);
-		last = now;
+	if (!canGoBack()) return;
+	m_history.back();
+	if (selected()) show(selected());
+}
+
+void MapWindow::goForward()
+{
+	if (!canGoForward()) return;
+	m_history.forward();
+	if (selected()) show(selected());
+}
+
+std::vector<CKObject*> MapWindow::recent(int count) const
+{
+	std::vector<CKObject*> list;
+	for (uint32_t id : m_history.recent(count))
+		if (CKObject* object = (CKObject*)(uintptr_t)id; logic.find(object) != -1)
+			list.push_back(object);
+	return list;
+}
+
+// One selection for all: what the user clicks in another window or in the 3D view is selected here, and the other way round
+void MapWindow::followOtherWindows(EditorInterface& ui)
+{
+	if (CKObject* object = ui.picked) {
+		ui.picked = nullptr;
+		if (CKSceneNode* node = object->dyncast<CKSceneNode>())
+			object = ui.hookOfNode(node);
+		// Scenery has no logic: the selection stays
+		if (object && object != selected() && logic.find(object) != -1)
+			select(object);
+	}
+	if (selected() != m_everywhere) {
+		m_everywhere = selected();
+		ui.selectEverywhere(m_everywhere);
+	}
+}
+
+void MapWindow::keys(EditorInterface& ui)
+{
+	const ImGuiIO& io = ImGui::GetIO();
+	const bool look = ui.g_window->isMouseLook();	// then the windows get no mouse
+	bool back = look ? ui.g_window->getMousePressed(SDL_BUTTON_X1) : ImGui::IsMouseClicked(3);
+	bool forward = look ? ui.g_window->getMousePressed(SDL_BUTTON_X2) : ImGui::IsMouseClicked(4);
+	if (io.KeyAlt && !io.WantTextInput) {
+		back |= ImGui::IsKeyPressed(ImGuiKey_LeftArrow, false);
+		forward |= ImGui::IsKeyPressed(ImGuiKey_RightArrow, false);
+	}
+	if (back) goBack();
+	else if (forward) goForward();
+}
+
+static bool starButton(const char* id, bool on)
+{
+	const float size = ImGui::GetFrameHeight();
+	const bool clicked = ImGui::InvisibleButton(id, { size, size });
+	const ImVec2 a = ImGui::GetItemRectMin(), middle = { a.x + size / 2.0f, a.y + size / 2.0f + 1.0f };
+	ImVec2 points[10];
+	for (int i = 0; i < 10; ++i) {
+		const float angle = i * 3.14159265f / 5.0f, radius = size * (i % 2 ? 0.18f : 0.44f);
+		points[i] = { middle.x + std::sin(angle) * radius, middle.y - std::cos(angle) * radius };
+	}
+	ImDrawList* draw = ImGui::GetWindowDrawList();
+	const uint32_t color = on ? 0xFF30C8FF : ImGui::IsItemHovered() ? 0xFFFFFFFF : 0xFF909090;
+	if (on) draw->AddConcavePolyFilled(points, 10, color);
+	else draw->AddPolyline(points, 10, color, ImDrawFlags_Closed, 1.2f);
+	return clicked;
+}
+
+CKObject* MapWindow::selectionLists()
+{
+	CKObject* clicked = nullptr;
+	auto list = [&](const char* title, const std::vector<CKObject*>& objects, const char* empty) {
+		ImGui::SeparatorText(title);
+		if (objects.empty())
+			ImGui::TextDisabled("%s", empty);
+		for (CKObject* object : objects) {
+			const int thing = logic.find(object);
+			if (thing == -1)
+				continue;
+			ImGui::PushID(title);
+			ImGui::PushID(object);
+			ImGui::PushStyleColor(ImGuiCol_Text, kindColor(logic.things[thing].kind));
+			if (ImGui::Selectable(shortName(thing).c_str(), object == selected(), 0, { 240.0f, 0.0f }))
+				clicked = object;
+			ImGui::PopStyleColor();
+			ImGui::SameLine();
+			ImGui::TextDisabled("%s", cutText(logic.things[thing].type, 20).c_str());
+			ImGui::PopID();
+			ImGui::PopID();
+		}
 	};
-	follow(ui.selectedHook.get(), m_lastHook);
-	follow(ui.selectedGroup.get(), m_lastGroup);
-	follow(ui.selectedTrigger.get(), m_lastTrigger);
+	list("Favourites", names().favourites(), "None yet. Click the star next to a thing.");
+	list("Recent", recent(12), "Nothing yet.");
+	return clicked;
+}
+
+void MapWindow::selectionBar()
+{
+	ImGui::BeginDisabled(!canGoBack());
+	if (ImGui::ArrowButton("back", ImGuiDir_Left)) goBack();
+	ImGui::EndDisabled();
+	ImGui::SetItemTooltip("Back to the thing before (Alt + Left, or the side button of the mouse)");
+	ImGui::SameLine();
+	ImGui::BeginDisabled(!canGoForward());
+	if (ImGui::ArrowButton("forward", ImGuiDir_Right)) goForward();
+	ImGui::EndDisabled();
+	ImGui::SetItemTooltip("Forward again (Alt + Right, or the other side button)");
+	ImGui::SameLine();
+	if (ImGui::Button("Recent and favourites"))
+		ImGui::OpenPopup("lists");
+	if (ImGui::BeginPopup("lists")) {
+		if (CKObject* object = selectionLists()) {
+			select(object);
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::EndPopup();
+	}
+	if (CKObject* object = selected(); object && !names().original(object).empty()) {
+		ImGui::SameLine();
+		const bool on = names().isFavourite(object);
+		if (starButton("favourite", on))
+			names().setFavourite(object, !on);
+		ImGui::SetItemTooltip(on ? "Is a favourite. Click to remove it." : "Add to the favourites");
+	}
 }
 
 // Repeats all steps, and finds a place for every box
@@ -184,7 +354,7 @@ void MapWindow::build()
 			box.title = mixed ? fmt::format("{} more", things.size()) : fmt::format("{} x {}", things.size(), first.type);
 			box.subtitle = "click to show them";
 		}
-		box.width = std::max({ 100.0f, ImGui::CalcTextSize(box.title.c_str()).x, ImGui::CalcTextSize(box.subtitle.c_str()).x }) + 26.0f;
+		box.width = std::max({ 100.0f, ImGui::CalcTextSize(box.title.c_str()).x, ImGui::CalcTextSize(box.subtitle.c_str()).x }) + 26.0f + PIN_WIDTH;
 		box.height = BOX_HEIGHT;
 		box.column = column;
 		box.parent = parent;
@@ -212,10 +382,13 @@ void MapWindow::build()
 		for (int i : below) bottom = boxes[i].y = std::max(boxes[i].y, bottom + distance);
 	};
 
-	for (auto& step : m_steps) {
+	// Returns false if its box is not in the map (yet)
+	auto takeStep = [&](const Step& step) -> bool {
 		const int source = logic.find(step.object), only = step.only ? logic.find(step.only) : -1;
-		if (source == -1 || where[source] == -1 || boxes[where[source]].things.size() > 1 || step.only && only == -1)
-			continue;
+		if (source == -1 || where[source] == -1 || boxes[where[source]].things.size() > 1)
+			return false;
+		if (step.only && only == -1)
+			return true;
 		const int parent = where[source];
 		std::vector<std::pair<int, std::string>> found;		// new things, and what the first link to them says
 		for (auto* l : neighbours[step.side][source]) {
@@ -225,12 +398,13 @@ void MapWindow::build()
 				found.push_back({ other, l->text });
 		}
 		if (found.empty())
-			continue;
+			return true;
 
 		// Many similar things become a pile, and a long rest becomes one box
 		struct Pile { std::vector<int> things; bool mixed = false; };
 		std::vector<Pile> piles;
 		std::vector<bool> used(found.size(), false);
+		auto isPinnedThing = [&](int thing) { return isPinned(logic.things[thing].object); };	// always has its own box
 		auto isOpened = [&](int thing) { return m_opened.contains(logic.things[thing].object); };
 		for (size_t i = 0; i < found.size(); ++i) {
 			if (used[i])
@@ -238,7 +412,7 @@ void MapWindow::build()
 			std::vector<size_t> same;
 			bool opened = false;
 			for (size_t k = i; k < found.size(); ++k)
-				if (!used[k] && found[k].second == found[i].second && logic.things[found[k].first].type == logic.things[found[i].first].type) {
+				if (!used[k] && !isPinnedThing(found[k].first) && found[k].second == found[i].second && logic.things[found[k].first].type == logic.things[found[i].first].type) {
 					same.push_back(k);
 					opened |= isOpened(found[k].first);
 				}
@@ -252,15 +426,18 @@ void MapWindow::build()
 			piles.push_back(std::move(pile));
 		}
 		if (piles.size() > MOST_NEW) {
+			std::stable_partition(piles.begin() + (MOST_NEW - 1), piles.end(), [&](const Pile& pile) { return isPinnedThing(pile.things[0]); });
+			size_t keep = MOST_NEW - 1;
+			while (keep < piles.size() && isPinnedThing(piles[keep].things[0])) ++keep;
 			Pile rest{ {}, true };
-			bool opened = false;
-			for (size_t i = MOST_NEW - 1; i < piles.size(); ++i)
+			bool opened = keep + 1 >= piles.size();		// nothing to put together
+			for (size_t i = keep; i < piles.size(); ++i)
 				for (int thing : piles[i].things) {
 					rest.things.push_back(thing);
 					opened |= isOpened(thing);
 				}
 			if (!opened) {
-				piles.resize(MOST_NEW - 1);
+				piles.resize(keep);
 				piles.push_back(std::move(rest));
 			}
 		}
@@ -270,6 +447,81 @@ void MapWindow::build()
 			addBox(std::move(pile.things), pile.mixed, column, parent);
 		boxes[parent].open[step.side] = true;
 		place(first);
+		return true;
+	};
+	std::vector<const Step*> later;
+	auto takeLaterSteps = [&] {
+		for (bool progress = true; progress;) {
+			progress = false;
+			for (size_t i = 0; i < later.size(); ++i)
+				if (takeStep(*later[i])) {
+					later.erase(later.begin() + i--);
+					progress = true;
+				}
+		}
+	};
+	for (auto& step : m_steps)
+		if (!takeStep(step))
+			later.push_back(&step);
+
+	// Pinned things stay in every map. If a short chain leads from one of them to the map, or back, it is shown.
+	// Chains over the heroes and other things that nearly everything uses would explain nothing
+	for (CKObject* object : m_pinned) {
+		const int pinned = logic.find(object);
+		if (pinned == -1 || where[pinned] != -1)
+			continue;
+		// There can be several: a plate closes a gate directly, but opens it with a scene. The one that starts
+		// farthest from the middle has the most to tell, and the others are visible as lines
+		std::vector<int> chain;		// from the pinned thing to the one that is in the map
+		Side toMap = EFFECTS;
+		int shortest = LONGEST_CHAIN + 1;
+		for (Side side : { EFFECTS, CAUSES }) {
+			std::unordered_map<int, int> before = { { pinned, -1 } };
+			std::vector<int> open = { pinned };
+			int end = -1, farthest = 0, first = 0;
+			for (int length = 1; length <= LONGEST_CHAIN; ++length) {
+				std::vector<int> next;
+				for (int thing : open)
+					for (auto* l : neighbours[side][thing]) {
+						const int other = side == EFFECTS ? l->to : l->from;
+						if (!before.try_emplace(other, thing).second)
+							continue;
+						if (where[other] != -1) {
+							const Box& box = boxes[where[other]];
+							const int column = side == EFFECTS ? length - box.column : length + box.column;
+							if (box.things.size() == 1 && (end == -1 || column > farthest)) {
+								if (end == -1) first = length;
+								end = other;
+								farthest = column;
+							}
+						}
+						else if (neighbours[CAUSES][other].size() + neighbours[EFFECTS][other].size() <= BUSY)
+							next.push_back(other);
+					}
+				open = std::move(next);
+			}
+			if (end != -1 && first < shortest) {
+				shortest = first;
+				toMap = side;
+				chain.clear();
+				for (int thing = end; thing != -1; thing = before[thing])
+					chain.insert(chain.begin(), thing);
+			}
+		}
+		if (chain.empty()) {
+			// No connection: a row of its own below everything
+			float lowest = 0.0f;
+			for (Box& box : boxes) lowest = std::max(lowest, box.y);
+			addBox({ pinned }, false, 0, -1);
+			boxes.back().y = lowest + 2.0f * (BOX_HEIGHT + GAP_Y);
+		}
+		else
+			for (int i = (int)chain.size() - 2; i >= 0; --i) {
+				const int parent = where[chain[i + 1]];
+				addBox({ chain[i] }, false, boxes[parent].column + (toMap == EFFECTS ? -1 : 1), parent);
+				place((int)boxes.size() - 1);
+			}
+		takeLaterSteps();
 	}
 
 	// One line for each pair of boxes
@@ -418,7 +670,7 @@ void MapWindow::layout()
 		const std::vector<Box> close = boxes;
 		for (size_t i = 1; i < close.size(); ++i) {
 			const int rule = close[i].things[0];
-			if (close[i].things.size() != 1 || logic.things[rule].kind != Kind::Rule)
+			if (close[i].parent != 0 || close[i].things.size() != 1 || logic.things[rule].kind != Kind::Rule)
 				continue;
 			const Side side = close[i].column > 0 ? EFFECTS : CAUSES;
 			int best = -1;
@@ -440,11 +692,11 @@ void MapWindow::layout()
 void MapWindow::controls(EditorInterface& ui)
 {
 	ImGui::BeginDisabled(!m_history.canGoBack());
-	if (ImGui::Button("< Back")) { m_history.back(); show(selected()); }
+	if (ImGui::Button("< Back")) goBack();
 	ImGui::EndDisabled();
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!m_history.canGoForward());
-	if (ImGui::Button("Forward >")) { m_history.forward(); show(selected()); }
+	if (ImGui::Button("Forward >")) goForward();
 	ImGui::EndDisabled();
 
 	ImGui::SameLine();
@@ -467,7 +719,7 @@ void MapWindow::controls(EditorInterface& ui)
 		if (lastSearch != m_search || lastCount != logic.things.size() || ImGui::IsWindowAppearing()) {
 			items.clear();
 			for (auto& t : logic.things)
-				items.push_back({ "", t.english, t.type, t.original });
+				items.push_back({ names().isOwn(t.object) ? t.english : "", t.english, t.type, t.full + " " + t.original });
 			found = search(items, m_search, 60);
 			lastSearch = m_search;
 			lastCount = logic.things.size();
@@ -484,7 +736,7 @@ void MapWindow::controls(EditorInterface& ui)
 				ImGui::CloseCurrentPopup();
 			}
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("%s\n%s", t.name(useFrench).c_str(), t.original.c_str());
+				ImGui::SetTooltip("%s\n%s", t.name(names().useFrench).c_str(), t.original.c_str());
 			ImGui::SameLine(300.0f);
 			ImGui::TextDisabled("%s", cutText(t.type + (t.sector ? fmt::format(", S{}", t.sector) : ""), 24).c_str());
 			ImGui::PopID();
@@ -493,10 +745,10 @@ void MapWindow::controls(EditorInterface& ui)
 	}
 
 	ImGui::SameLine();
-	if (ImGui::Button(useFrench ? "FR" : "EN")) { useFrench = !useFrench; m_dirty = true; }
-	ImGui::SetItemTooltip("Switch between the short English names and the French names of the game.");
+	if (ImGui::Button(names().useFrench ? "FR" : "EN")) { names().useFrench = !names().useFrench; m_dirty = true; }
+	ImGui::SetItemTooltip("Switches all windows between English and French names.");
 	ImGui::SameLine();
-	if (ImGui::Button("Fit")) m_center = true;
+	if (ImGui::Button("Fit")) m_center = m_showAll = true;
 	ImGui::SetItemTooltip("Shows the whole map.");
 	ImGui::SameLine();
 	if (ImGui::Button(m_large ? "Small" : "Large")) {
@@ -504,6 +756,15 @@ void MapWindow::controls(EditorInterface& ui)
 		m_changeSize = true;
 	}
 	ImGui::SetItemTooltip("Gives the map as much space as possible, and back.");
+	if (!m_pinned.empty()) {
+		ImGui::SameLine();
+		if (ImGui::Button("Unpin all")) {
+			m_pinned.clear();
+			clickedLine = -1;
+			m_dirty = true;
+		}
+		ImGui::SetItemTooltip("Removes all pins from the map.");
+	}
 
 	// The way of the user: Plate > Grate closing > Door
 	const CKObject* current = selected();
@@ -577,7 +838,8 @@ void MapWindow::canvas(EditorInterface& ui)
 			left = std::min(left, box.x - 30.0f); right = std::max(right, box.x + box.width + 30.0f);
 			top = std::min(top, box.y); bottom = std::max(bottom, box.y + box.height);
 		}
-		m_targetZoom = std::clamp(std::min((size.x - 24.0f) / (right - left), (size.y - 50.0f) / (bottom - top)), 0.75f, 1.0f);
+		m_targetZoom = std::clamp(std::min((size.x - 24.0f) / (right - left), (size.y - 50.0f) / (bottom - top)), m_showAll ? 0.35f : 0.75f, 1.0f);
+		m_showAll = false;
 		const bool fitsX = (right - left) * m_targetZoom <= size.x, fitsY = (bottom - top) * m_targetZoom <= size.y;
 		m_targetX = size.x / 2.0f - (fitsX ? (left + right) / 2.0f : boxes[0].x + boxes[0].width / 2.0f) * m_targetZoom;
 		m_targetY = size.y / 2.0f - (fitsY ? (top + bottom) / 2.0f : boxes[0].y + boxes[0].height / 2.0f) * m_targetZoom;
@@ -650,6 +912,7 @@ void MapWindow::canvas(EditorInterface& ui)
 	const float radius = 10.0f * zoom;
 
 	int hoveredBox = -1, hoveredLine = -1, hoveredButton = -1, hoveredSide = 0;
+	bool hoveredPin = false;		// the pin of the hovered box
 	if (hovered)
 		for (int i = 0; i < (int)boxes.size(); ++i)
 			for (int side : { CAUSES, EFFECTS })
@@ -684,6 +947,11 @@ void MapWindow::canvas(EditorInterface& ui)
 			if (mouse.x >= a.x && mouse.x < b.x && mouse.y >= a.y && mouse.y < b.y)
 				hoveredBox = i;
 		}
+	if (hoveredBox != -1 && boxes[hoveredBox].things.size() == 1) {
+		const Box& box = boxes[hoveredBox];
+		const ImVec2 a = screen(box.shownX + box.width - PIN_WIDTH - 6.0f, box.shownY), b = screen(box.shownX + box.width, box.shownY + 20.0f);
+		hoveredPin = mouse.x >= a.x && mouse.y < b.y;
+	}
 
 	// A line is straight below its text, so that lines and texts do not cross
 	const float fontSize = ImGui::GetFontSize() * zoom;
@@ -785,9 +1053,20 @@ void MapWindow::canvas(EditorInterface& ui)
 		draw->AddRect(a, b, isSelected ? white : color, 5.0f * zoom, 0, isSelected ? 3.0f : 1.0f);
 		draw->AddText(ImGui::GetFont(), fontSize, { a.x + 12.0f * zoom, a.y + 5.0f * zoom }, white, box.title.c_str());
 		draw->AddText(ImGui::GetFont(), fontSize, { a.x + 12.0f * zoom, a.y + 21.0f * zoom }, color, box.subtitle.c_str());
+		// The pin: a round head with a needle
+		const bool pinned = box.things.size() == 1 && box.things[0] < (int)logic.things.size() && isPinned(logic.things[box.things[0]].object);
+		if (pinned || (isHovered && box.things.size() == 1)) {
+			const ImVec2 head = { b.x - 11.0f * zoom, a.y + 8.0f * zoom };
+			const uint32_t pinColor = pinned ? faded(0xFF30C8FF, box.alpha) : hoveredPin ? 0xFFFFFFFF : 0xFFA0A0A0;
+			draw->AddLine({ head.x, head.y + 3.0f * zoom }, { head.x, head.y + 10.0f * zoom }, pinColor, 1.5f);
+			if (pinned) draw->AddCircleFilled(head, 4.0f * zoom, pinColor);
+			else draw->AddCircle(head, 4.0f * zoom, pinColor, 0, 1.5f);
+		}
 	};
-	for (const Box& box : m_leaving)
+	for (Box& box : m_leaving) {
+		if (box.things.size() == 1) box.things.clear();	// its number can be outdated: no pin
 		drawBox(box, false, false, 1.0f);
+	}
 	// Parents are on top of the boxes that come out of them
 	for (int i = (int)boxes.size() - 1; i >= 0; --i) {
 		const Box& box = boxes[i];
@@ -818,12 +1097,18 @@ void MapWindow::canvas(EditorInterface& ui)
 	// The full names, when the mouse rests on a box
 	m_resting = hoveredBox == m_restingBox && !active ? m_resting + io.DeltaTime : 0.0f;
 	m_restingBox = hoveredBox;
-	if (hoveredBox != -1 && m_resting > 0.7f) {
+	if (hoveredBox != -1 && !active)
+		for (int thing : boxes[hoveredBox].things)
+			pointed.push_back(logic.things[thing].object);
+	if (hoveredPin && !active)
+		ImGui::SetTooltip(isPinned(logic.things[boxes[hoveredBox].things[0]].object) ? "Pinned: stays in every new map. Click to remove the pin."
+			: "Pin: keeps this in every new map.\nIf a short chain leads from it to the new map, it is shown.");
+	else if (hoveredBox != -1 && m_resting > 0.7f) {
 		const Box& box = boxes[hoveredBox];
 		ImGui::BeginTooltip();
 		for (int i = 0; i < (int)box.things.size() && i < 12; ++i) {
 			const Thing& thing = logic.things[box.things[i]];
-			ImGui::TextUnformatted(thing.name(useFrench).c_str());
+			ImGui::TextUnformatted(thing.name(names().useFrench).c_str());
 			if (box.things.size() == 1)
 				ImGui::TextDisabled("%s", thing.original.c_str());
 		}
@@ -836,6 +1121,10 @@ void MapWindow::canvas(EditorInterface& ui)
 	if (hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Left) && io.MouseClickedLastCount[ImGuiMouseButton_Left] < 2 && ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).x == 0.0f && ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).y == 0.0f) {
 		if (hoveredButton != -1)
 			toggle(hoveredButton, (Side)hoveredSide);
+		else if (hoveredPin) {
+			CKObject* object = logic.things[boxes[hoveredBox].things[0]].object;
+			setPinned(object, !isPinned(object));
+		}
 		else if (hoveredBox != -1) {
 			CKObject* object = logic.things[boxes[hoveredBox].things[0]].object;
 			if (boxes[hoveredBox].things.size() > 1) {
@@ -856,7 +1145,7 @@ void MapWindow::canvas(EditorInterface& ui)
 				showDetails = true;
 		}
 	}
-	if (hovered && hoveredBox != -1 && hoveredButton == -1 && boxes[hoveredBox].things.size() == 1 && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+	if (hovered && hoveredBox != -1 && hoveredButton == -1 && !hoveredPin && boxes[hoveredBox].things.size() == 1 && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 		startMap(logic.things[boxes[hoveredBox].things[0]].object);
 }
 
@@ -874,7 +1163,7 @@ bool MapWindow::link(int thing, bool withType)
 		ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 		const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
 		ImGui::GetWindowDrawList()->AddLine({ a.x, b.y }, b, kindColor(t.kind));
-		ImGui::SetTooltip("%s\n%s\n%s", t.name(useFrench).c_str(), t.type.c_str(), t.original.c_str());
+		ImGui::SetTooltip("%s\n%s\n%s", t.name(names().useFrench).c_str(), t.type.c_str(), t.original.c_str());
 	}
 	CKObject* object = t.object;
 	if (ImGui::IsItemClicked()) {
@@ -888,11 +1177,34 @@ bool MapWindow::link(int thing, bool withType)
 	return false;
 }
 
+bool MapWindow::linkAny(EditorInterface& ui, CKObject* object)
+{
+	if (const int index = logic.find(object); index != -1)
+		return link(index);
+	const uint32_t color = ImGui::GetColorU32(ImGuiCol_ButtonHovered);
+	ImGui::PushStyleColor(ImGuiCol_Text, color);
+	ImGui::TextUnformatted(nameOfAny(ui, object).c_str());
+	ImGui::PopStyleColor();
+	if (ImGui::IsItemHovered()) {
+		ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+		const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+		ImGui::GetWindowDrawList()->AddLine({ a.x, b.y }, b, color);
+		ImGui::SetTooltip("%s", whatItIs(object));
+	}
+	if (!ImGui::IsItemClicked())
+		return false;
+	selectAny(ui, object);
+	return true;
+}
+
 void MapWindow::details(EditorInterface& ui)
 {
+	selectionBar();
 	const int index = logic.find(selected());
 	if (index == -1) {
 		ImGui::TextDisabled("Nothing is selected.");
+		if (CKObject* object = selectionLists())
+			select(object);
 		return;
 	}
 
@@ -916,25 +1228,83 @@ void MapWindow::details(EditorInterface& ui)
 	ImGui::PushStyleColor(ImGuiCol_Text, kindColor(thing.kind));
 	ImGui::SeparatorText(thing.type.c_str());
 	ImGui::PopStyleColor();
-	ImGui::TextWrapped("%s", thing.name(useFrench).c_str());
+	// The name, or a field to give it another one
+	if (m_renaming == thing.object) {
+		if (m_startRenaming) ImGui::SetKeyboardFocusHere();
+		m_startRenaming = false;
+		ImGui::SetNextItemWidth(-60.0f);
+		const bool enter = ImGui::InputTextWithHint("##ownname", "empty = normal name", m_newName, sizeof(m_newName), ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+		const bool cancel = ImGui::IsItemDeactivated() && ImGui::IsKeyPressed(ImGuiKey_Escape);
+		ImGui::SameLine();
+		if (ImGui::Button("OK") || enter) {
+			names().setOwn(thing.object, m_newName);
+			m_renaming = nullptr;
+		}
+		else if (cancel)
+			m_renaming = nullptr;
+	}
+	else {
+		ImGui::TextUnformatted(thing.name(names().useFrench).c_str());
+		if (!names().original(thing.object).empty()) {
+			ImGui::SameLine();
+			if (ImGui::SmallButton("Rename")) {
+				m_renaming = thing.object;
+				m_startRenaming = true;
+				strncpy_s(m_newName, thing.name(names().useFrench).c_str(), _TRUNCATE);
+			}
+			ImGui::SetItemTooltip("Your own name, only for this editor. The game files stay the same.\nEmpty: back to the normal name.");
+		}
+	}
 	ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+	if (!thing.full.empty() && cleanName(thing.full) != thing.english)
+		ImGui::TextWrapped("%s", thing.full.c_str());
 	ImGui::TextWrapped("%s%s", thing.original.c_str(), thing.sector ? fmt::format("  (sector {})", thing.sector).c_str() : "");
 	ImGui::PopStyleColor();
 
+	if (const char* sentence = whatItIs(thing.object))
+		ImGui::TextWrapped("%s", sentence);
 	CKHook* hook = thing.object->dyncast<CKHook>();
-	CKSceneNode* node = hook && hook->node.bound ? hook->node.get() : nullptr;
-	if (node) {
+	if (Vector3 place; placeOfThing(thing.object, place)) {
 		if (ImGui::Button("Fly there"))
-			ui.flyToNode(node);
+			flyTo(ui, thing.object);
 		ImGui::SetItemTooltip("Moves the 3D view to this object.");
 		ImGui::SameLine();
 	}
 	CKGroup* group = thing.object->dyncast<CKGroup>();
 	CKTrigger* trigger = thing.object->dyncast<CKTrigger>();
+	auto sameLineIfFits = [](const char* text) {
+		ImGui::SameLine();
+		if (ImGui::GetContentRegionAvail().x < ImGui::CalcTextSize(text).x + ImGui::GetStyle().FramePadding.x * 2.0f) ImGui::NewLine();
+	};
 	if (ImGui::Button("New map from here"))
 		startMap(thing.object);
 	ImGui::SameLine();
-	if ((hook || group || trigger) && ImGui::Button("Edit")) {
+	if (ImGui::Button(isPinned(thing.object) ? "Unpin" : "Pin"))
+		setPinned(thing.object, !isPinned(thing.object));
+	ImGui::SetItemTooltip("Pinned things stay in every new map.");
+	if (trigger) {
+		ImGui::SameLine();
+		const bool on = m_changeRules;
+		if (on) ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+		if (ImGui::Button(on ? "Done" : "Change")) m_changeRules = !m_changeRules;
+		if (on) ImGui::PopStyleColor();
+		ImGui::SetItemTooltip(on ? "Back to reading." : "Change this rule: click on the parts of the sentence.");
+		if (ruleChanged(logic, trigger)) {
+			ImGui::SameLine();
+			if (ImGui::Button("Undo changes")) {
+				undoRule(ui, logic, trigger);
+				logic.refresh();
+			}
+			ImGui::SetItemTooltip("This rule is again as it was before your first change here.");
+		}
+	}
+	if (canBeRemoved(ui.kenv, thing.object)) {
+		sameLineIfFits("Remove");
+		if (ImGui::Button("Remove")) removing.ask(ui, thing.object);
+		ImGui::SetItemTooltip("Takes it out of the level. It asks first.\nIn the 3D view: the Delete key.");
+	}
+	if (hook || group || trigger) sameLineIfFits(trigger ? "Old window" : "Edit");
+	if ((hook || group || trigger) && ImGui::Button(trigger ? "Old window" : "Edit")) {
 		if (hook) ui.goToHook(hook);
 		else if (group) ui.goToGroup(group);
 		else ui.goToTrigger(trigger);
@@ -942,13 +1312,21 @@ void MapWindow::details(EditorInterface& ui)
 	if (hook || group || trigger)
 		ImGui::SetItemTooltip("Opens the old window for this.");
 
+	if (hook && hook->isSubclassOf<GameOG::CKHkArPushStack>() && isAdded(ui.kenv, hook) && !canBePushed(ui, hook)) {
+		ImGui::TextWrapped("Heroes cannot push this block here.");
+		if (ImGui::Button("Make it pushable")) makePushable(ui, hook);
+		ImGui::SetItemTooltip("Puts the block in the middle of a square of one metre,\nand tells the game where heroes can walk on this floor.\nIt has to stand on a floor.");
+	}
+
+	if (GameX2::CKHkPlatform* lift = hook ? hook->dyncast<GameX2::CKHkPlatform>() : nullptr; lift && isAdded(ui.kenv, lift)) liftWindow(lift);
+
 	int id = 0;
-	auto ruleLines = [&](const std::vector<RuleLine>& list) {
+	auto ruleLines = [&](const std::vector<RuleLine>& list, const char* colon) {
 		for (auto& line : list) {
 			ImGui::PushID(id++);
 			ImGui::Indent(12.0f * (line.depth + 1));
 			if (!line.before.empty()) {
-				ImGui::TextUnformatted(line.before.c_str());
+				ImGui::TextUnformatted((line.before + (line.thing != -1 ? colon : "")).c_str());
 				if (line.thing != -1 || line.after.empty() == false) ImGui::SameLine();
 			}
 			bool clicked = false;
@@ -966,46 +1344,143 @@ void MapWindow::details(EditorInterface& ui)
 	};
 
 	if (trigger) {
+		if (m_changeRules) {
+			CKObject* goTo = nullptr;
+			if (editRule(ui, *this, trigger, goTo))
+				logic.refresh();
+			if (goTo) selectAny(ui, goTo);
+			return;
+		}
 		const auto when = logic.whenLines(ui, index), actions = logic.doLines(ui, index);
 		ImGui::SeparatorText("WHEN");
 		if (when.empty()) ImGui::TextDisabled("(always)");
-		if (ruleLines(when)) return;
+		if (ruleLines(when, "")) return;
 		ImGui::SeparatorText("DO");
 		if (actions.empty()) ImGui::TextDisabled("(nothing)");
-		if (ruleLines(actions)) return;
+		if (ruleLines(actions, ":")) return;
 		return;
 	}
 
+	bool left = false;
+	auto cell = [&](const std::string& text, CKObject* object, bool nameIsText) {
+		ImGui::TableNextColumn();
+		if (!object || !canVisit(object)) {
+			ImGui::TextWrapped("%s", text.c_str());
+			return;
+		}
+		if (!text.empty() && !nameIsText) {
+			ImGui::TextUnformatted(text.c_str());
+			ImGui::SameLine();
+		}
+		left |= linkAny(ui, object);
+	};
+
+	const auto sections = sectionsOf(ui, thing.object);
+	auto showSections = [&](bool first) { for (auto& section : sections) {
+		if (section.first != first) continue;
+		ImGui::PushID((int)(&section - sections.data()));
+		ImGui::PushID(thing.object);
+		bool open = true;
+		if (section.open) ImGui::SeparatorText(section.title.c_str());
+		else open = ImGui::CollapsingHeader(section.title.c_str());
+		const bool onlyLinks = std::all_of(section.rows.begin(), section.rows.end(), [](auto& row) { return row.name.empty() && row.text.empty(); });
+		if (open && ImGui::BeginTable("rows", onlyLinks ? 1 : 2, ImGuiTableFlags_Resizable)) {
+			for (size_t i = 0; i < section.rows.size() && !left; ++i) {
+				auto& row = section.rows[i];
+				ImGui::PushID((int)i);
+				if (!onlyLinks) {
+					ImGui::TableNextColumn();
+					ImGui::TextWrapped("%s", row.name.c_str());
+				}
+				cell(row.text, row.object, false);
+				ImGui::PopID();
+			}
+			ImGui::EndTable();
+		}
+		ImGui::PopID();
+		ImGui::PopID();
+		if (left) return;
+	} };
+	showSections(true);
+	if (left) return;
+
+	// What it is told to do and what it sets off: one line for each command or event, with the rules behind it
 	for (const bool causes : { true, false }) {
+		std::vector<std::pair<std::string, std::vector<int>>> groups;	// text -> other ends of the links
 		int count = 0;
-		for (auto& l : logic.links) count += (causes ? l.to : l.from) == index;
-		ImGui::SeparatorText(fmt::format("{} ({})", causes ? "What rules do to it" : "Rules that watch it", count).c_str());
-		if (count == 0) ImGui::TextDisabled("(none)");
-		for (size_t i = 0; i < logic.links.size(); ++i) {
-			const MapLink& l = logic.links[i];
-			if ((causes ? l.to : l.from) != index)
-				continue;
-			ImGui::PushID((int)i + (causes ? 0 : 1000000));
+		for (auto& l : logic.links)
+			if ((causes ? l.to : l.from) == index) {
+				auto it = std::find_if(groups.begin(), groups.end(), [&](auto& g) { return g.first == l.text; });
+				if (it == groups.end()) it = groups.insert(groups.end(), { l.text, {} });
+				if (const int other = causes ? l.from : l.to; std::find(it->second.begin(), it->second.end(), other) == it->second.end()) {
+					it->second.push_back(other);
+					++count;
+				}
+			}
+		// "state number 2" before "state number 10"
+		std::stable_sort(groups.begin(), groups.end(), [](auto& a, auto& b) {
+			auto split = [](const std::string& s) { size_t n = s.find_last_not_of("0123456789") + 1; return std::make_pair(s.substr(0, n), n < s.size() ? atoi(s.c_str() + n) : -1); };
+			return split(a.first) < split(b.first);
+		});
+		ImGui::SeparatorText(causes ? "What it is told to do" : "What it sets off");
+		if (count == 0) ImGui::TextDisabled("(nothing)");
+		for (auto& [text, others] : groups) {
+			ImGui::PushID(causes);
+			ImGui::PushID(text.c_str());
 			ImGui::Bullet();
-			ImGui::TextUnformatted(cutText(l.text, 40).c_str());
-			ImGui::SameLine();
-			ImGui::TextDisabled(causes ? "by" : "in");
-			ImGui::SameLine();
-			const bool clicked = link(causes ? l.from : l.to);
+			ImGui::TextWrapped("%s", text.empty() ? "(no text)" : text.c_str());
+			if (!causes && !text.starts_with("if ")) {
+				ImGui::SameLine();
+				if (ImGui::SmallButton("What happens?")) whatIf.ask(ui, *this, thing.object, text);
+				ImGui::SetItemTooltip("Shows step by step what follows.");
+			}
+			const std::string key = (causes ? "to " : "off ") + text;
+			const bool all = others.size() <= SHORT_LIST + 1 || m_unfolded.count(key);
+			ImGui::Indent(28.0f);
+			for (size_t i = 0; i < (all ? others.size() : SHORT_LIST); ++i) {
+				ImGui::PushID((int)i);
+				ImGui::TextDisabled(causes ? "by" : "in");
+				ImGui::SameLine();
+				const bool clicked = link(others[i]);
+				ImGui::PopID();
+				if (clicked) { ImGui::Unindent(28.0f); ImGui::PopID(); ImGui::PopID(); return; }
+			}
+			if (!all && ImGui::SmallButton(fmt::format("{} more", others.size() - SHORT_LIST).c_str()))
+				m_unfolded.insert(key);
+			ImGui::Unindent(28.0f);
 			ImGui::PopID();
-			if (clicked) return;
+			ImGui::PopID();
+		}
+		if (!causes)
+			if (const auto unused = logic.unusedEvents(ui, index); !unused.empty()) {
+				std::string s;
+				for (auto& name : unused) s += (s.empty() ? "" : ", ") + lowerFirstLetter(name);
+				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+				ImGui::TextWrapped("It can also report, but nothing uses it: %s", s.c_str());
+				ImGui::PopStyleColor();
+			}
+		if (!causes && !eventSlots(ui, thing.object).empty()) {
+			ImGui::TextUnformatted("New rule for:");
+			ImGui::PushID("newrule");
+			const bool made = newRuleButtons(ui, *this, thing.object);
+			ImGui::PopID();
+			if (made) return;	// the list of things was made again
 		}
 	}
+
+	showSections(false);
+	if (left) return;
 
 	const auto settings = logic.settings(ui, index);
 	auto table = [&](const char* name, bool known) {
 		if (ImGui::BeginTable(name, 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable)) {
-			for (auto& s : settings)
-				if (s.known == known) {
+			for (size_t i = 0; i < settings.size() && !left; ++i)
+				if (auto& s = settings[i]; s.known == known) {
+					ImGui::PushID((int)i);
 					ImGui::TableNextColumn();
-					ImGui::TextUnformatted(s.name.c_str());
-					ImGui::TableNextColumn();
-					ImGui::TextUnformatted(s.value.c_str());
+					ImGui::TextWrapped("%s", s.name.c_str());
+					cell(s.value, s.object, true);
+					ImGui::PopID();
 				}
 			ImGui::EndTable();
 		}
@@ -1015,19 +1490,21 @@ void MapWindow::details(EditorInterface& ui)
 		ImGui::SeparatorText("Settings");
 		table("known", true);
 	}
-	if (settings.size() > known && ImGui::CollapsingHeader(fmt::format("Not understood yet ({})###unknown", settings.size() - known).c_str()))
+	if (!left && settings.size() > known && ImGui::CollapsingHeader(fmt::format("Not understood yet ({})###unknown", settings.size() - known).c_str()))
 		table("unknown", false);
 }
 
-void MapWindow::windows(EditorInterface& ui)
+void MapWindow::updateLogic(EditorInterface& ui, bool periodic)
 {
-	if (!showMap && !showDetails)
-		return;
-	if (logic.update(ui)) {
+	if (logic.update(ui, periodic)) {
 		m_dirty = true;
+		levelLines.logicChanged();
+		whatIf.logicChanged();
+		m_renaming = logic.find(m_renaming) != -1 ? m_renaming : nullptr;
 		for (uint32_t id : m_history.recent(200))
 			if (logic.find((CKObject*)(uintptr_t)id) == -1)
 				m_history.forget(id);
+		std::erase_if(m_pinned, [&](CKObject* object) { return logic.find(object) == -1; });
 		std::erase_if(m_trail, [&](CKObject* object) { return logic.find(object) == -1; });
 		if (logic.find(m_root) == -1) {
 			m_root = nullptr;
@@ -1039,7 +1516,30 @@ void MapWindow::windows(EditorInterface& ui)
 				show(object);
 		}
 	}
-	followOldWindows(ui);
+}
+
+void MapWindow::windows(EditorInterface& ui)
+{
+	if (m_levelLoads != ui.levelLoads) {
+		// Everything points to objects of the old level
+		m_levelLoads = ui.levelLoads;
+		m_history = History();
+		m_trail.clear();
+		m_pinned.clear();
+		m_everywhere = m_renaming = nullptr;
+		pointed.clear();
+		if (const int walls = repairBarriers(ui))
+			printf("Repaired the invisible wall of %d gates\n", walls);
+		whatIf.levelChanged();
+	}
+	updateLogic(ui, showMap || showDetails || logicNeeded || whatIf.show || levelLines.show && selected());
+	keys(ui);
+	followOtherWindows(ui);
+	levelLines.draw(ui, logic, selected(), pointed);
+	pointed.clear();	// the windows find them again below
+	whatIf.window(ui, *this);
+	if (!showMap && !showDetails)
+		return;
 	if (m_dirty) {
 		const size_t count = lines.size();
 		layout();
@@ -1085,4 +1585,27 @@ void MapWindow::windows(EditorInterface& ui)
 			details(ui);
 		ImGui::End();
 	}
+}
+
+void MapWindow::changeRule(EditorInterface& ui, CKTrigger* rule)
+{
+	logic.changed();
+	updateLogic(ui);
+	forgetOldName(rule);
+	select(rule);
+	m_changeRules = true;
+	showDetails = true;
+}
+
+void MapWindow::thingsRemoved(EditorInterface& ui)
+{
+	pointed.clear();
+	m_everywhere = nullptr;
+	m_anchor = nullptr;
+	m_leaving.clear();
+	whatIf.levelChanged();	// it may show an event of a removed thing
+	logic.changed();
+	updateLogic(ui);
+	std::erase_if(m_steps, [&](const Step& step) { return logic.find(step.object) == -1 || step.only && logic.find(step.only) == -1; });
+	std::erase_if(m_opened, [&](const CKObject* object) { return logic.find(object) == -1; });
 }

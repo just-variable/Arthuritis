@@ -168,8 +168,15 @@ const char* EditorUI::EnglishNames::typeName(const KEnvironment& kenv, CKObject*
 	return it != types().end() ? it->second.c_str() : nullptr;
 }
 
+std::function<const std::string&(CKObject*)> EditorUI::EnglishNames::shortNames;
+
 std::string EditorUI::EnglishNames::label(const KEnvironment& kenv, CKObject* obj, bool withType)
 {
+	if (shortNames)
+		if (const std::string& name = shortNames(obj); !name.empty()) {
+			const char* type = withType ? typeName(kenv, obj) : nullptr;
+			return type ? name + "  [" + type + "]" : name;
+		}
 	const char* name = kenv.getObjectName(obj);
 	const char* type = typeName(kenv, obj);
 	const std::string& english = translate(kenv, name);
@@ -192,7 +199,11 @@ std::string EditorUI::EnglishNames::withoutPath(const char* name)
 bool EditorUI::EnglishNames::matches(const KEnvironment& kenv, CKObject* obj, const char* searchText)
 {
 	// Every word must be found somewhere
-	std::string text = label(kenv, obj) + " " + obj->getClassName();
+	const char* name = kenv.getObjectName(obj);
+	const char* type = typeName(kenv, obj);
+	std::string text = translate(kenv, name) + " " + withoutPath(name) + " " + (type ? type : "") + " " + obj->getClassName();
+	if (shortNames)
+		text += " " + shortNames(obj);
 	std::string_view search = searchText;
 	while (!(search = trim(search)).empty()) {
 		std::string_view word = search.substr(0, search.find(' '));

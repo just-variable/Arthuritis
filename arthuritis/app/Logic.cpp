@@ -1,4 +1,7 @@
 #include "Logic.h"
+#include "Names.h"
+#include "Describe.h"
+#include "RuleEditor.h"
 
 #include "EditorInterface.h"
 #include "EditorUI/EnglishNames.h"
@@ -13,6 +16,7 @@
 #include "CoreClasses/CKLogic.h"
 #include "CoreClasses/CKNode.h"
 
+#include <unordered_set>
 #include <SDL2/SDL_timer.h>
 #include <fmt/format.h>
 #include <nlohmann/json.hpp>
@@ -73,42 +77,6 @@ namespace {
 		return Kind::Other;
 	}
 
-	bool isDigit(char c) { return c >= '0' && c <= '9'; }
-
-	// Sector prefix such as "S01_" or "s01_", or 0
-	int sectorOf(const std::string& name)
-	{
-		if (name.size() > 3 && (name[0] == 's' || name[0] == 'S') && isDigit(name[1]) && isDigit(name[2]) && !isDigit(name[3]))
-			return (name[1] - '0') * 10 + (name[2] - '0');
-		return 0;
-	}
-
-	// Removes codes, so that only the words stay
-	std::string clean(std::string s)
-	{
-		if (sectorOf(s)) {
-			s.erase(0, 3);
-			while (!s.empty() && (s[0] == '_' || s[0] == ' ' || s[0] == '-'))
-				s.erase(0, 1);
-		}
-		else if (s.starts_with("S00_") || s.starts_with("s00_"))
-			s.erase(0, 4);
-		for (const char* prefix : { "mec_", "vie_", "her_", "MEC_", "VIE_", "Dct_", "Dom_" })
-			if (s.starts_with(prefix))
-				s.erase(0, strlen(prefix));
-		std::string r;
-		for (char c : s) {
-			if (c == '_') c = ' ';
-			if (c != ' ' || (!r.empty() && r.back() != ' '))
-				r += c;
-		}
-		while (!r.empty() && r.back() == ' ')
-			r.pop_back();
-		if (!r.empty())
-			r[0] = (char)std::toupper((unsigned char)r[0]) ;
-		return r;
-	}
-
 	std::string lowerFirst(std::string s)
 	{
 		if (s.size() > 1 && std::isupper((unsigned char)s[0]) && !std::isupper((unsigned char)s[1]))
@@ -124,7 +92,7 @@ namespace {
 			s = EnglishNames::withoutPath(kenv.getObjectName(data));
 		if (size_t sep = s.find(" :: "); sep != s.npos)
 			s.erase(0, sep + 4);
-		return lowerFirst(clean(s));
+		return lowerFirst(cleanName(s));
 	}
 
 	std::string constantText(const KEnvironment& kenv, CKComparedData* data)
@@ -140,14 +108,14 @@ namespace {
 	}
 
 	// "released", "value is 0", "not finished"
-	std::string comparisonText(const KEnvironment& kenv, CKComparator* cmp)
+	std::string comparisonText(const KEnvironment& kenv, CKComparator* cmp, CKObject* subject)
 	{
 		static const char* words[6] = { "at most", "less than", "at least", "more than", "is", "is not" };
 		CKComparedData *left = cmp->leftCmpData.get(), *right = cmp->rightCmpData.get();
 		if (!left || !right)
 			return "(incomplete)";
 		const unsigned int op = cmp->condNodeType >> 1;
-		const std::string what = eventText(kenv, left, true), value = constantText(kenv, right);
+		const std::string what = eventWord(subject, eventText(kenv, left, true)), value = constantText(kenv, right);
 		if (op == 4 && value == "yes" || op == 5 && value == "no") return what;
 		if (op == 4 && value == "no" || op == 5 && value == "yes") return "not " + what;
 		return what + " " + (op < 6 ? words[op] : "?") + " " + value;
@@ -163,14 +131,13 @@ namespace {
 			s.replace(p, 11, "?");
 		s = lowerFirst(s);
 		// "show (1) or hide (0)?" with the value 1 -> "show"
-		if (const size_t one = s.find(" (1) or "), zero = s.find(" (0)"); one != s.npos && zero != s.npos && one < zero) {
+		if (std::string yes, no; onOffWords(js->value<std::string>("name", ""), yes, no)) {
 			int value = -1;
 			if (auto* v = std::get_if<uint32_t>(&act.value)) value = (int)*v;
 			else if (auto* v = std::get_if<uint8_t>(&act.value)) value = *v;
-			if (value == 1) return s.substr(0, one);
-			if (value == 0) return s.substr(one + 8, zero - one - 8);
+			if (value == 0 || value == 1) return lowerFirst(value ? yes : no);
 		}
-		if (auto* i = std::get_if<uint32_t>(&act.value)) s += " " + std::to_string((int32_t)*i);
+		if (auto* i = std::get_if<uint32_t>(&act.value); i && (*i != 0 || js->contains("parameter"))) s += " " + std::to_string((int32_t)*i);
 		else if (auto* f = std::get_if<float>(&act.value)) s += fmt::format(" {:g}", *f);
 		else if (auto* b = std::get_if<uint8_t>(&act.value); b && js->contains("parameter")) s += *b ? " (yes)" : " (no)";
 		return s;
@@ -193,8 +160,9 @@ namespace {
 	}
 
 	struct EventCollector : MemberListener {
-		std::vector<const CKComparedData*> events;
-		void take(EventNode& node) { for (auto& d : node.enx2.datas) if (d.get()) events.push_back(d.get()); }
+		std::vector<std::pair<const CKComparedData*, std::string>> events;	// with the name of the slot
+		int unnamed = 0;
+		void take(EventNode& node, const std::string& slot) { for (auto& d : node.enx2.datas) if (d.get()) events.push_back({ d.get(), slot }); }
 		void reflect(uint8_t& ref, const char* name) override {}
 		void reflect(uint16_t& ref, const char* name) override {}
 		void reflect(uint32_t& ref, const char* name) override {}
@@ -203,32 +171,47 @@ namespace {
 		void reflect(Vector3& ref, const char* name) override {}
 		void reflect(MarkerIndex& ref, const char* name) override {}
 		void reflect(std::string& ref, const char* name) override {}
-		void reflect(EventNode& ref, const char* name, CKObject* user) override { take(ref); }
+		void reflect(EventNode& ref, const char* name, CKObject* user) override { take(ref, name && *name ? name : "event " + std::to_string(unnamed)); ++unnamed; }
 	};
 
 	struct SettingCollector : MemberListener {
-		const KEnvironment& kenv;
+		EditorInterface& ui;
+		CKObject* object;
 		const nlohmann::json* properties;
 		std::vector<Logic::Setting> settings;
-		SettingCollector(const KEnvironment& kenv, const nlohmann::json* properties) : kenv(kenv), properties(properties) {}
-		void put(const char* name, std::string value)
+		std::vector<std::string> unusedEvents;
+		SettingCollector(EditorInterface& ui, CKObject* object, const nlohmann::json* properties) : ui(ui), object(object), properties(properties) {}
+		void put(const char* name, std::string value, CKObject* target = nullptr)
 		{
+			if (auto* info = settingInfo(object, name)) {
+				if (info->format == "yesno") value = value == "0" ? "no" : "yes";
+				else if (info->format == "seconds") value += " s";
+				settings.push_back({ info->name, std::move(value), true, target });
+				return;
+			}
 			if (properties)
 				if (auto it = properties->find(name); it != properties->end()) {
-					settings.push_back({ it->is_string() ? it->get<std::string>() : it->is_object() ? it->value<std::string>("name", name) : name, std::move(value), true });
+					settings.push_back({ it->is_string() ? it->get<std::string>() : it->is_object() ? it->value<std::string>("name", name) : name, std::move(value), true, target });
 					return;
 				}
-			settings.push_back({ name, std::move(value), false });
+			settings.push_back({ name, std::move(value), false, target });
 		}
 		void reflect(uint8_t& ref, const char* name) override { put(name, std::to_string(ref)); }
 		void reflect(uint16_t& ref, const char* name) override { put(name, std::to_string(ref)); }
 		void reflect(uint32_t& ref, const char* name) override { put(name, std::to_string((int32_t)ref)); }
 		void reflect(float& ref, const char* name) override { put(name, fmt::format("{:g}", ref)); }
-		void reflectAnyRef(kanyobjref& ref, int clfid, const char* name) override { put(name, ref.get() ? clean(EnglishNames::withoutPath(kenv.getObjectName(ref.get()))) : "(none)"); }
+		void reflectAnyRef(kanyobjref& ref, int clfid, const char* name) override { put(name, nameOfAny(ui, ref.get()), ref.get()); }
 		void reflect(Vector3& ref, const char* name) override { put(name, fmt::format("{:g}, {:g}, {:g}", ref.x, ref.y, ref.z)); }
 		void reflect(MarkerIndex& ref, const char* name) override {}
 		void reflect(std::string& ref, const char* name) override { put(name, ref); }
-		void reflect(EventNode& ref, const char* name, CKObject* user) override {}	// shown as "sets off"
+		// Used events are shown as "sets off"
+		void reflect(EventNode& ref, const char* name, CKObject* user) override
+		{
+			if (!properties || std::any_of(ref.enx2.datas.begin(), ref.enx2.datas.end(), [](auto& d) { return d.get(); }))
+				return;
+			if (auto it = properties->find(name); it != properties->end())
+				unusedEvents.push_back(it->is_string() ? it->get<std::string>() : it->is_object() ? it->value<std::string>("name", name) : name);
+		}
 	};
 }
 
@@ -253,12 +236,15 @@ int Logic::add(EditorInterface& ui, CKObject* object)
 		t.object = object;
 		t.kind = kindOf(object);
 		t.original = EnglishNames::withoutPath(kenv.getObjectName(object));
-		t.french = clean(t.original);
-		t.english = clean(EnglishNames::translate(kenv, kenv.getObjectName(object)));
+		t.french = names().get(object, true);
+		t.english = names().get(object, false);
+		t.full = names().full(object);
 		const TypeInfo* info = findType(object);
 		const char* type = info && info->name ? info->name : EnglishNames::typeName(kenv, object);
 		t.type = type ? type : object->getClassName();
-		t.sector = sectorOf(t.original);
+		t.sector = sectorOfName(t.original);
+		if (t.french.empty())
+			t.french = shortenName(cleanName(t.original), Names::MAX_CHARS);
 		if (t.french.empty())
 			t.french = t.type;
 		things.push_back(std::move(t));
@@ -276,14 +262,14 @@ void Logic::findOwners(EditorInterface& ui)
 		EventCollector collector;
 		reflectObject(collector, kenv, object);
 		if (CKCinematicScene* scene = object->dyncast<CKCinematicScene>())
-			for (EventNode* node : { &scene->onSceneEnded, &scene->ogOnSceneStart, &scene->spyroOnSceneSkipped })
-				collector.take(*node);
+			for (auto [node, slot] : { std::pair(&scene->onSceneEnded, "ended"), std::pair(&scene->ogOnSceneStart, "started"), std::pair(&scene->spyroOnSceneSkipped, "skipped") })
+				collector.take(*node, slot);
 		if (CKFlaggedPath* path = object->dyncast<CKFlaggedPath>())
-			for (EventNode& node : path->pntEvents)
-				collector.take(node);
+			for (size_t i = 0; i < path->pntEvents.size(); ++i)
+				collector.take(path->pntEvents[i], "point " + std::to_string(i));
 		if (CKSector* sector = object->dyncast<CKSector>())
-			for (EventNode* node : { &sector->evt1, &sector->evt2 })
-				collector.take(*node);
+			for (auto [node, slot] : { std::pair(&sector->evt1, "evt1"), std::pair(&sector->evt2, "evt2") })
+				collector.take(*node, slot);
 		// Types that are not decoded yet: look for ids of events in the raw data
 		std::span<const uint8_t> raw = object->getUndecodedData();
 		if (auto* unknown = dynamic_cast<CKUnknown*>(object))
@@ -291,17 +277,25 @@ void Logic::findOwners(EditorInterface& ui)
 		for (size_t i = 0; i + 4 <= raw.size(); ++i) {
 			uint32_t id;
 			memcpy(&id, raw.data() + i, 4);
-			if ((id & 0x1FFFF) == (uint32_t)CKComparedData::FULL_ID && (id >> 17) < all.size())
-				collector.events.push_back(all[id >> 17]->cast<CKComparedData>());
+			if ((id & 0x1FFFF) == (uint32_t)CKComparedData::FULL_ID && (id >> 17) < all.size()) {
+				CKComparedData* data = all[id >> 17]->cast<CKComparedData>();
+				collector.events.push_back({ data, "~" + eventText(kenv, data, false) });	// the slot is not known, but rules for the same event use the same words
+			}
 		}
-		for (auto* event : collector.events)
-			m_owners.try_emplace(event, object);
+		for (auto& [event, slot] : collector.events)
+			m_owners.try_emplace(event, EventSource{ object, slot });
 	};
 	for (int category : { 2, 4, 8, 12, 9, 13 })
 		for (auto& type : kenv.levelObjects.categories[category].type)
 			for (CKObject* object : type.objects)
 				if (!object->isSubclassOf<CKComparedData>() && !object->isSubclassOf<CKConditionNode>() && !object->isSubclassOf<CKTrigger>())
 					search(object);
+}
+
+const Logic::EventSource* Logic::sourceOf(const CKComparedData* data) const
+{
+	auto it = m_owners.find(data);
+	return it != m_owners.end() ? &it->second : nullptr;
 }
 
 CKObject* Logic::subject(CKComparedData* data) const
@@ -312,7 +306,7 @@ CKObject* Logic::subject(CKComparedData* data) const
 		return prop->cmpdatT0Ref.get();
 	if (std::holds_alternative<CKComparedData::CmpDataEventNode>(data->cmpdatValue)) {
 		auto it = m_owners.find(data);
-		return it != m_owners.end() ? it->second : nullptr;
+		return it != m_owners.end() ? it->second.owner : nullptr;
 	}
 	return nullptr;
 }
@@ -334,7 +328,7 @@ void Logic::conditionLinks(EditorInterface& ui, CKConditionNode* node, int rule)
 		}
 		if (int from = add(ui, subject(left)); from != -1) {
 			const bool isEvent = std::holds_alternative<CKComparedData::CmpDataEventNode>(left->cmpdatValue);
-			links.push_back({ from, rule, (isEvent ? "" : "if ") + comparisonText(ui.kenv, cmp) });
+			links.push_back({ from, rule, (isEvent ? "" : "if ") + comparisonText(ui.kenv, cmp, subject(left)) });
 		}
 	}
 }
@@ -361,9 +355,19 @@ void Logic::build(EditorInterface& ui)
 				links.push_back({ rule, to, actionText(ui, act, target) });
 		}
 	}
+	for (CKObject* object : m_included)
+		add(ui, object);
 }
 
-bool Logic::update(EditorInterface& ui)
+int Logic::include(EditorInterface& ui, CKObject* object)
+{
+	if (int index = find(object); index != -1)
+		return index;
+	m_included.push_back(object);
+	return add(ui, object);
+}
+
+bool Logic::update(EditorInterface& ui, bool periodic)
 {
 	// Loading a level, or adding and removing objects, changes the lists
 	size_t signature = 0;
@@ -372,11 +376,24 @@ bool Logic::update(EditorInterface& ui)
 			signature = signature * 31 + (size_t)type.objects.data() + type.objects.size() + (type.objects.empty() ? 0 : (size_t)type.objects.front() ^ (size_t)type.objects.back());
 	const double now = SDL_GetTicks() / 1000.0;
 	const bool levelChanged = signature != m_signature;
-	if (!levelChanged && now - m_lastBuild < 1.0)
+	names().update(ui);
+	if (!levelChanged && names().version() == m_namesVersion && (!periodic || now - m_lastBuild < 1.0))
 		return false;
-	if (levelChanged)
+	if (levelChanged || names().version() != m_namesVersion)
+		++m_version;
+	if (levelChanged) {
 		findOwners(ui);
+		// Some of them may be deleted
+		if (!m_included.empty()) {
+			std::unordered_set<CKObject*> existing;
+			for (auto& category : ui.kenv.levelObjects.categories)
+				for (auto& type : category.type)
+					existing.insert(type.objects.begin(), type.objects.end());
+			std::erase_if(m_included, [&](CKObject* object) { return !existing.contains(object); });
+		}
+	}
 	m_signature = signature;
+	m_namesVersion = names().version();
 	build(ui);
 	m_lastBuild = SDL_GetTicks() / 1000.0;
 	return true;
@@ -398,7 +415,29 @@ void Logic::conditionLines(EditorInterface& ui, CKConditionNode* node, int depth
 			conditionLines(ui, child.get(), depth, lines);
 	}
 	else if (CKComparator* cmp = node->dyncast<CKComparator>())
-		lines.push_back({ depth, "", comparisonText(ui.kenv, cmp), add(ui, subject(cmp->leftCmpData.get())) });
+		lines.push_back({ depth, "", comparisonText(ui.kenv, cmp, subject(cmp->leftCmpData.get())), add(ui, subject(cmp->leftCmpData.get())) });
+}
+
+CKObject* Logic::subjectOf(CKComparator* cmp) const
+{
+	return subject(cmp->leftCmpData.get());
+}
+
+std::string Logic::whatText(EditorInterface& ui, CKComparator* cmp) const
+{
+	CKComparedData* left = cmp->leftCmpData.get();
+	return left ? eventWord(subject(left), eventText(ui.kenv, left, true)) : "(incomplete)";
+}
+
+std::string Logic::compareText(EditorInterface& ui, CKComparator* cmp) const
+{
+	return comparisonText(ui.kenv, cmp, subject(cmp->leftCmpData.get()));
+}
+
+std::string Logic::valueText(EditorInterface& ui, CKComparator* cmp) const
+{
+	CKComparedData* right = cmp->rightCmpData.get();
+	return right ? constantText(ui.kenv, right) : "(incomplete)";
 }
 
 std::vector<RuleLine> Logic::whenLines(EditorInterface& ui, int rule)
@@ -420,14 +459,23 @@ std::vector<RuleLine> Logic::doLines(EditorInterface& ui, int rule)
 	return lines;
 }
 
-std::vector<Logic::Setting> Logic::settings(EditorInterface& ui, int thing)
+static SettingCollector collect(EditorInterface& ui, CKObject* object)
 {
-	CKObject* object = things.at(thing).object;
 	const nlohmann::json* properties = nullptr;
 	if (auto* js = ui.g_encyclo.getClassJson(object->getClassFullID()))
 		if (auto it = js->find("properties"); it != js->end())
 			properties = &it.value();
-	SettingCollector collector(ui.kenv, properties);
+	SettingCollector collector(ui, object, properties);
 	reflectObject(collector, ui.kenv, object);
-	return std::move(collector.settings);
+	return collector;
+}
+
+std::vector<Logic::Setting> Logic::settings(EditorInterface& ui, int thing)
+{
+	return collect(ui, things.at(thing).object).settings;
+}
+
+std::vector<std::string> Logic::unusedEvents(EditorInterface& ui, int thing)
+{
+	return collect(ui, things.at(thing).object).unusedEvents;
 }

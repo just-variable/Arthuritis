@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreClasses/CKLogic.h"
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -11,6 +12,15 @@ namespace EditorUI
 	struct EditorInterface;
 
 	void IGTriggerEditor(EditorInterface& ui);
+
+	// Another program, such as Arthuritis, can offer better lists to choose the target, the command and the value of an action.
+	// They return true if something changed
+	struct ActionPickers {
+		// target and command: of the action whose value is chosen. target is nullptr if the target itself is chosen
+		std::function<bool(EditorInterface& ui, const char* label, KAnyPostponedRef& ref, CKObject* target, int command)> object;
+		std::function<bool(EditorInterface& ui, CKTrigger::Action& action)> command;
+	};
+	extern ActionPickers actionPickers;
 
 	// How the triggers and an object (hook or group) are connected
 	struct ObjectLogic {

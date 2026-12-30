@@ -1,6 +1,6 @@
 """Hands cards to Qwen and takes finished parts.
 
-  python arthuritis/tools/qwen.py run Q01 Q06     one card after another, a new session for each
+  python arthuritis/tools/qwen.py run Q01 Q09     one card after another, a new session for each
   python arthuritis/tools/qwen.py take Q01        test a finished part and copy it into the project
 """
 import json

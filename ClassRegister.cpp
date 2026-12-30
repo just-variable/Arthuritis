@@ -1198,24 +1198,24 @@ static void registerClassesForArthur(KEnvironment& kenv)
 	kenv.addFactory<GameOG::CKHkLightReceptacle>();
 	kenv.addFactory<GameOG::CKHkFixedMirror>();
 	kenv.addFactory<GameOG::CKHkOrientableMirror>();
-	kenv.addFactory<GameOG::CKHkPushStack>();
+	kenv.addFactory<GameOG::CKHkArPushStack>();
 	kenv.addFactory<GameOG::CKHkPressionStoneGroup>();
 	//kenv.addFactory<GameOG::CKHkPressionStone>();
 	kenv.addFactory<GameOG::CKCameraBeacon>();
 	kenv.addFactory<GameOG::CKHkSavePoint>();
 	//kenv.addFactory<GameOG::CKHkA3Enemy>();
-	kenv.addFactory<GameOG::CKHkBar>();
+	kenv.addFactory<GameOG::CKHkArBar>();
 	kenv.addFactory<GameOG::CKHkPushObstacle>();
 	kenv.addFactory<GameOG::CKHkPushStackType1>();
 	kenv.addFactory<GameOG::CKHkPushStackType2>();
-	kenv.addFactory<GameOG::CKHkButterflyBridge>();
+	kenv.addFactory<GameOG::CKHkArBridge>();
 	kenv.addFactory<GameOG::CKHkPushKillObject>();
 	kenv.addFactory<GameOG::CKHkTrackerManager>();
 	kenv.addFactory<GameOG::CKHkLinkedBeacon>();
 	kenv.addFactory<GameOG::CKHkA3BurriedBonus>();
 	kenv.addFactory<GameOG::CKHkScrapShower>();
 	kenv.addFactory<GameOG::CKHkA3Compass>();
-	kenv.addFactory<GameOG::CKHkLedge>();
+	kenv.addFactory<GameOG::CKHkArLedge>();
 	kenv.addFactory<GameOG::CKHkHeroBall>();
 	kenv.addFactory<GameOG::CKHkHeroBallSpawner>();
 	//kenv.addFactory<GameOG::CKHkDoor>();
@@ -1260,7 +1260,7 @@ static void registerClassesForArthur(KEnvironment& kenv)
 	kenv.addFactory<GameX2::CKFightZoneSectorGrpRoot>();
 	kenv.addFactory<GameX2::CKGrpA2FoodBasket>();
 	kenv.addFactory<GameOG::CKGrpStorage>();
-	kenv.addFactory<GameOG::CKGrpPushStack>();
+	kenv.addFactory<GameOG::CKGrpArPushStack>();
 	kenv.addFactory<GameOG::CKGrpA3BurriedBonus>();
 	kenv.addFactory<GameOG::CKGrpA3Hero>();
 	kenv.addFactory<GameOG::CKGrpA3Meca>();
@@ -1426,6 +1426,7 @@ static void registerClassesForArthur(KEnvironment& kenv)
 	kenv.addFactory<CScene2d>();
 	kenv.addFactory<CText2d>();
 	kenv.addFactory<CSectorAnimation>();
+	kenv.addFactory<CKArAnimController>();
 	kenv.addFactory<CLightManager>();
 	kenv.addFactory<CLightSet>();
 }

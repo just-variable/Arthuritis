@@ -1,0 +1,825 @@
+id	name	must_keep	old_short
+1bb05cbb	Beacon Step24 B12 detector activation 01	activation, detector	Beacon Step24 B12 detector 01
+d698433c	Beacon Step28 B23 detector activation	activation, detector	Beacon Step28 B23 detector
+6a3b58cf	(Hero on mirror) OR ( (leader on mirror) AND (receptacle not active) ) => FX ON	not	Mirror FX on hero or leader
+470893bc	01 Frontal descent after airlock	after, descent	01 Frontal descent airlock
+e2ec0bdf	01 MES fake shots after window B	after, B	01 MES fake shots window B
+f60dbed7	01 MES fake shots before tunnel	before	01 MES fake shots tunnel
+e7da4852	01 MES fake shots before window A	before, A	01 MES fake shots window A
+0a159a37	01 Very fast descent after airlock	after, descent, fast, Very	01 Very fast descent airlock
+e7ff9a2e	01 Central zone entrance without key	without, entrance	01 Central zone entrance
+2a72b057	01 Squad attack Type 0 window B	attack, B	01 Squad attack Type 0
+c28bb607	01 Squad attack Type 1 window A	attack, A	01 Squad attack Type 1
+4df433d4	01 Squad attack Type 3 window A	attack, A	01 Squad attack Type 3
+c3ad7ed6	01 Squad despawn Type 0 window B	despawn, B	01 Squad despawn Type 0
+30d0d262	01 Squad despawn Type 1 window A	despawn, A	01 Squad despawn Type 1
+d2e080d0	01 Squad despawn Type 3 window A	despawn, A	01 Squad despawn Type 3
+9ccd0d9c	01 Squad overtaking Type 0 window B	B	01 Squad overtaking Type 0
+77d3a9d9	01 Squad overtaking Type 1 window A	A	01 Squad overtaking Type 1
+fcaa520f	01 Squad overtaking Type 3 window A	A	01 Squad overtaking Type 3
+3c0dfc52	02 - MES - Cata - fake shot climb after A	after, A	02 MES Cata fake shot climb A
+653b1dfd	02 - MES - Enm - fake shot climb after A	after, A	02 MES Enm fake shot climb A
+9ef2db4e	02 Squad attack Type 01 special	attack, special	02 Squad Type 01 special
+950a8210	02 Squad attack Type 01 windows A	attack, A	02 Squad Type 01 windows A
+0a8f5a2c	02 Squad attack Type 1 window A	attack, A	02 Squad Type 1 window A
+08d835f7	02 Squad attack Type 4 window B	attack, B	02 Squad Type 4 window B
+63d2d158	02 Squad despawn Type 01 special	despawn, special	02 Squad despawn Type 01
+50592d53	02 Squad overtaking Type 01 special	special	02 Squad overtaking Type 01
+024a1335	03 Squad attack Type 1 window A	attack, A	03 Squad Type 1 window A
+520a59ed	2nd room door - Opening (Activated by Betameche)	Activated, Opening	2nd Room Door, Betameche
+10d8581c	3-1-2 Normal Speed (before MulMul)	before, Normal	3-1-2 normal speed
+6a2aaa33	3-1-3 Camera Frontal (fast MM turn)	fast, Camera	3-1-3 frontal camera
+ac7df1c9	3-1-3 Peri Left Camera (fast turn)	Left, fast, Camera	3-1-3 peri left camera
+2b2877be	3-1-5 Fast Speed (before enemies)	before, Fast	3-1-5 fast speed
+7f524543	3-1-5 Frontal Camera (Fast Return)	Fast, Camera	3-1-5 Frontal Camera
+764dcba5	3-1-5 Very fast speed (turn descent after enemies appear)	after, descent, fast, Very	3-1-5 Very Fast Speed
+4378a846	3-1-6 Normal Speed (before enemies)	before, Normal	3-1-6 Normal Speed
+61f10b07	3-2-1 Normal Speed (enemy attack)	attack, Normal	3-2-1 Normal Speed
+54ab4913	3-2-3 Frontal Camera (turn exit)	exit, Camera	3-2-3 Frontal Camera
+294b4acf	3-2-5 Frontal Camera (Enemy Attack)	Attack, Camera	3-2-5 Frontal Camera
+14c82f71	3-2-5 Normal Speed (after final descent)	after, descent, Normal	3-2-5 Normal Speed
+e7685137	3-2-5 Very Fast Speed (after after final descent)	after, descent, Fast, Very	3-2-5 Very Fast Speed
+e0835d2b	3-3-1 Normal Speed (spline start)	start, Normal	3-3-1 Normal Speed
+e4a52406	3-3-3 Megaspeed Speed (MulMul vertigo fall)	fall, Megaspeed	3-3-3 Megaspeed
+dcc7883c	3-3-3 Normal Speed (vertigo turn entrance)	entrance, Normal	3-3-3 Normal Speed
+b012effb	3-3-7 Fast speed (spline end descent)	end, descent, Fast	3-3-7 Fast Speed
+0d44e151	3-3-7 Normal speed (spline end descent)	end, descent, Normal	3-3-7 Normal Speed
+aa73a968	E03 - block02 fallen, waiting for arthur to leave block02 zone	fallen	
+7e8d0ae8	E04 - arthur leaves block02 zone / start block tracks tutorial	start, leaves	E04 leave block02 / tracks
+3fad6518	E05 - 2 blocks placed close for stacking / Start Beacon Step30 B24	Start	
+6cdf1a6f	Block is picked up by horizontal pass block		
+7edfa334	Flyer killed - Timer Start (Doesn't work)	Doesn't, Start, Timer	Flyer killed, Timer Start
+a201550d	Activation of domain for deactivation safety	deactivation, Activation, safety	Domain for deactivation safety
+31fb3ffd	Adjustable mirror to receptacle camera sector	camera	
+bd64a5fe	Airlock 03-04, Start DOM Cam, Cam target Distance Choice (watch crosses)	Start	
+8517c306	Airlock01-02 - sect01 loading end safety	end, loading, safety	
+1ce10f5f	Airlock01-02 - sect01 loading safety	loading, safety	Airlock 01-02, sect01 safety
+fcab852f	Airlock01-02 - sect02 loading end safety	end, loading, safety	
+5b734c24	Airlock01-02 - sect02 loading safety	loading, safety	Airlock 01-02, sect02 safety
+a84411db	Airlock01-02, DOM, Cam Target Distance Choice (watch crosses)		
+5033d7b5	Airlock01-02, high elevator activation	activation	Airlock 01-02, high elevator
+38fe1abb	Airlock01-02, low elevator activation	activation	Airlock 01-02, low elevator
+50822b0d	Airlock01-02, sect01 button goes down one notch		
+cd337e45	Airlock01-02, sect01 loading end safety	end, loading, safety	
+72b8c303	Airlock01-02, sect02 button goes down one notch		
+aeba3415	Airlock01-02, sect02 loading end safety	end, loading, safety	
+680ee447	Airlock01-02, sector01 door - timer safety	timer, safety	
+4f496acc	Airlock01-02, sector01 loading end safety	end, loading, safety	
+706aae28	Airlock01-02, sector01 loading safety	loading, safety	Airlock01-02, sector01 loading
+b9fc7964	Airlock01-02, sector02 door - timer safety	timer, safety	
+84c3dd64	Airlock01-02, sector02 loading end safety	end, loading, safety	
+1f0b77ed	Airlock01-02, sector02 loading safety	loading, safety	Airlock01-02, sector02 loading
+d7d5624d	Airlock01-02, Start, DOM, Cam Target Distance Choice (watch crosses)	Start	
+2f0a343a	Airlock01-03, sector01 loading safety	loading, safety	Airlock01-03, sector01 loading
+f8b7ec01	Airlock01-03, sector03 loading safety	loading, safety	Airlock01-03, sector03 loading
+0371712f	Airlock01-05, Cam Target distance Choice (watch crosses)		
+3ea43bf8	Airlock01-05, PO Cam from 01 to 05, door 01 closing	closing	
+75f5a8b4	Airlock01-05, PO Cam from 01 to 05, door 05 opening	opening	
+c048d893	Airlock01-05, PO Cam from 05 to 01, door 05 closing	closing	
+851827a2	Airlock01-05, PO Cam from 05 to 01, door 1 opening	opening	
+ce1b7a56	Airlock01-05, sector01 door - timer safety	timer, safety	
+65a92601	Airlock01-05, sector05 door - timer safety	timer, safety	
+d569d9b3	Airlock01-05, Start Dom Cam Target distance Choice	Start	
+db9a9fe2	Airlock01-10, sector01 door - timer safety	timer, safety	
+b45eaddc	Airlock01-10, sector10 door - timer safety	timer, safety	
+b0eda49a	Airlock02-03 - sector02 loading safety	loading, safety	Airlock02-03 sect02 safety
+f2cc639a	Airlock02-03 - sector03 loading safety	loading, safety	Airlock02-03 sect03 safety
+6d8dc4ba	Airlock02-03, button01 or 02 leaves top -> deactivate loading end safety	deactivate, end, leaves, loading, safety	Airlock02-03 btn01/02 deact safety
+7819d75a	Airlock02-03, sect02 button at bottom -> activate sect03 load end safety	activate, end, safety	
+5b0bc637	Airlock02-03, sect03 button at bottom -> activate sect02 load end safety	activate, end, safety	
+b3c88833	Airlock02-03, sector02 door - timer safety	timer, safety	Airlock02-03 sect02 door timer
+03893c0a	Airlock02-03, sector03 door - timer safety	timer, safety	Airlock02-03 sect03 door timer
+6d360254	Airlock03-04, from 03 to 04, closing 03	closing	
+335d3f99	Airlock03-04, from 03 to 04, opening 04	opening	
+f8ed2101	Airlock03-04, from 04 to 03, closing 04	closing	
+f357454b	Airlock03-04, from 04 to 03, opening 03	opening	
+a1139de7	Airlock03-04, PO Cam from 03 to 04, closing 03	closing	
+fbe55e98	Airlock03-04, PO Cam from 03 to 04, opening 04	opening	
+68626d10	Airlock03-04, PO Cam from 04 to 03, closing 04	closing	
+d3abe162	Airlock03-04, PO Cam from 04 to 03, opening 03	opening	
+83e09b09	Airlock03-04, sector03 door - timer safety	timer, safety	Airlock03-04 sect03 door timer
+ddf383e2	Airlock03-04, sector03 door opening	opening	Airlock 03-04 sector 03 door
+0073ff13	Airlock03-04, sector03 loading end safety	end, loading, safety	Airlock03-04 sector03 load end
+dbf717f5	Airlock03-04, sector04 door - timer safety	timer, safety	Airlock03-04 sector04 door timer
+f0260c86	Airlock03-04, sector04 door opening	opening	Airlock 03-04 sector 04 door
+0202811e	Airlock03-04, sector04 loading end safety	end, loading, safety	Airlock03-04 sector04 load end
+0028fc1a	Airlock03-04, sector04 loading safety	loading, safety	Airlock 03-04 sector 04 load
+a8ece846	Airlock03-04, Start, DOM, Cam Target Distance Choice (watch crosses)	Start	Airlock03-04 DOM cam target choice
+4512949e	Airlock03-09, PO Cam from 03 to 09, closing 03	closing	
+43798992	Airlock03-09, PO Cam from 03 to 09, opening 09	opening	
+4b066fc9	Airlock03-09, PO Cam from 09 to 03, closing 09	closing	
+4a29956d	Airlock03-09, PO Cam from 09 to 04, opening 04	opening	
+2809947e	Airlock03-09, sector03 door - timer safety	timer, safety	Airlock03-09 sector03 door timer
+e0526ead	Airlock03-09, sector09 door - timer safety	timer, safety	Airlock03-09 sector09 door timer
+0d267e7d	Airlock04-05, airlock04-07, sector04 loading end safety	end, loading, safety	Airlock04-05/04-07 sector04 load end
+613bf604	Airlock04-05, airlock04-07, sector05/07 loading end safety	end, loading, safety	
+46e7a2e0	Airlock04-05, PO Cam from 04 to 05, closing 04	closing	
+9a3890c0	Airlock04-05, sector04 door - timer safety	timer, safety	Airlock 04-05 sector04 timer
+c32fcce6	Airlock04-05, sector04 loading end safety	end, loading, safety	Airlock 04-05 sector04 load end
+b2703b15	Airlock04-05, sector05 door - timer safety	timer, safety	Airlock 04-05 sector05 timer
+4b291d8d	Airlock04-05, sector05 loading end safety	end, loading, safety	Airlock 04-05 sector05 load end
+50e088a2	Airlock04-05, Start, DOM, Cam Target Distance Choice (watch crosses)	Start	Airlock 04-05 DOM cam target
+b41a5195	Airlock04-06, sector 04 loading end safety	end, loading, safety	Airlock 04-06 sector04 load end
+3087f7e0	Airlock04-06, sector 06 loading end safety	end, loading, safety	Airlock 04-06 sector06 load end
+96673957	Airlock04-07, sector07 loading end safety	end, loading, safety	Airlock 04-07 sector07 load end
+7a0e89c0	Airlock04-09, Satan Fall Sound activation	activation, Fall	Airlock 04-09 Satan fall sound
+662ce81f	Airlock05-04, door opening -> sect04	opening	Airlock 05-04 door → sect04
+46b9cd9c	Airlock05-04, door opening -> sect05	opening	Airlock 05-04 door → sect05
+67d10e92	Airlock05-04, sector04 door - timer safety	timer, safety	Airlock 05-04 sector04 timer
+210f6fc9	Airlock05-04, sector05 door - timer safety	timer, safety	Airlock 05-04 sector05 timer
+a6a820ca	Airlock05-04, toggle -> sect04 starts to fall	starts, fall	
+30fc2343	Airlock05-04, toggle -> sect05 starts to fall	starts, fall	
+c1ac7079	Airlock05-06, sect05 button goes down one notch		
+cad40fef	Airlock05-06, sect06 button goes down one notch		
+50f1b4b6	Airlock05-06, sector05 door - timer safety	timer, safety	
+3cc990f5	Airlock05-06, sector05 loading end safety	end, loading, safety	Airlock05-06 sector05 load end
+6da645f3	Airlock05-06, sector06 door - timer safety	timer, safety	
+c76c6270	Airlock05-06, sector06 loading end safety	end, loading, safety	Airlock05-06 sector06 load end
+1fa010e7	Airlock05-10, sector05 loading end safety	end, loading, safety	Airlock05-10 sector05 load end
+132f6f28	Airlock05-10, sector10 loading end safety	end, loading, safety	Airlock05-10 sector10 load end
+70accc0f	Airlock06-07, sect06 button goes down one notch		
+6dcd05ea	Airlock06-07, sect07 button goes down one notch		
+3d64266c	Airlock06-07, sector06 door - timer safety	timer, safety	
+e70c0b11	Airlock06-07, sector06 loading end safety	end, loading, safety	Airlock06-07 sector06 load end
+3dec29de	Airlock06-07, sector07 door - timer safety	timer, safety	
+d822f7ee	Airlock06-07, sector07 loading end safety	end, loading, safety	Airlock06-07 S07 loading end
+9dbe24b2	Airlock06-07 S06 loading safety	loading, safety	Airlock06-07 S06 loading
+1a893e22	Airlock06-07 S07 loading safety	loading, safety	Airlock06-07 S07 loading
+c2076f31	Airlock06-10, sector06 loading end safety	end, loading, safety	Airlock06-10 S06 loading end
+821e838f	Airlock06-10, sector10 loading end safety	end, loading, safety	Airlock06-10 S10 loading end
+800dba2c	Airlock07-08, from s07 to s08, closing s07	closing	
+d13ebb57	Airlock07-08, from s07 to s08, opening s08	opening	
+ee5d679f	Airlock07-08, from s08 to s07, closing s08	closing	
+d4f3fa71	Airlock07-08, from s08 to s07, opening s07	opening	
+36da4db3	Airlock07-08, PO Cam from 07 to 08, closing 07	closing	
+70435ce5	Airlock07-08, PO Cam from 07 to 08, opening 08	opening	
+a06b9ddf	Airlock07-08, PO Cam from 08 to 07, closing 08	closing	
+f2e5abb8	Airlock07-08, PO Cam from 08 to 07, opening 07	opening	
+f483e59a	Airlock07-08, sector07 loading end safety	end, loading, safety	Airlock 07-08 sector 07 load end
+7256bc47	Airlock07-08, sector08 loading end safety	end, loading, safety	Airlock 07-08 sector 08 load end
+4a8c1076	Airlock08-09, button 01 or 02 leaves top	leaves	
+887a1d6c	Airlock08-09, sector08 loading end safety	end, loading, safety	Airlock 08-09 sector 08 load end
+89263d38	Airlock08-09, sector09 loading end safety	end, loading, safety	Airlock 08-09 sector 09 load end
+76705f6b	Airlock09-04, PO Cam from 04 to 09, closing 04	closing	
+e5904dd7	Airlock09-04, PO Cam from 04 to 09, opening 09	opening	
+5df60385	Airlock09-04, PO Cam from 09 to 04, closing 09	closing	
+8b5ceb94	Airlock09-04, PO Cam from 09 to 04, opening 04	opening	
+2d1752fd	Airlock09-04, sector04 door - timer safety	timer, safety	Airlock 09-04 sector 04 timer
+59c67776	Airlock09-04, sector09 door - timer safety	timer, safety	Airlock 09-04 sector 09 timer
+08c21b58	Airlock11-07, sector07 loading end safety	end, loading, safety	Airlock 11-07 sector 07 load end
+9165c3bc	Airlock11-07, sector11 loading end safety	end, loading, safety	Airlock 11-07 sector 11 load end
+2d5e2fb6	Airlock Toggle to Three FightZone Kill Safety	Safety	
+09d34aec	All flyers killed - Timer Start (No longer used)	No longer, Start, Timer	All flyers killed timer start
+59c45830	All Sentinels Dead-Phase End toward S09	End	All sentinels dead toward S09
+6cacc059	Almost end of Moustik Spline 3-1 (before attack)	end, before, attack	Almost end Moustik Spline 3-1
+2b6c8710	Enemy killed - Timer Start - Enemies run toward pit	Start, Timer	
+c8a8a023	Animated Character What’s this one going to find us this time		
+dda2ffa5	Animated Character Yes, yet again one of those damn things—and this time, guess what, it doesn’t want to stay in its box, jerk		
+870b71b9	Arrival block pass camera sector deactivation	deactivation, camera	
+53876d27	Arrival pass-block camera sector deactivation	deactivation, camera	
+172e5e6c	Arthur arrives on ledge before 1st moving or before 2nd moving	before	
+d8bc5fe0	Arthur attacks Scolo Jingle Start	Start, attacks, Jingle	Arthur Attacks Scolo Jingle
+ec32ae0d	Arthur before ledges B 01 B 02 B	before, B	
+6dcf983d	Arthur damn tracker teleport bug	teleport	Arthur Far From Ledge Swap Not
+373b9d86	Arthur far from moving ledge, slow swap already started	started, slow	Arthur Around Enemy Back Hit
+26a8d6fb	Arthur far from moving ledge, slow swap not yet started	not, started, slow	
+7f61680b	Arthur grabs bar - Destruction of Start Crumbly Ledge	Start	Arthur Not Unlocked Climbing
+7c093ada	Arthur has not unlocked climbing evolution	not	
+3959f81b	Arthur holds on longer while climbing		
+409bae68	Arthur or Sélénia approaches airlock05-06		
+c5c72d41	Arthur tracker call start ( (slab on AND arthur before ledge01) OR (slab off AND arthur before ledge02) )	off, start, before	
+db1624a4	Arthur Slab Camera Deactivation Timer	Deactivation, Timer, Camera	
+8e58e403	Attack Tracker 01 - Key 02 (NOT used) active	NOT, Attack	Attack Tracker 01 Key 02
+a6b2a179	Attack Tracker 02 - Key 02 (NOT used) active	NOT, Attack	Attack Tracker 02 Key 02
+1eeccf8c	Attack Leader - Key 02 (NOT used) active	NOT, Attack	Attack Leader Key 02
+8d4b8ecc	B Validation module Arthur activates its bar	activates	B validation bar
+22ac30b8	Bar 01, scene activation, (Inputs deactivated)	deactivated, activation	Bar 01 activation
+c71aedfa	BCam Step38 - Betameche in front of sector exit door	exit	BCam Step38 Betameche sector door
+142bd9a7	BChained P1 02 02 09 J AIDE (double jump, part05)		
+62697711	Beac arthur teleport on special attack start	start, attack, special, teleport	
+374ab245	Beac Beacon Marker - FX Seq Falling stone Left	Falling, Left	
+34610bcc	Beac Beacon Marker - FX Seq Falling stone Right	Falling, Right	
+e5b6e43d	Beac Beacon Marker - selenia/betameche on moving platform		
+9db14deb	Beac Beacon Marker - Seq Crash end explosion	end	Beac Marker, Seq Crash explosion
+d96c6bbd	Beac Beacon Marker - Seq Destroyed Wall Smoke		
+e9f9d7aa	Beac Beacon Marker - Seq FX Brute Ground Smoke		
+341a2266	Beac Beacon Marker - Seq FX Brute ZF explosion		
+c409ae72	Beac Beacon Marker - Seq FX Clever Mulmul Moustik Crash		
+0f5173a9	Beac Beacon Marker descent foreground explosion	descent	
+10190b55	Beac Beacon Marker exploding staircase02		
+aba5c1ae	Beac Beacon Marker step 49a explosion6-3		
+e5693d20	Beac betameche/selenia next to moving platform		
+318de871	Beac bétamèche teleport on special attack start	start, attack, special, teleport	
+083b3e4d	Beac double jump, part 2 - jump destination for bétamèche		
+712b07a8	Beac MES - Moustik - Fake shots cata 02-01 - above root		
+d69e1588	Beac MES - Moustik - Fake shots cata 02-02 - above root		
+70bedb27	Beac MES - Moustik - Fake shots cata 02-02 - climb after A	after, A	
+372018d1	Beac MES - Moustik - Fake shots enm 02-02 - around root		
+014aa0f2	Beac MES - Moustik - Fake shots enm 02-02 - climb after A	after, A	
+b751b0d6	Beac MES 01-01 - Tunnel explosion - shots		
+71d91284	Beac sélénia teleport on door opening	opening, teleport	Beac Sélénia teleport door
+55401e0c	Beacon - Waiting (wrong path) - after grass blade	after	
+646c1c34	Beacon - Waiting (wrong path) - after grass blade	after	
+5d2fd533	Beacon - Waiting - airlock01-02, before sect02	before	
+70e8ceb3	Beacon - Waiting - airlock01-02, before staircase	before	
+5d715c14	Beacon chained - Centipede flee arthur		
+596583e2	Beacon chained - Centipede flee betameche		
+b572c151	Beacon chained - Centipede flee sélénia		
+c68b140e	Beacon chained Fall Block 01 Beta (Step 187 B)	Fall, B	
+c30cd502	Beacon chained Fall Block 01 Sele (Step 187 A)	Fall, A	
+f6b67859	Beacon chained Fall Block 02 Beta (Step 187 D)	Fall, D	
+a55ef882	Beacon chained Fall Block 02 Sele (Step 187 C)	Fall, C	
+1f30913a	Beacon deactivation P1 02 02 02 J DSCR (wait after camera)	deactivation, after, camera	Beacon deact P1 02 02 02 J
+3a6617dc	Beacon end P1 02 02 22 (bar, end02)	end	
+695fc4db	Beacon exit cave->all mul-muls are freed Bétamèche	exit	
+10f735fb	Beacon exit cave->all mul-muls are not freed Bétamèche	not, exit	
+d158aa86	Beacon exit cave->all mul-muls are not freed Selenia	not, exit	
+15049ff8	Beacon P1 02 02 11 J AIDE RWRD -> start previous beacon	start	Beacon P1 02 02 11 J AIDE RWRD
+56464daf	Beacon P1 02 02 24 (2 slabs, end)	end	
+b9d03551	Beacon sequence - P1 02 02 24 (2 slabs, end) finished	end	
+7b0ecd28	Beacon start Step28 B23 and block on right slab => left slab beacon start	start, left, right	Beacon start Step28 B23
+a7efd9b8	Beacon Step02 - Waiting - airlock01-02, before staircase	before	Beacon Step02 Waiting airlock01-02
+f1241ad2	Beacon Step04 - Waiting - airlock01-02, at top of staircase (sequence wait)		
+1ba3d605	Beacon Step04 B02 - Waiting - airlock01-02, before sect02	before	
+106c1c68	Beacon Step04 B03 - Waiting - before fork	before	
+86e2922e	Beacon Step04 B04 - P1 02 02 04 J HELP - after fork	after	Beacon Step04 B04 P1 02 02 04 J
+eb257bed	Beacon Step04 B05 - Waiting - before simple jump	before	
+7acafe21	Beacon Step07 - Waiting / P1 02 02 09 J HELP (double jump, part05)		
+3d7ae8a4	Beacon Step08 B01 - Waiting - after double jump	after	Beacon Step08 B01
+ca89a3d7	Beacon Step10 - Waiting - after length jump	after	Beacon Step10
+1ab7463f	Beacon Step10 B01 - Waiting - after long jump	after	Beacon Step10 B01
+c93627af	Beacon Step13 - P1 02 02 14 J HELP RWRD (void jump, failure)		
+e27a0f6c	Beacon Step18 B05 - P1 02 02 20 (bar, descent01)	descent	
+7b5c0ffd	Beacon Step18 B05 - P1 02 02 20 (bar, descent02)	descent	
+50011248	Beacon Step18 B05 - Waiting - bar, after explanation descent01	after, descent	
+6233e5d6	Beacon Step18 B05 - Waiting - bar, after explanation descent02	after, descent	
+8d4deea5	Beacon Step19 B06 - P1 02 02 22 (bar, end02)	end	
+e0f05111	Beacon Step20 B07- Waiting - after grass blade	after	Beacon Step20 B07
+750ec560	Beacon Step23 B09 - P1 02 02 24 (2 slabs, end)	end	
+cb5ba21e	Beacon trigger P1 02 02 22 (bar, end02)	end	
+75e3bf5d	Before dead end timer activation	activation, end, Before, timer	Dead end timer activation
+0a20f1ea	Behind final bétamèche passage, stop bales music	stop, music	
+5942dd1b	Bet leader secret passage speech start	start	
+9d7548e9	Beta comes near slab - Arthur stuck at end of climbing PF (Cbis->Cter)	end	
+449061aa	Beta comes near slab - Arthur stuck at bar (B->Bbis)		
+f3be1edb	Beta leaves slab - Arthur stuck at end of climbing PF (Cter->Cbis)	end, leaves	
+2442e6d4	Beta leaves slab - Arthur stuck at bar (Bbis->B)	leaves	
+b4762766	Beta or Sele unlocks climbing evolution - scene Start	Start	
+3fd5b650	Beta Sele go near entrance - Arthur stuck at bar (Bter->B)	entrance	
+94ae5e10	Beta Evo Beam scene Start Timer	Start, Timer	Beta Evo Beam scene start
+3bb43abf	Betameche finished its 1st line => E04	finished	Betameche 1st line => E04
+e00f38e5	Betameche start Step256b - sélénia or betameche enters ticket window	start, enters	Betameche start Step256b
+23b0b80a	Bottom block is handled - Increment Puzzle music progression Counter	music	
+01c5e5e4	Bottom elevator Slab group called -> scene start: bottom elevator departure	start	Bottom elevator departure
+3f4d5e22	Bétamoul takes off -> camera beacon activation	off, activation, camera	Bétamoul takes off, beacon on
+78c98cbd	Bétamoul takes off -> detection boxes activation	off, activation	
+9517a1e4	Bétamèche activator deactivated and door open and hero caught by tongue	deactivated, activator, open	
+ef3b0c92	Bétamèche activator deactivated and door open and hero not caught by tongue	not, deactivated, activator, open	
+4ae5f308	Bétamèche in place for rest of double jump tutorial		
+f3e17733	Bétamèche in place for single jump explanation		
+ce047d50	Bétamèche in place for void jump tutorial		
+881001af	Bétamèche is in place for void jump tutorial		
+410c4d70	Bétamèche will get in place for rest of double jump explanation		
+6267bd3a	Bétamèche will get in place for single jump explanation		
+41a4ed9d	Bétamèche will get in place for void jump tutorial		
+f108f681	Cam Mini PO 02 Deactivation Timer	Deactivation, Timer	Cam Mini PO 02 timer
+67c112fa	Cam Reeward Mini PO 01 activation	activation	Cam Reward Mini PO 01
+c292dca9	Camera beacon activated -> timer start	activated, start, timer, Camera	Camera beacon activates timer
+846efdac	Camera sector->relay mirror 1 activation	activation, Camera	Camera sector→relay mirror 1
+72f18d61	Camera safety respawn behind mosquito / bridge closed	closed, Camera, safety	
+2ebbeac8	Camera safety respawn behind mosquito / bridge open	open, Camera, safety	
+eb632f45	Centipede camera sector activation	activation, camera	Centipede sector activation
+32b78d1e	Chained beacon - ground scolo - betameche		
+a3bf8646	Chained beacon - Waiting / P1 02 02 09 J AIDE (double jump, part05)		
+1dd91228	Scene end Step43 - HP refill - egg sacks not picked up	not, end	
+865d3a3f	Scene start Step41 - door with 2 dummies opening	opening, start	
+7609b924	Scene Start: 1st totem door opening	opening, Start	Start 1st totem door
+2d833f76	Scene Start: Totem slab grate opening	opening, Start	Start totem slab grate
+d244bffc	Scene Start: door opening toward S03	opening, Start	Start door to S03
+7ec9f467	Climbing camera beacon activation	activation, camera	Climbing beacon activate
+e8783e16	Climbing phase entry: switch forbidden	entry	
+52bbc5dd	Climbing slab activated / slow swap scene already started	activated, started, slow	
+cb96770d	Climbing slab activated / slow swap scene not started	not, activated, started, slow	
+46e64f31	Cocc Music and Jingle Start on sliding bridge opening	opening, Start, Jingle, Music	Cocc music, bridge open
+059d98aa	Counter attack Evolution - Jingle OUT Start	Start, attack, Jingle	Counter Evo jingle OUT start
+fe6c8978	CP Mogoth 02 activation floor grab	activation	CP Mogoth 02 floor grab
+61bd0496	Current seq number (-1: not active, 0: movement seq)?	not	Seq number (-1 inactive, 0 move)
+e7dd4a80	D Validation module Arthur reaches end of climbing (Block 01 not unlocked)	not, end	
+b251dd39	Danger Jingle Start, bétameche falling	Start, falling, Jingle	Danger jingle, bétameche fall
+e664a168	Darkos zf collapse scene start Timer - Restart	start, Timer	
+b6a63090	Dbis Validation module Arthur reaches end of climbing (Block 01 unlocked - Beta at bottom)	end	
+e4cdaff6	Deactivation - Bales music management Dom, puzzle End Jingle start	Deactivation, start, End, Jingle, music	Deact Bales music, puzzle end jingle
+e672b1a7	DEBUG - Flying Séide scene Start (disabled)	disabled, Start	DEBUG Flying Séide start
+510e223a	DEBUG Brute Defeated Video Start (5 sec after fight start)	Start, after	
+9413368f	Delay before Sélénia Evo video start	start, before	Delay before Sélénia Evo video
+b7f887ab	Distance S01 cage zone Anchor->Squad S01 Squad Tracker		
+1f56a38a	Distance S02 cage Anchor->Squad S02 Squad Tracker		
+7fceb9c2	Distance S06 cage Anchor->Squad S06 Squad Tracker		
+0fc9bc67	DOM Block Fall Tracker Manager Activation	Activation, Fall	DOM Block Fall Tracker Manager
+e70a94e8	DOM Deactivation (GT Etages reactivation)	Deactivation, reactivation	DOM Deactivation GT Etages
+0a661cda	DOM Final Receptacle - Stairs Opening	Opening	DOM Final Receptacle Stairs
+89b833cc	DOM Floor Tracker Manager Beacons Activation	Activation	DOM Floor Tracker Beacons
+c418a613	DOM Push obstacle Left entrance zone	entrance, Left	DOM Push Obstacle Left Zone
+1ebde77d	DOM Switch to Hero on Slab (NO longer used)	NO longer	Dom Switch Hero on Slab
+f30da863	Dom step922e - arthur just before slab	before	Step922e Arthur Slab
+cc8a1840	Door - exit totem, entry airlock01-02	entry, exit	Door exit totem, airlock 01-02
+dceca2cf	Door opening Jingle Start, puzzle finished	opening, Start, finished, Jingle	Door jingle start puzzle done
+aa503c49	Door Opening music stop Timer Start	Opening, Start, stop, Timer, music	Door music stop timer start
+7efde7f3	Double jump 01 succeeded, start P1 02 02 11 (long jump)	start	
+0dee7b57	Double jump 02 succeeded, start P1 02 02 11 (long jump)	start	
+631fc43f	Dter Validation module Arthur reaches end of climbing (Block 01 unlocked - Beta at top near slab)	end	
+83842ab2	E03 - block02 fallen, waiting for arthur to leave block02 zone	fallen	
+0eeb7947	E05 - Bar activated, Arthur on ground, start P1 02 02 22 (bar, end)	activated, start, end	
+a4af94f6	Egg Sac grate opening Jingle Start	opening, Start, Jingle	Egg Sac grate opening
+e3ffae4a	End of Arthur Evo scene - Inputs restored	End	
+a26ce978	End of beacon B18 -> start detector activation P1 02 03 02 J (PO block)	activation, start, End, detector	
+f12d8335	End of Bridges opening scene - Cage Timer Restart	opening, End, Timer	
+25f998e8	End of scene Push obstacle falls - cage timer restart	End, falls, timer	
+a8b05f11	End of scene Step41 - door with 2 dummies opening	opening, End	
+0d581fec	End of scene 901 update inputs and start 901 B	start, End, B	
+243da012	End of Exploding staircase scene GT reactivation	reactivation, End	
+754d7441	End of Fight Start scene (With Flyers Behind Hero) Disabled	Disabled, Start, End	
+76bd18eb	End of fight tracker manager activation if fight not over	not, activation, End	
+e6415119	End of Grate opening scene Arthur Leader	opening, End	End grate scene Arthur leader
+fd132375	End of Grate opening scene Betameche Leader	opening, End	End grate scene Betameche leader
+fabcf258	End of Grate opening scene Selenia Leader	opening, End	End grate scene Selenia leader
+1565ab70	End of Normal anti respawn door opening	opening, End, Normal	End normal anti respawn door
+348ceb1c	End of Restart scene - Waiting Trackers Safety	End, Safety	End Restart waiting trackers
+9dfc9625	End of Selenia puzzle, Jingle start	start, End, Jingle	End Selenia puzzle jingle
+33ea1a1b	End of Sentinel Death scene-Moustik Controls Reactivation	Reactivation, End	
+5e12d9c2	End of Step 184 - Beacon Cam Deactivation	Deactivation, End	End Step 184 Beacon Cam
+b95fcaf7	End of Timer - Flying Séide scene Domain Activation	Activation, End, Timer	End Timer Flying Séide domain
+34903ab9	End of Timer scene Start (Evo beam betameche)	Start, End, Timer	End Timer Evo beam betameche
+0acac40a	End Step935a - grate closes / start Step935b - how to open grate	open, closes, start, End	
+bdc6a5c3	Entrance Big Block No Path Portal deactivation	deactivation, Entrance	
+64e34035	Entrance Big Block No Path Portal Management	Entrance	
+1bb9f30f	Entrance Big Block No Path Portal Reactivation	Reactivation, Entrance	
+6918eafc	Evo Beam 2 Sele - Jingle OUT Start	Start, Jingle	Evo Beam 2 Sele Jingle OUT
+d655d932	Evo selenia combo finish safety	finish, safety	Evo selenia combo finish
+fd9cb906	Evo Arthur - Timer End - Fight Start	Start, End, Timer	Evo Arthur timer fight
+e01b9554	Evo Beta Multishoot - Jingle OUT Start	Start, Jingle	Evo beta multishoot jingle
+68b024fc	Evo Beta Multishoot - Timer End - scene Start	Start, End, Timer	
+c8a0bc0f	Evo Beta Multishoot - Timer Start	Start, Timer	Evo beta multishoot timer
+b56d25e8	Evo Flip Arthur - Jingle OUT Start	Start, Jingle	Evo flip Arthur jingle
+009042a7	Evo Selenia Finish - Jingle OUT Start	Start, Finish, Jingle	Evo Selenia finish jingle
+aea9652f	Evolution Arthur Finish on Far Attack	Finish, Attack	Evolution Arthur far finish
+9883a857	Evolution Beam1 Selenia - Music OUT Start	Start, Music	Evolution Beam1 Selenia music
+8d5a0cce	Evolution Beam1 Selenia - Timer End - scene Start	Start, End, Timer	
+97192dde	Evolution Betameche - Timer End - scene Start	Start, End, Timer	
+27039fd7	Fight door / cage Main 02 1st key A	A	
+42fcded1	Fight end Jingle Start, Stop Fight music	Start, Stop, end, Jingle, music	Fight end jingle start
+be6d1483	Fight End Start, treasure really isn't far now	isn't, Start, End	Fight end start treasure near
+e6c1e9f5	Fight Music Start (Without flying)	Without, Start, Music	Fight music start
+cca258d3	First Mirror Inputs Reactivation - Betameche Tracker Call if on mirror	Reactivation	
+21851dd3	First Mirror Inputs Reactivation - Selenia Tracker Call	Reactivation	
+56086d8e	Footbridge Camera Sectors deactivation	deactivation, Camera	
+e73e4ed2	Footbridge GT beacon activation	activation	Footbridge GT Beacon
+1ff76a25	Fork camera beacon deactivation	deactivation, camera	Fork Camera Beacon
+2159f783	Grate opening Fight Start Jingle Start	opening, Start, Jingle	Grate Opening Fight Jingle
+831db022	GT foot outbound pollen Off / Timer End	Off, End, Timer	
+5967c8e8	GT foot outbound pollen Off / Timer On	Off, Timer	
+14bb6f58	Heroes approach Mul-mul secret passage		
+5f2ba530	Heroes enter cavern ->Bétamèche hint start	start, enter	
+14b98126	Heroes in place - > Climb camera sectors deactivation	deactivation, camera	
+842a9ceb	Heroes move away from Mul-mul secret passage		
+ae353db6	Heroes no longer behind sentinel outbound	no longer	
+ba85c52f	Heroes no longer behind sentinel return	no longer	
+1abd62e6	Horizontal pass block camera sectors	camera	
+f9d78410	Incoming light ray Adjustable mirror Arthur		
+fdf2e91e	Informer MM activation place entrance Z02	activation, entrance	
+d28c2277	Intermediate Jingle Start, mirrors activation	activation, Start, Jingle	
+f12dcad8	Jingle Start, On road to necro (1st bars activation)	activation, Start, Jingle	Jingle, road to necro 1st bars
+bcfa9463	Jingle Start, On road to necro (Fight End)	Start, End, Jingle	Jingle start, road to necro
+4320f14b	Jingle Start, Selenia puts out fire	Start, Jingle	Jingle, Selenia puts out fire
+8e33f688	Jingle Start, Scolo charges again	Start, Jingle	Jingle, Scolo charges again
+16101294	Jingle Start, Séides smash house	Start, Jingle	Jingle, Séides smash house
+88a3ed43	Last Key Respawn - Other enemies Pulled Back		
+284a83f2	Last slate shatter Jingle Start, Ambience change	Start, Jingle	
+9feaec52	Leader activates PF portal for left path thorns	activates, left	Leader PF portal left thorns
+907db8ec	Leader activates PF portal for right path thorns	activates, right	Leader PF portal right thorns
+a019dada	Leader starts sliding -> tracker will go to beacon, oh yes it will...	starts	Leader slides to beacon
+c74f78b9	MES - Failed to catch second springboard		
+d57cf3bb	Middle block climbs first step - Increment Puzzle music progression Counter	music	
+ca6f5a62	Minimoy letter 05 deactivation if mulmul place not empty	not, deactivation	
+d5ea153c	Mirror relay scene Start Séides Arrival	Start	Mirror relay Séides arrive
+adf0c51b	MM info exit Z01 Start - Place Emptied - Permanent Deactivation	Deactivation, Start, exit	MM info Z01 exit empty, deact
+47828d14	MM info exit Z01 Start - Place Not Empty	Not, Start, exit	MM info Z01 exit not empty
+e4e24cc9	MM info exit Z07 Start - Place emptied - MM Deactivation	Deactivation, Start, exit	MM info Z07 exit empty, deact
+dbe1b47c	MM info exit Z07 Start - Place not emptied	not, Start, exit	MM info Z07 exit not empty
+0942fa5e	MM info exit Z08 Start - Place Empty - Deactivation	Deactivation, Start, exit	MM info Z08 exit empty, deact
+d4cbbe04	MM info exit Z08 Start - Place Not Empty	Not, Start, exit	MM info Z08 exit not empty
+c3fac8c5	MM info exit Z06 Detector Reactivation	Reactivation, exit, Detector	MM info Z06 detector reactiv
+66b749bb	MM info exit Z08 Detector Reactivation	Reactivation, exit, Detector	MM info Z08 detector reactiv
+82f205b1	Mogoth safety if we fall when we're not going there...	not, fall, safety	Mogoth safety if fall wrong path
+66ffb82f	Mousitk disappears altitude 2th padlock	disappears	Mousitk disp alt 2 padlock
+10e905ba	Mousitk disappears altitude 3th padlock	disappears	Mousitk disp alt 3 padlock
+094d35b3	Mousitk disappears altitude B 2th padlock	disappears	Mousitk disp alt B 2 padlock
+15f39628	Mousitk disappears altitude C 2th padlock	disappears	Mousitk disp alt C 2 padlock
+3e6bb976	Mousitk disappears altitude C 3th padlock	disappears	Mousitk disp alt C 3 padlock
+e634241b	Mousitk disappears altitude D 3th padlock	disappears	Mousitk disp alt D 3 padlock
+0128a40c	Moustik disappearance on Step End	End, disappearance	Moustik disp on step end
+19c083cf	Moustik Music Start (includes Sentinels Insertion Jingle)	Start, Jingle, Music	Moustik music start, sentinels
+6e37465c	Mul mul door scene end - Inputs reactivation	reactivation, end	Mul mul door scene end
+1629a4ce	Mul-Mul Zone L05 bridge 2nd totem (2)		
+7b3f1a13	Mul-Mul Zone L05 right 1st totem (6)	right	
+10cf8de2	MulMul info Exit Place Z11 Start - Place emptied - Deactivation	Deactivation, Start, Exit	MulMul info exit Z11 start emptied
+4f468412	MulMul info Exit Place Z11 Start - Place not emptied	not, Start, Exit	
+df1c0a3b	MulMul info Exit Z03 Start - Place Completed - Permanent Deactivation	Deactivation, Start, Completed, Exit	MulMul info exit Z03 start completed
+aa449262	MulMul info Exit Z10 - Place completed - Permanent Deactivation	Deactivation, completed, Exit	MulMul info exit Z10 completed
+f0977f6e	MulMul info zone completed - Permanent Deactivation	Deactivation, completed	MulMul info zone completed
+edf8e36a	MulMul Informer exit activation - Place completed - Permanent Deactivation	Deactivation, activation, completed, exit	MulMul informer exit completed
+a7bfa09c	MulMul Informer exit activation - Place not completed	not, activation, completed, exit	MulMul informer exit not completed
+12bcfb4c	MulMul Zone L04S01 Before Tunnel (13)	Before	
+b98aedce	MulMul Zone L04S06 MulMul Factory (19)		
+cee56e97	MulMul Zone L04S09 Behind Palace (17)		
+34a6e22a	MulMul Zone L04S10 Front Palace (13)		
+86d84ef9	MulMul Zone L05 End of Climbing (9)	End	
+9689a2c5	MulMul Zone L05 Push Obstacle Course (4)		
+364c58d1	MuMul info Exit Place Z04 activation - Place Empty - Permanent Deactivation	Deactivation, activation, Exit	Mulmul Info Exit Z04 Deactivate
+232c0a1a	MuMul info Exit Place Z04 activation - Place Not Empty	Not, activation, Exit	MulMul Info Exit Z04 Not Empty
+b4b523b7	N02 S07 Spwn 1st mogoth dead-end 1	end	N02 S07 Spawn 1st Mogoth DE1
+0fb51bfd	MM Place empty - Mulmul info not yet played	not	MM Place Empty Mulmul Info
+78e7768b	N05 S03 Spwn 2nd totem - C - Arthur stuck (end of Climbing PF) - First Block not unlocked (Beta Sele entrance)	not, end, entrance	N05 S03 Spwn 2nd totem C
+9a26c84c	MM Place garden freed - MulMul info not yet played	not	MM Place garden freed
+f21561bf	MM Place falls freed (5) - MM info not yet played	not, falls	MM Place falls freed (5)
+c4415952	MM Place galleries freed (7) - MM info not yet played	not	MM Place galleries freed (7)
+b57ceb81	MM Place woodlice freed (8) - MM info not yet played	not	MM Place woodlice freed (8)
+f468289b	One of twin stones was visited (step 847 activation)	activation	Twin stone visited (step 847)
+fd8a498a	N09 M?? Mod S02 Video P5 04 xx 01 N SEQU		
+84c0d424	Necro Jingle Start at moustik passage (step 920)	Start, Jingle	Necro Jingle at moustik 920
+83714e60	New record player arm activations - back and forth	activations	Record arm back and forth
+aae78e3b	Normal Squad States Domain Reactivation	Reactivation, Normal	Squad States Domain Reactivation
+6df75470	Not all muls-muls are freed->heroes leave zone	Not	Muls freed → heroes leave
+2dd484f2	Nut - Slowdown near currant bush start	start	Nut slowdown currant bush
+78b3e335	P4 11 xx 01 N SEQU Start (sector entrance)	Start, entrance	P4 11 xx 01 N SEQU
+6ec0cda6	P4 13 xx 01 N SEQU Start (Betameche)	Start	P4 13 xx 01 N SEQU Betameche
+f8ac6a20	P5 02 xx N SEQU - Fight Start (Step 909)	Start	P5 02 xx N SEQU 909
+e99b6fb7	Pass-block camera sector activation	activation, camera	Pass-block camera sector
+d704604b	Pass-block loaded->Sélénia tracker call	loaded	
+7e102648	PFM minimoy descent, , puzzle end Jingle start	start, end, descent, Jingle	PFM Descent, Jingle Start
+01399465	PO arrives at X=18 - Entrance Big Block No Path Portal Deactivation	Deactivation, Entrance	
+44bc7c81	PO returns to X=17 - Entrance Big Block No Path Portal Reactivation	Reactivation, Entrance	
+98f15a7a	Pollen tutorial Spawn of 1st pollen ball		
+dd543c90	Praying mantis sequence activation - Mantis legs 02 & 03	activation	Mantis legs 02 03
+0aaea9fe	Progress Bar 02 Music Dom activation	activation, Music	Progress bar 02 music Dom
+e368cc2d	Progression music Start after moustic crash	Start, after, music	Progress music after crash
+bcc065f9	Progression music Start facing mosquito	Start, music	Progress music facing mosquito
+a90e5fd9	Progression music Start on Climbing Bar	Start, music	Progress music on bar
+9ea36ef6	Progression Music Start, Door opened by block	opened, Start, Music	Progress music door block
+dcbba330	Progression Start after Beta activator activation, 1st time	activator, Start, after	
+d3c23701	Progression Start after mulmul place opening video	opening, Start, after	Progress start after mulmul video
+9feadc3d	Progression Start, Staircase opening	opening, Start	Progression start, staircase
+e0924888	Push obstacle -Z cam activation	activation	Push obstacle -Z cam
+5f9019be	Push obstacle arrives between (-1,22) and (-4,22)		
+70ef275d	Push obstacle between (-5,22) and (-7,22)		
+16a89cd5	Push obstacle between (3,22) and (2,22)		
+2c334667	Push obstacle scene start Setup 02 arthur	start	Push obstacle scene 02 arthur
+614bcbbb	Push obstacle scene start Setup 02 betameche	start	Push obstacle scene 02 betameche
+ea5ba424	Push obstacle scene start Setup 02 selenia	start	Push obstacle scene 02 selenia
+7e3d47d0	Push obstacle falls scene start	start, falls	Push obstacle falls scene
+621a04e3	Put out fire with selenia scene start	start	Put out fire with selenia
+d069662b	Puzzle music detector activation	activation, detector, music	Puzzle music detector
+918f0b8a	Puzzle Music Start after Bar repair	Start, after, Music	Puzzle music after bar repair
+9e25bad2	Puzzle Music Start after Door block fall	Start, after, fall, Music	Puzzle music after door fall
+9868b80b	Puzzle Music Start after moving hidden block	Start, after, hidden, Music	Puzzle music start, block move
+958442e6	Pylon destruction scene start Timer	start, Timer	Pylon scene timer
+550556bb	Ray of light entering Adjustable mirror Bétamèche	entering	
+c656a9a7	Release climbing slab tracker, sector end	end	
+844d4187	Release climbing slab tracker, sector start	start	
+d05f0940	Respawn - Spider Position Update - After Fight	After	
+311cdf10	RESPAWN init door sect01->airlock01-02		
+30d88e63	Restart SP Mogoth01 ground start (Spawn twin stone 1)	start	
+7936cd91	Restart SP Mogoth02 ground start (Spawn twin stone 2)	start	
+f750584c	Restore inputs and climbing timers at end of cinematics	end	
+d63ea342	Room 5 slabs pass-block camera sector deactivation	deactivation, camera	
+585fd2fc	Step 816 - Arrival below wooden blocks zone (1st time)		
+17dd23fc	Step 829 - Arrival below wooden blocks zone (2nd time)		
+c259e90d	Start mosquito phase victory spline	Start	Mosquito phase victory spline
+0388dd52	SC Timer Attack tracker Start 01	Start, Attack, Timer	SC Timer Attack tracker 01
+d62acb6d	SCam activation to follow block 02 fall	activation, fall	SCam block 02 fall
+79270b92	SCam gamoul door opening closing activation	activation, opening, closing	SCam Gamoul door open
+a52f2c55	SCam gamoul door opening closing deactivation	deactivation, opening, closing	SCam Gamoul door close
+49cfd5a2	Second Padlock Open (Diff.-1 flyer arrival - but there are none left)	Open, left	
+69c5e0c9	Second padlock open - Timer start for Flying Key Arrival	open, start, Timer	Second Padlock Open Timer
+e421cbae	Second Right Counter (for deactivation)	deactivation, Right	Second Right Counter
+034943af	Secret passage no longer seen by camera	no longer, camera	Secret Passage Not Seen
+29648f17	Secret Passage Opening Safety (Return to Story mode)	Opening, Safety	Secret Passage Safety Return
+0d0291e9	Progression after MulMul Place 09 video	after	
+ace569c7	Progression after slab plugs explosion	after	
+a4592aae	Disenchanted Jingle, mogoths don't like water	Jingle	
+ec3734c7	Progression 3 heroes reunite with blocks		
+4c8c81b0	Sector 03/S03 DOM Climbing Grate Closing (Disabled)/Is active	Disabled, Closing	Sector 03/S03 DOM grate closing
+561cd64c	Sector 07/S07 Dom Squad Trackers/Is active		
+7433125d	Sector 09/S09 Slab 1 activation/Is active	activation	Sector 09/S09 Slab 1
+6209e700	Sector 09/S09 Slab 2 activation/Is active	activation	Sector 09/S09 Slab 2
+49e0daff	Sector 2 loaded - buddy teleport near flower	loaded, teleport	Sector 2 buddy teleport
+58f98c41	Sector 4 loaded - buddy teleport near flower	loaded, teleport	Sector 4 buddy teleport
+666dec4c	Sector Presentation Fight Start	Start	Sector Presentation Fight
+f6c2c08d	Sector04 loading end safety from airlock04-05	end, loading, safety	Sector04 safety airlock04-05
+b1d66cc2	Sector05 loading end safety from airlock04-05	end, loading, safety	Sector05 safety airlock04-05
+c1a0899d	Sector07 loading end safety from airlock11-07	end, loading, safety	Sector07 safety airlock11-07
+67b0eac3	Sector11 loading end safety from airlock11-07	end, loading, safety	Sector11 safety airlock11-07
+1aebe239	Seide door opening Jingle Start	opening, Start, Jingle	Seide door jingle Start
+96288498	Sequence end P1 02 02 09 J AIDE (double jump, part05)	end	
+49c46093	Sequencer Destruction ZF Metal Darkos 2		
+f14f746c	Sequencer S03 Flames to Extinguish 1st Catapult		
+d86a3590	Sequencer Tremor ZF Metal Darkos 2		
+b196b61f	Setup cut->direct activation of camera sectors	activation, camera	Setup Camera Sectors Direct
+fb44dfee	Slab activation / Increment counter	activation	Slab: increment counter
+ed8d3823	Slab deactivation / Decrement counter	deactivation	Slab: decrement counter
+3097f595	Slab activated or deactivated, hero grabbed by tongue	deactivated, activated	Slab: hero grabbed by tongue
+4b017aba	Slab activated or deactivated, hero not grabbed by tongue	not, deactivated, activated	Slab: hero not grabbed
+8f066d94	Slab B activation / Increment counter	activation	Slab B: increment counter
+a345d760	Slab B deactivation / Decrement counter	deactivation	Slab B: decrement counter
+fdda1709	Slab C activation / Increment counter	activation	Slab C: increment counter
+6be5c722	Slab C deactivation / Decrement counter	deactivation	Slab C: decrement counter
+61a794f2	Slab cam sector activation (Step 906)	activation	Slab cam sector (Step 906)
+6fb7df8a	Slab group activation->Arthur tracker call	activation	Slab group: Arthur tracker
+fa3dfe22	Slab group deactivation -> scene interrupted: bottom elevator departure	deactivation	
+64f1dd89	Slab Plug Explosion Jingle Start	Start, Jingle	Slab plug explosion jingle
+4aa2cb62	Slab 01 > Slab 02 - Slab 01 > Slab 03		
+a90ee672	Slab 02 > Slab 01 - Slab 02 > Slab 03		
+1c8e7b69	Slab 03 > Slab 01 - Slab 03 > Slab 02		
+0622a8d0	Slate & pillar shatter Jingle Start	Start, Jingle	Slate pillar shatter jingle
+b57d4424	Sliding bridge opening Jingle Start	opening, Start, Jingle	Sliding bridge opening jingle
+24de6837	Sliding bridges closing scene timer Start	closing, Start, timer	Sliding bridges closing timer
+172cb437	Sliding bridges opening scene timer Start	opening, Start, timer	Sliding bridges opening timer
+a2731306	Sliding bridge opening video (Fight End)	opening, End	Sliding bridge opening video
+16bc4bb6	SP Before debris rain Betameche	Before	SP debris rain Betameche
+d1a96869	SP Mogoth01 ground start activation (Spawn twin stone 1)	activation, start	
+2b3e865f	SP Mogoth02 ground start activation (Spawn twin stone 2)	activation, start	
+1fb2eb05	SpawnPoint Arthur in front of Betamoul activation - Timer end	activation, end, Timer	Spawn Arthur Betamoul end
+c53d7de1	SpawnPoint Arthur in front of Betamoul activation - Timer start	activation, start, Timer	Spawn Arthur Betamoul start
+1550c807	Spline 00 - Enemies: Despawn Squad call reinforcement	Despawn	Spline 00: Enemies spawn
+50af7321	Spline 01A - Camera: Frontal before descent	before, descent, Camera	Spline 01A Camera frontal descent
+08c251ef	Spline 01A - Camera: Peri left before turn around plant	before, left, Camera	Spline 01A Camera peri left plant
+c75545e1	Spline 01A - Camera: Peri right before wall	before, right, Camera	Spline 01A Camera peri right wall
+e93c66da	Spline 01A - Camera: Rear before turn around plant	before, Camera	Spline 01A Camera rear plant
+3142dbb4	Spline 01A - Speed: normal after maneuver	after, normal	
+e5b99615	Spline 01A - Speed: Normal after overtaking	after, Normal	
+dba2bf2e	Spline 01A - Speed: Very fast phase start	start, fast, Very	Spline 01A Speed very fast phase
+5e17a8e3	Spline 01A - Speed: Very slow before wall	before, slow, Very	Spline 01A Speed very slow wall
+ba4070bc	Spline 01B - Camera: Peri left before wall	before, left, Camera	Spline 01B Camera peri left wall
+befd4502	Spline 01B - Speed: Normal after wall	after, Normal	Spline 01B Speed normal
+03b53890	Spline 01B - Speed: Very slow before descent	before, descent, slow, Very	Spline 01B Speed very slow
+da33a2ee	Spline 02A - Camera: Frontal before dodge	before, Camera	Spline 02A Camera frontal
+5081b6ec	Spline 02A - Camera: Interface deactivation	deactivation, Camera	Spline 02A Camera interface
+eeb5fef2	Spline 02A - Camera: peri left before dodge	before, left, Camera	Spline 02A Camera peri left
+95177aa6	Spline 02A - Camera: peri right after dodge	after, right, Camera	Spline 02A Camera peri right
+d6b4cdde	Spline 02A - Camera: peri right attack 1	attack, right, Camera	Spline 02A Camera peri right 1
+75d63408	Spline 02A - Camera: peri right chase start	start, right, Camera	
+7126afb9	Spline 02A - Camera: rear after dodge	after, Camera	Spline 02A Camera rear
+47daa282	Spline 02A - Camera: Rear chase start	start, Camera	Spline 02A Camera rear chase
+280267bd	Spline 02A - Speed: normal before left assault	before, left, normal	Spline 02A Speed normal left assault
+b2b078b8	Spline 02A - Speed: normal mid left assault	left, normal	Spline 02A Speed normal mid assault
+9f8d22bc	Spline 02A - Speed: very fast chase start	start, fast, very	Spline 02A Speed fast chase start
+b76e9d56	Spline 02A - Speed: very slow before left assault	before, left, slow, very	Spline 02A Speed slow left assault
+d0d514d6	Spline 02A - Speed: very very fast chase start	start, fast, very	
+1eb82e2d	Spline 02B - Camera: Frontal before dodge	before, Camera	Spline 02B Camera frontal dodge
+9a4b529f	Spline 02B - Camera: Peri right before dodge	before, right, Camera	Spline 02B Camera peri right dodge
+f515d0e5	Spline 02B - Camera: Rear after gnome	after, Camera	Spline 02B Camera rear gnome
+3a24b86b	Spline 02C - Camera: Frontal after turn	after, Camera	Spline 02C: Frontal after turn
+c93fa766	Spline 02C - Camera: Frontal around gnome	Camera	Spline 02C frontal at gnome
+f75690c2	Spline 02C - Camera: frontal return to station	Camera	Spline 02C: Frontal to station
+e3a7b8f7	Spline 02C - Camera: peri left around gnome	left, Camera	Spline 02C peri left at gnome
+c6043a2b	Spline 02C - Camera: peri left around gnome 2	left, Camera	Spline 02C peri left gnome 2
+c068341a	Spline 02C - Camera: peri right after gnome	after, right, Camera	Spline 02C peri right after gnome
+f411a1c0	Spline 02C - Camera: Peri right after spawn	after, right, Camera	Spline 02C peri right after spawn
+1a65d80d	Spline 02C - Camera: Peri right after turn	after, right, Camera	Spline 02C peri right after turn
+d0aa5bd8	Spline 02C - Camera: Peri right attack	attack, right, Camera	Spline 02C: Peri right attack
+355ce0f1	Spline 02C - Camera: Peri right second spawn	right, Camera	Spline 02C peri right second spawn
+60ecc39a	Spline 02C - Camera: Peri right turn entrance	entrance, right, Camera	Spline 02C peri right turn entrance
+01c82346	Spline 02C - Camera: rear after gnome	after, Camera	Spline 02C: Rear after gnome
+25a54745	Spline 02C - Camera: rear after spawn	after, Camera	Spline 02C: Rear after spawn
+fad77453	Spline 02C - Camera: Rear for second spawn	Camera	Spline 02C rear at second spawn
+d7ef83cf	Spline 02C - Camera: Rear turn exit	exit, Camera	Spline 02C: Rear turn exit
+547feab9	Spline 02C - Enemies: Charge attack 01 Squad reinforcement Phase02	attack	
+494ca7b0	Spline 02C - Enemies: Charge attack 02 Squad reinforcement Phase02	attack	
+69a817bd	Spline 02C - Enemies: Charge attack Squad reinforcement Phase02	attack	
+84f20bd4	Spline 02C - Enemies: Charge spawn 01 Squad reinforcement Phase02		
+0a5d00b6	Spline 02C - Enemies: Charge spawn 02 Squad reinforcement Phase02		
+999d9510	Spline 02C - Enemies: Charge spawn Squad reinforcement Phase02		
+9ad22270	Spline 02C - Enemies: Clear out 01 Squad reinforcement charge Phase02		
+7fc90b62	Spline 02C - Enemies: Clear out 01 Squad reinforcement shooting Phase02		
+9110f800	Spline 02C - Enemies: Clear out 02 Squad reinforcement charge Phase02		
+a0d65c90	Spline 02C - Enemies: Clear out 02 Squad reinforcement shooting Phase02		
+cd2804e7	Spline 02C - Enemies: Despawn 01 Squad reinforcement Phase02	Despawn	
+d4f8b4f8	Spline 02C - Enemies: Despawn 02 Squad reinforcement Phase02	Despawn	
+8bb48331	Spline 02C - Enemies: Despawn 03 Squad reinforcement Phase02	Despawn	
+25320362	Spline 02C - Enemies: Despawn 04 Squad reinforcement Phase02	Despawn	
+8da5679f	Spline 02C - Enemies: Despawn Squad reinforcement Phase02	Despawn	
+40950077	Spline 02C - Enemies: Shooting attack 01 Squad reinforcement Phase02	attack	
+b568e28c	Spline 02C - Enemies: Shooting attack 02 Squad reinforcement Phase02	attack	
+1c71b9a2	Spline 02C - Enemies: Shooting attack Squad reinforcement Phase02	attack	
+2de84e79	Spline 02C - Enemies: Shooting spawn 01 Squad reinforcement Phase02		
+c21e114a	Spline 02C - Enemies: Shooting spawn 02 Squad reinforcement Phase02		
+d0430360	Spline 02C - Speed: very fast after gnome	after, fast, very	Spline 02C fast after gnome
+765f46b6	Spline 02C - Speed: very fast after fork	after, fast, very	Spline 02C fast after fork
+934d8eb0	Spline 02C - Speed: very fast before last dodge	before, fast, very	Spline 02C fast before last dodge
+98596379	Spline 02D - Speed: very fast start	start, fast, very	Spline 02D Speed very fast
+857d1b69	Spline 02D - Speed: very very fast start	start, fast, very	Spline 02D speed start
+5900f700	Spline 03A - Camera: Frontal before dive	before, Camera	Spline 03A camera frontal
+2d4e7014	Spline 03A - Camera: frontal before dive	before, Camera	Spline 03A camera frontal
+8b7f0de7	Spline 03A - Camera: Frontal before dive 2	before, Camera	Spline 03A camera frontal 2
+94b03b3b	Spline 03A - Camera: Peri left before wall	before, left, Camera	Spline 03A camera peri left
+cf0b9e51	Spline 03A - Camera: Rear after wall	after, Camera	Spline 03A camera rear
+5f441a26	Spline 03A - Interface Activation	Activation	Spline 03A interface
+1211ba48	Spline 03A - SP Phase moustik Activation	Activation	Spline 03A SP Phase moustik
+40712208	Spline 03A - Speed: Fast before going back down	before, Fast	Spline 03A speed fast back
+4c11700e	Spline 03A - Speed: Very fast at sequence start	start, fast, Very	Spline 03A speed fast start
+48e831f6	Spline 03A - Speed: Very slow before wall	before, slow, Very	Spline 03A speed slow before
+71553c98	Spline 03B - Camera: Frontal for descent	descent, Camera	Spline 03B camera frontal
+ceb28abd	Spline 03B - Camera: Peri left before climb	before, left, Camera	Spline 03B: Peri left climb
+54325355	Spline 03B - Camera: Peri left before wall	before, left, Camera	Spline 03B: Peri left wall
+b1e1b377	Spline 03B - Camera: Peri right before wall	before, right, Camera	Spline 03B: Peri right wall
+3301b99f	Spline 03B - Camera: Rear after wall	after, Camera	Spline 03B: Rear after wall
+22b33262	Squad Main - Leader Attack (Circling)	Attack	Squad Main: Leader circling
+c8c4b2e8	Squad Main - Leader Attack (no flyer)	Attack	Squad Main: Leader no flyer
+31cd837a	Squad Main - Leader Attack (with flyer)	Attack	Squad Main: Leader flyer
+3d40e054	Squad Main - Leader Attack -Red Eyes	Attack	Squad Main Leader Red Eyes
+ad4096fd	Squad Main - Leader Attack -Yellow Eyes	Attack	Squad Main Leader Yellow Eyes
+4aa12ac5	Squad Slab - Attacks bars (no flyer, two heroes on bars)	Attacks	Squad Slab Bars (no flyer)
+6bdd727e	Squad Slab - Second and Third Bars		
+2a7059c4	Squad Tracker - Tracker 01 Attack - Red Eyes	Attack	Squad Tracker 01 Red Eyes
+c7fcab34	Squad Tracker - Tracker 01 Attack - Yellow Eyes	Attack	Squad Tracker 01 Yellow Eyes
+2226419f	Squad Tracker - Tracker 02 Attack - Red Eyes	Attack	Squad Tracker 02 Red Eyes
+b1448a3c	Squad Tracker - Tracker 02 Attack - Yellow Eyes	Attack	Squad Tracker 02 Yellow Eyes
+82d8dc1d	Squad Tracker Domain Reactivation	Reactivation	Squad Tracker Domain
+0fef66dd	Squad Tracker Pull back (disabled)	disabled	Squad Tracker Pull Back
+d9edf99f	Stair pass-block camera sector activation	activation, camera	Stair Pass-Block Camera
+5db0ceee	Staircase exit Jingle Start, stop mirror music	Start, stop, exit, Jingle, music	Staircase Jingle Start
+1e42b249	Start beacon P1 02 02 22 (bar, end02)	Start, end	
+fc353e0b	Start beacon sélénia moves few meters toward arthur on scolo	Start	
+123631f2	Start P1 02 01 02 J AIDE (camera)	Start, camera	Start P1 02 01 02 J AIDE
+e91a167b	Start P1 02 02 11 (long jump, 02)	Start	
+7a97e25b	Start P1 03 xx 01 N SEQU (level end)	Start, end	Start P1 03 xx 01 N SEQU
+808763fc	Start Step253 - bee hitting dandelion	Start	
+0b1f09cc	Start Step254a - Arthur arrived at end of climb	Start, end	
+d7bcd2cf	Start Step254b - arthur on mushroom facing house	Start	
+22600501	Start Step255a - arthur next to beta door	Start	
+6b882426	Start Step256a - arthur in station ticket window	Start	
+d55bd166	Start Step263 - séide wall intro (P3 05 xx 01 N SEQU)	Start	
+9bfd3737	Start Step272 - Hedge-hopping bee	Start	
+51601fbf	Start Step44 - 01 pinpin, egg sac - stage 03	Start	
+339b266b	Start Step922e - arthur just before slab	Start, before	
+9c4693e7	Start Step923b - grandmother's footsteps	Start	
+a1d5651c	Start Step934 - MM after climbing	Start, after	Start Step934 MM climbing
+ec48a134	Start timer Step251a - arthur go climbing	Start, timer	
+7142538b	Start squad reinforcement Timer E->squad F	Start, Timer, F	Start squad E to F
+a937e99b	Start squad reinforcement Timer F->squad E	Start, Timer, E	Start squad F to E
+60e61e88	Startevent - left bee disappearance	Startevent, disappearance, left	Startevent left bee
+00031186	Startevent - right bee disappearance	Startevent, disappearance, right	Startevent right bee
+67c22504	Step 099 - chained beacons sector entrance	entrance	Step 099 chained beacons
+1233cdc6	Step 1009 -> 1012 - Climbing / Slab - Betameche		
+eddc6142	Step 124 - double totem door opening	opening	Step 124 Double totem door
+a2523d18	Step 125 - flowery plain entrance	entrance	Step 125 Flowery plain
+490e68f6	Step 336 - Heroes in front of three doors		
+02365e0b	Step 78 - airlock door opening S02 -> S03	opening	Step 78 Airlock door S02 S03
+bc52d541	Step 822b detection zone activation	activation	Step 822b detection zone
+7a55082c	Step 823 - leader grabs pashmi while help was started	started	Step 823 Leader grabs pashmi
+bd7550d0	Step 839 detection zone activation	activation	Step 839 detection zone
+17508129	Step 843 - Camera beacon activation	activation, Camera	Step 843 Camera beacon
+cf504f9b	Step 844 - Camera beacon activation	activation, Camera	Step 844 Camera beacon
+d4167c6f	Step 914 activation - Arthur leaves floor	activation, leaves	Step 914: Arthur leaves floor
+da958039	Step 914 activation - Arthur near cage	activation	Step 914: Arthur near cage
+9beb82ce	Step 914 activation - Beta leaves floor	activation, leaves	Step 914: Beta leaves floor
+48e3c476	Step 914 activation - Beta near cage	activation	Step 914 Beta near cage
+c1d4acca	Step 914 activation - Selenia leaves floor	activation, leaves	Step 914 Selenia leaves floor
+290e84a9	Step 914 activation - Selenia near cage	activation	Step 914 Selenia near cage
+5e220429	Step05 Single jump tutorial Start	Start	Step05 Single jump tutorial
+5770b073	Step11 - void jump tutorial start	start	Step11 Void jump tutorial
+744d19be	Step229a - slates intro / Step229b - slates intro, continued IG		
+e8f6fdcc	Step232 - 3rd stone destroyed, scolo end	end	Step232 3rd stone destroyed
+4cbcbaa6	Step242a - hide moustik, stop scene	stop, hide	Step242a Hide moustik
+87140884	Step244 - block marks cam beacon timer	timer	Step244 - block marks beacon
+caef2cee	Step251b - Arthur before ledges B 01 B 02 B	before, B	
+c959e0eb	Step265 - protection wall destruction start	start	Step265 Protection wall destruction
+e256d673	Step35 - Minimoy letter door opening	opening	Step35 Minimoy letter door
+d6d118f7	Step45 P1 03 xx 01 N SEQU (level end)	end	Step45 P1 03 xx 01 N SEQU
+a945090e	Step49a 5th esplosion next start	start	Step49a 5th esplosion next
+39bec8c9	Step935a - grate closes / Step935b - how to open grate	open, closes	
+3abb9e59	Step 156 Start (Brute Defeated)	Start	
+eb330f2a	Step 173 (Activated if evolution is picked up)	Activated	
+6748d408	Step 177 (Tempo button tutorial)		
+8ba35bbf	Step 184 This door must lead to station		
+2bd77b68	Step 184 D deactivation before Timer	deactivation, before, Timer	Step184B Block needed for bar
+2a4f2344	Step 195 We are currently hearing MulMuls		
+40fda6a9	Step 199 Code Exit compass event	Exit	
+7edfcb51	Step 201 Timer Start (Entrance Door Closing)	Closing, Start, Entrance, Timer	
+8dea1a51	Step 202 (First Adjustable Mirror)		
+a9178c53	Step 205 Activated if mirror lit	Activated	
+5919035b	Step 205 B (Disabled when mirror lit)	Disabled	Step205 Mirror lit activates
+8e07c938	Step 207 Timer Start (Fight over)	Start, Timer	
+ea09bc66	Step 210 Top and 211 (formerly lancement P3 01 07 01 N MECA)		
+e5f5e456	Step 210 Triggered near climbing		
+75636c1b	Step 211 After 210 Start (and Cam sector activation)	activation, Start, After	
+7de7cb57	Step 211 on reaching top Start (and Cam sectors activation)	activation, Start	
+89ba3d59	Step 49b arthur/betameche chained beacon deactivation	deactivation	
+ad81d342	Step 49b betameche/arthur chained beacon deactivation	deactivation	
+5b99df08	Step 49b betameche/selenia chained beacon deactivation	deactivation	
+7995f17f	Step 49b moustik hedge hop arthur timer start	start, timer	Step 49b Moustik hedge hop Arthur
+9153eebb	Step 49b moustik hedge hop betameche timer start	start, timer	Step 49b Moustik hedge hop Betameche
+95118920	Step 49b moustik hedge hop selenia timer start	start, timer	Step 49b Moustik hedge hop Selenia
+bf62c79b	Step 56 5th explosion next Arthur OK start	start	Step 56 5th explosion Arthur OK
+deecf6bc	Step 56 5th explosion next Betameche OK start	start	Step 56 5th explosion Betameche OK
+bac1e7d0	Step 56 5th explosion next scene start	start	Step 56 5th explosion scene
+986641cb	Step 56 5th explosion next Selenia OK start	start	Step 56 5th explosion Selenia OK
+3389d231	Step 71 moustik 1st shot scene Start	Start	Step 71 Moustik 1st shot scene
+676422c3	Step 903 (Moustik - Started on cam sector)	Started	Step 903 Moustik cam sector
+e91fe47b	Step 908 (Emergency Exit Neon activation)	activation, Exit	Step 908 Emergency Exit Neon
+b0a1ae77	Step 912 Start (Arthur near cage)	Start	Step 912 Arthur near cage
+bb4a6113	Step 912 B Start (Arthur far from cage)	Start	Step 912 B Arthur far cage
+01d9ee79	Step 914 (directions to reach cage) - activated after new path scene	activated, after	Step 914 directions to cage
+0a3d73b9	Stilt House Slowdown Music Start	Start, Music	Stilt House slowdown music
+99d768ea	Stop Beacon Step06 - Waiting - after single jump	Stop, after	Stop Beacon Step06 wait
+94c96355	Stop Fight Music C, Activate Fight D Dom	Activate, Stop, Music	Stop Fight Music C, Fight D Dom
+e3e565b4	Stop Fight Music, fight end Jingle start	start, Stop, end, Jingle, Music	Stop Fight Music, fight end Jingle
+4955fc50	Stop Fight Music, Sliding bridge Jingle start	start, Stop, Jingle, Music	Stop fight music, slide jingle
+29ccc1f5	Stop Jingle Start: Oh no door is closed	closed, Start, Stop, Jingle	Stop jingle: door closed
+462fd8aa	Stop Mogoth Music, ground ambience start	start, Stop, Music	
+2b10a935	Stop Music end Timer, if player enters bales zone	Stop, end, enters, Timer, Music	Stop music timer on bales zone
+7568e315	Stop Music sector 03 progression	Stop, Music	Stop sector 03 progression
+a47bd61e	Stop progression at sector entrance	Stop, entrance	Stop progression at sector
+7a054b34	Stop progression music door opening Timer	opening, Stop, Timer, music	Stop progression door timer
+cab06bdd	Stop Stilt house slowdown Music	Stop, Music	Stop Stilt house slowdown
+c0f45907	Stop out evo audio safety - timer	Stop, timer, safety	Stop out evo audio safety
+f516625e	Subdomain activation: Elevator down	activation	Subdomain: Elevator down
+7989e57d	Subdomain activation: Elevator up	activation	Subdomain: Elevator up
+caa2fd34	Subdomains deactivation (Uncaptured leader arrived near cage)	deactivation	
+5c963926	Switch to sélénia camera sector activation	activation, camera	Switch to sélénia camera
+bea2a551	Séide door opening Jingle Start	opening, Start, Jingle	Séide door jingle
+8c25fdba	Séide invasion spawn point activation	activation	Séide invasion spawn
+0e46f324	Séides disappearance at end of scene	end, disappearance	Séides disappear
+0ae240ad	Sélénia charges spin attack longer for stronger, extendable attack	attack	Sélénia long spin
+ca87f8ec	Sélénia has their sword and speeds up hits while going after enemy	after	Sélénia sword speed hits
+74754ef4	Sélénia start Step256b - sélénia or betameche enters ticket window	start, enters	Sélénia Step256b ticket
+c0c11d38	Sélénia tracker call start ( (slab off AND arthur before ledge01) OR (slab on AND arthur before ledge02) )	off, start, before	
+d5e3901d	Cage rises into air (first tier)		
+c08f66c2	Corvette is camera target at end of start video	start, end, camera	Corvette camera target end video
+6caa7b87	Krominos no longer threatens to fall on innocent tracker's face...	no longer, fall	Krominos no longer threatens tracker
+b5043923	Leader advances in cave -> trackers leave their beacon if still on it		
+379db4c4	Leader moves away from pollen ball spawner (sector start side)	start	
+bb67b19d	Leader no longer uses push obstacle	no longer	Leader stops push obstacle
+f062765b	Leader pushed branch and goes into woodlice's home -> SP Activation	Activation	
+9a3c0d53	Leader tries Stack at 2m but Tracker is missing		
+c4539232	Mogoth starts walking and balance is lost	starts	Mogoth walks, balance lost
+1a585673	Multi-use receptacle is activated/locked	activated	Multi-use receptacle locked
+4c088442	Multi-use receptacle is deactivated/unlocked	deactivated	Multi-use receptacle unlocked
+49175667	Single-use receptacle is activated/locked	activated	Single-use receptacle locked
+99b46465	Tracker must not stay below zeleeft if krominos is upstairs...	not	
+1d416028	Vertical pass block just ejected block		
+8d805e65	Vertical pass block just swallowed block		
+c5831515	Third padlock attempt Send Reinforcements		
+ccc66dec	Thorns bar GT beacon activation	activation	Thorns bar GT beacon
+b139eaad	Ticket window door opening Jingle Start	opening, Start, Jingle	Ticket window door jingle
+ee2c7a06	Timer end->descent subdomain activation	activation, end, descent, Timer	Timer end descent subdomain
+6fe3eea9	Timer Start before stopping Pashmi Music	Start, stopping, before, Timer, Music	Timer start Pashmi music stop
+84bee400	Timer Start for Sliding Bridge Closing	Closing, Start, Timer	Timer start sliding bridge
+fd0e0efe	Timer trigger Bales music end after door closing	closing, end, after, Timer, music	Timer trigger Bales music end
+ab5dbb6a	Timer FZone Deactivation Module Activation on escape and return	Deactivation, Activation, Timer	Timer FZone deactivation
+ea4aa2d4	Timer Second Mirror After Fight Lighting Domain Activation	Activation, After, Timer	Timer second mirror lighting
+7e700246	Timer step 49a 5th explosion 3sec	Timer	
+92d15849	Timer step 49b low flying mosquito2 10sec	Timer	
+e428b30d	Top block crosses grate - Increment Puzzle music progression Counter	music	Top block grate increment counter
+b73da21c	Totem 01 Jingle Start - 1st Block	Start, Jingle	Totem 01 jingle 1st block
+45fa5f25	Totem 01 Jingle Start - 2nd Block	Start, Jingle	Totem 01 jingle 2nd block
+6a7e85b0	Totem 01 Jingle Start - 3rd Block	Start, Jingle	Totem 01 jingle 3rd block
+8d530618	Totem 02 Jingle Start - 1st Block	Start, Jingle	Totem 02 jingle 1st block
+732e1602	Totem 02 Jingle Start - 2nd Block	Start, Jingle	Totem 02 jingle 2nd block
+7db2cb80	Totem 02 Jingle Start - 3rd Block	Start, Jingle	Totem 02 jingle 3rd block
+959781e0	Totem Jingle Start Management 01 - a	Start, Jingle	Totem jingle 01 a
+2ecff38b	Totem Jingle Start Management 01 - b	Start, Jingle	Totem jingle 01 b
+146439e9	Totem Jingle Start Management 01 - c	Start, Jingle	Totem jingle 01 c
+8df159ad	Totem Jingle Start Management 02 - a	Start, Jingle	Totem jingle 02 a
+8dfad2af	Totem Jingle Start Management 02 - b	Start, Jingle	Totem jingle 02 b
+df2143b7	Totem Jingle Start Management 02 - c	Start, Jingle	Totem jingle 02 c
+b5af2668	Totem slab Jingle Start, puzzle End	Start, End, Jingle	Totem slab jingle puzzle end
+e3e9ab8a	Toward spawner after sliding bridge	after	Toward spawner sliding bridge
+9f9e0236	Tracker teleport if leader is about to leave without it !!!	without, teleport	
+c7da4847	Trackers Staircase Fully Extended Entry PathFinding Opening	Opening, Entry	
+719b240e	Trackers Staircase Fully Retracted Exit PathFinding Closing	Closing, Exit	
+d7b11446	Trackers Staircase Starts Extending Exit Pathfinding Opening	Opening, Starts, Exit	
+2500c921	Trackers Staircase Starts Retracting Entry Pathfinding Closing	Closing, Starts, Entry	
+e10d4d3c	Treasure room - sliding bridges closing	closing	
+3f7312df	Treasure room - sliding bridges opening	opening	
+e8963425	Trio Reunited Progression Music Start after bridge opening	opening, Start, after, Music	
+000eca73	Trio reunited Progression Music Start after bridge opening	opening, Start, after, Music	
+4f04107c	Vertical pass block tracker manager activation	activation	
+315c5c54	Vibrations End after scene Timer	End, after, Timer	Vibrations end timer
+ba990155	Waiting beacon after big jump -> start next beacon	start, after	Waiting beacon after big jump
+1ad23715	Waiting for sector 02 loading to finish	finish, loading	Waiting sector 02 loading
+ec997582	Wall raised back->sequence start	start	Wall raised back sequence
+098ccada	Water drop explosion Jingle Start	Start, Jingle	Water drop explosion jingle
+b79268cc	We fell off mogoth Jingle Start	off, Start, Jingle	Fell off mogoth jingle
+7e0138d7	We found road to necro again Jingle Start	Start, Jingle	Found road to necro jingle
+083eb2f8	Zone mulmul L07 S04 Top stump back (17)		
+fa1dda59	Zone mulmul L07 S04 Top stump center (20)		
+d44fc919	Zone mulmul L07 S08 woodlouse cave (15)		
+6043fb89	Zone mulmul L09 Stunning Bar Left (15)	Left	
+eba67676	Zone mulmul L10S03 Arrival of spider (2)		
+07881b64	Zone mulmul L10S04 reserve left back (47)	left	
+e2b05986	Zone mulmul L10S04 reserve left front (21)	left	
+0f43871d	Zone mulmul L10S04 reserve left middle (45)	left	
+6ca40a2c	Zone mulmul L10S04 Secret Reserve Door (27)		
+2b866239	Zone mulmul L10S04 Secret Reserve Vine (41)		
+2c779dc7	Zone mulmul L13 Entrance of Necropolis (20)	Entrance	

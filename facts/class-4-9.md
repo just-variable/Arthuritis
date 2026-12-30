@@ -12,6 +12,8 @@ Status: decoded by Claude, 2026-12-27
 **Inference**
 - The blocks (2,12), (2,35) and (2,36) share the sounds and animations stored here. A push block in a new sector needs such a group.
 
+**Update 2026-12-29:** the editor makes such a group when it is needed: see [adding-blocks-and-bars.md](adding-blocks-and-bars.md).
+
 **Unknown**
 - The numbers.
 - Fields named `unk` in the layout, or named only by number.

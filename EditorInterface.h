@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+#include <tuple>
 
 #include <vector>
 #include "rwrenderer.h"
@@ -50,6 +52,7 @@ struct UISelection {
 	virtual bool hasTransform() { return false; }
 	virtual Matrix getTransform() { return Matrix::getIdentity(); }
 	virtual void setTransform(const Matrix &mat) {}
+	virtual float getRadius() { return 1.0f; }	// how far it reaches from its position
 	virtual void duplicate() {}
 	virtual bool remove() { return false; }
 	virtual void onSelected() {}
@@ -88,7 +91,7 @@ struct EditorInterface {
 	std::vector<uint32_t> selClones;
 	Vector3 selgeoPos = Vector3(0, 0, 0);
 	Camera camera = Camera(Vector3(2.0f, 11.0f, -7.0f), Vector3(-0.785f, 3.141f, 0.0f));
-	float _camspeed = 30.0f; // units per second
+	float _camspeed = 21.0f; // units per second
 	int levelNum = 0;
 
 	int framesInSecond = 0;
@@ -120,6 +123,13 @@ struct EditorInterface {
 	int selectedMarkerIndex = -1;
 	KWeakRef<CKHook> selectedHook; KWeakRef<CKGroup> selectedGroup; bool viewGroupInsteadOfHook = false;
 	int selectedEventSequence = 0;
+	// What the user just selected, in any window or in the 3D view: a hook, group, trigger or scene node. The shell reads and clears it
+	CKObject* picked = nullptr;
+	int levelLoads = 0;	// changes with every loaded level
+	int levelSaves = 0;
+	bool openLevel(int number, bool original = false);	// false if it does not exist
+	std::string saveQuestion() const;	// empty if saving does not need a question
+	const std::string& openedLevelText();	// "Level 3, your version (saved 29 Dec, 19:40)"
 	KWeakRef<CKTrigger> selectedTrigger;
 	bool jumpToHook = false, jumpToTrigger = false; // the window must show the selection, even while searching
 	int selectedShapeType = -1; size_t selectedShapeIndex = -1;
@@ -134,6 +144,20 @@ struct EditorInterface {
 	int numRayHits = 0;
 	std::vector<std::unique_ptr<UISelection>> rayHits;
 	UISelection *nearestRayHit = nullptr;
+	// Camera mode: an object that the user holds and takes along
+	struct Carry {
+		bool active = false, moving = false;
+		UISelection* selection = nullptr;
+		Vector3 startPosition, startOrientation;
+		Vector3 offset;			// from the camera: right, up, forward
+		float distance = 0.0f;	// where it should be
+		uint32_t lastTicks = 0;
+	} carry;
+	void selectBeacon(int sectorIndex, int klusterIndex, int handlerIndex, int beaconIndex);
+	bool walking = false;	// the shell moves the camera, on the floors of the level
+	bool isInCrosshair(const Vector3& point) const;
+	void startCarrying(UISelection* selection);
+	void carrySelection();
 	template <class T, class... Us> void select(Us ... args) {
 		rayHits = {std::make_unique<T>(*this, args...)};
 		nearestRayHit = &rayHits[0];
@@ -169,6 +193,9 @@ struct EditorInterface {
 	void goToTrigger(CKTrigger* trigger);
 	// Goes to the hook of a node, or of the nearest node above it. Returns false if there is none
 	bool goToHookOfNode(CKSceneNode* node);
+	CKSceneNode* mainNode(CKSceneNode* node);
+	CKHook* hookOfNode(CKSceneNode* node);	// of the node or the nearest one above it, or nullptr
+	void selectEverywhere(CKObject* object);	// in the 3D view and all windows, without opening any or reporting it as picked
 
 	// In Arthur, every sector contains rough copies of the places around it, which cover the real ones if both are shown
 	bool isSectorShown(int sector) const { return sector <= 0 || sector < (int)shownSectors.size() && shownSectors[sector]; }
@@ -178,8 +205,13 @@ struct EditorInterface {
 	int sectorOfNode(CKSceneNode* node);	// 0: shared by all sectors
 	void flyToSector(int sector);
 	void flyToNode(CKSceneNode* node);
+	// Plates and gates have grounds of their own, such as the barrier of a gate. They must follow the model
+	void moveHook(CKHook* hook, const Matrix& place);
+	void moveGroundsOfHook(CKHook* hook, const Matrix& before);	// after the node was moved. before: where it was
 
 private:
+	std::tuple<int, int, int> openedTextKey{ -1, -1, -1 };
+	std::string openedText;
 	void IGMain();
 	void IGLocaleEditor();
 	void checkNodeRayCollision(CKSceneNode *node, const Vector3 &rayDir, const Matrix &matrix);

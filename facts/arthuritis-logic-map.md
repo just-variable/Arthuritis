@@ -13,9 +13,16 @@ Second version, 2026-12-28. For looking only, editing still happens in the old w
 - "Large" gives the map nearly the whole window, "Fit" shows all of it.
 - 4 or more similar things are one box ("5 x Breakable object"). A + adds at most 6 boxes, the last one can be "12 more". A click opens such a box.
 - Main lines connect a box with the one it came out of. Other connections are thinner, and their text shows below the mouse.
+- **Pin:** the small pin in the corner of a box, or "Pin" in the details. Pinned things stay in every new map, until "Unpin all" or another level. Pinning itself moves nothing.
+- If a chain of at most 4 steps leads from a pinned thing to the new map, or back, the map shows it. With the plate of the gate pinned, a map of the door shows plate > rule > scene > rule > door.
+- If there are several chains, the one that starts farthest from the middle is used, because the shortest one skips the scene. Chains over things with more than 30 links, such as the heroes, are not used. They would connect everything with everything.
+- Pinned things without such a chain get their own row at the bottom.
+- "Fit" really shows the whole map, also if the texts get small. A new map stays readable instead.
 - Everything glides to its new place in about half a second.
 
 **Checked:** 3290 maps in all 14 levels, with random + and -: no crash, no overlapping boxes, at most 30 boxes. Changing levels works. Level 3 still saves the same 10 files as the old editor.
+
+**Pins, checked 2026-12-28:** about 120,000 random maps with 1 to 4 pins in the 13 levels with rules: no overlapping boxes, no pinned thing missing, at most 44 boxes.
 
 **What did not work (first version)**
 - Every click built a new map around the clicked box, so the user lost their place. Gliding alone would not have solved that.

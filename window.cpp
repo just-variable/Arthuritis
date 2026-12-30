@@ -20,6 +20,8 @@ static int igMouseIndex(int sdl) {
 	case SDL_BUTTON_LEFT: return 0;
 	case SDL_BUTTON_RIGHT: return 1;
 	case SDL_BUTTON_MIDDLE: return 2;
+	case SDL_BUTTON_X1: return 3;
+	case SDL_BUTTON_X2: return 4;
 	}
 	return -1;
 }
@@ -42,6 +44,7 @@ static ImGuiKey SdlToImGuiKey(SDL_Keycode code)
 		case SDLK_RETURN: return ImGuiKey_Enter;
 		case SDLK_ESCAPE: return ImGuiKey_Escape;
 		case SDLK_a: return ImGuiKey_A;
+		case SDLK_f: return ImGuiKey_F;
 		case SDLK_c: return ImGuiKey_C;
 		case SDLK_v: return ImGuiKey_V;
 		case SDLK_x: return ImGuiKey_X;

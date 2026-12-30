@@ -11,6 +11,8 @@ Status: decoded by Claude, 2026-12-27
 **Inference**
 - The slugs are a pool that is used when a surprise attack starts.
 
+**From the user, 2026-12-29:** the snails are hidden in the ground, often under orange moss, and come out after a few round-bashes. See [surprise snails](surprise-snails.md).
+
 **Unknown**
 - The settings.
 - Fields named `unk` in the layout, or named only by number.

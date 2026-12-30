@@ -1,5 +1,7 @@
 #pragma once
 
+#include <filesystem>
+
 #include <vector>
 #include <string>
 #include <map>
@@ -75,6 +77,10 @@ struct KEnvironment {
 	bool isXXL2Demo = false, isRemaster = false;
 
 	std::string gamePath, outGamePath;
+	std::string levelPath;	// folder the levels are read from, gamePath or outGamePath
+	int openedLevel = -1;
+	enum class LevelVersion { ORIGINAL, UNCHANGED_COPY, OWN };
+	LevelVersion openedVersion = LevelVersion::ORIGINAL;
 	std::vector<CKObject*> globalObjects;
 	kuuid gameManagerUuid;
 	std::map<kuuid, CKObject*> globalUuidMap;
@@ -110,6 +116,11 @@ struct KEnvironment {
 	void saveGameFile();
 	void loadLevel(int lvlNumber);
 	void saveLevel(int lvlNumber);
+	// The level in the output folder, if there is a complete one, otherwise the one of the input folder
+	bool openLevel(int lvlNumber, bool original = false);
+	bool hasOriginalLevel(int lvlNumber) const;	// and it is another file than the saved one
+	LevelVersion savedVersion(int lvlNumber) const;	// ORIGINAL if there is no saved one
+	std::filesystem::path levelFile(const std::string& folder, int lvlNumber) const;
 	bool loadSector(int strNumber, int lvlNumber);
 	void saveSector(int strNumber, int lvlNumber);
 	void prepareSavingMap();

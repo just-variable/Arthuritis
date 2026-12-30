@@ -1,6 +1,14 @@
 #pragma once
 
+#include "vecmat.h"
+
 #include <functional>
+
+struct CKBeaconKluster;
+struct CKHook;
+struct CKObject;
+struct CSGBranch;
+struct CKSceneNode;
 
 namespace EditorUI {
 	struct EditorInterface;
@@ -12,6 +20,11 @@ namespace EditorUI {
 		std::function<void()> groupEnd, separator;
 	};
 
+	struct CameraKeys {
+		Vector3 way;		// where the user wants to go, level
+		bool fast = false, spacePressed = false;
+	};
+
 	// Another program around the same editor, such as Arthuritis: it brings its own toolbar and windows.
 	// Without a shell, the editor is the classic XXL Editor.
 	struct EditorShell {
@@ -19,5 +32,18 @@ namespace EditorUI {
 		virtual const char* title() = 0;
 		virtual void toolbar(EditorInterface& ui, const ToolbarTools& tools) = 0;
 		virtual void windows(EditorInterface& ui) = 0;
+		// Moves the camera in another way than flying. Returns true if it did
+		virtual bool moveCamera(EditorInterface& ui, const CameraKeys& keys, float seconds) { return false; }
+		// A plate or gate was moved, with its grounds
+		virtual void hookMoved(EditorInterface& ui, CKHook* hook) {}
+		// The user pressed Delete on an object in the 3D view
+		virtual void removeAsked(EditorInterface& ui, CKHook* hook) {}
+		// The same for beacons. The shell knows more about their objects than the editor
+		virtual void removeBeaconAsked(EditorInterface& ui, CKBeaconKluster* kluster) {}
+		virtual void beaconCopied(EditorInterface& ui, CKBeaconKluster* kluster, int handlerIndex) {}
+		virtual void adjustCarriedBeacon(EditorInterface& ui, CKBeaconKluster* kluster, int handlerId, Matrix& place) {}
+		virtual CSGBranch* beaconModel(EditorInterface& ui, CKObject* handler) { return nullptr; }
+		// An object is carried: the shell can correct its place, for example put it on the floor
+		virtual void adjustCarried(EditorInterface& ui, CKSceneNode* node, Matrix& place) {}
 	};
 }

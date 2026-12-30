@@ -9,6 +9,8 @@ Status: decoded by Claude, 2026-12-27
 - The type number (0 to 4) always matches the group, named "Zone friable spawnable - type 1" to "type 5".
 - The first model is the whole platform, the second the broken one. In 318 of 324 objects the names end in "intact" and "stump", in the other 6 in "big" and "stump".
 
+**Known since 2026-12-29:** the models are brambles, small (3 m), large (6 m) and huge. They are placed by [markers](adding-ledges-and-markers.md).
+
 **Inference**
 - The box is where the player is detected.
 
