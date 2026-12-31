@@ -559,16 +559,21 @@ namespace {
 		CKSceneNode* effect(CNode* original)
 		{
 			CSGBranch* root = nullptr;
-			CKSceneNode* oldRoot = original->parent.get();
-			for (CKObject* object : kenv.levelObjects.getClassType(oldRoot->getClassFullID()).objects)
-				if (!root && shortOriginal(kenv, object) == shortOriginal(src, oldRoot)) root = object->dyncast<CSGBranch>();
-			if (!root || !root->child) return nullptr;
+			CKSceneNode* oldRoot = original->parent.get();	// none: the eyes of enemies, the game puts them on the head
+			if (oldRoot) {
+				for (CKObject* object : kenv.levelObjects.getClassType(oldRoot->getClassFullID()).objects)
+					if (!root && shortOriginal(kenv, object) == shortOriginal(src, oldRoot)) root = object->dyncast<CSGBranch>();
+				if (!root || !root->child) return nullptr;
+			}
 			CNode* copy = clone(original, -1);
 			nodes[original] = copy;
 			copy->child = nullptr;
 			copy->parent = root;
-			copy->next = root->child->next;
-			root->child->next = copy;
+			copy->next = nullptr;
+			if (root) {
+				copy->next = root->child->next;
+				root->child->next = copy;
+			}
 			copy->geometry = nullptr;
 			CKAnyGeometry* last = nullptr;
 			for (CKAnyGeometry* geo = original->geometry.get(); geo; geo = geo->nextGeo.get()) {
@@ -649,6 +654,7 @@ namespace {
 				auto& all = kenv.levelObjects.getClassType(shake->quake->getClassFullID()).objects;
 				shake->quake = all.empty() ? nullptr : all[0];
 			}
+			if (GameOG::CKArProjectileLink* link = foreign ? copy->dyncast<GameOG::CKArProjectileLink>() : nullptr) link->projectile = nullptr;	// flying pieces
 			giveName(kenv, copy, shortOriginal(src, original));
 			return copy;
 		}
@@ -661,7 +667,6 @@ namespace {
 			CKUnknown* raw = dynamic_cast<CKUnknown*>(copy);
 			const uint32_t type = copy->getClassFullID();
 			if (raw && type == (12 | 131 << 6) && raw->mem.size() == 10) raw->mem[4] = 0xFF;	// particles. A gate of the game has this too
-			if (raw && type == (12 | 120 << 6) && raw->mem.size() == 4) std::fill(raw->mem.begin(), raw->mem.end(), 0xFF);	// flying pieces: an empty link
 			return copy;
 		}
 
@@ -756,7 +761,7 @@ namespace {
 			const int place = src.getObjectSector(wave);
 			if (place < -1) return wave;
 			auto* source = src.getObjectList(place).getFirst<CKSoundDictionary>();
-			auto* target = kenv.sectorObjects[to].getFirst<CKSoundDictionary>();
+			auto* target = kenv.getObjectList(to).getFirst<CKSoundDictionary>();
 			if (!source) return nullptr;
 			auto known = [&](CKSoundDictionary* sounds) -> CKObject* {	// shared, or copied before
 				if (sounds)
@@ -2260,12 +2265,19 @@ namespace {
 		return nullptr;
 	}
 
-	const char *const SMALL_ENEMIES = "new_enemies_", *const BRUTES = "new_brutes_";
+	const char *const SMALL_ENEMIES = "new_enemies_", *const BRUTES = "new_brutes_", *const FLYING = "new_flying_";
 	const size_t ABILITIES = 59;	// place of the number in settings2 of an enemy
 	const uint8_t CARRY = 4;		// carries heroes to the cage
+	const uint8_t SHOOT = 0x40;		// an archer
+	const int ARCHER_SETTINGS[] = { 5, 6 };	// of the small enemies in level 2: shoots every 8.5 or every 4 seconds
+	const float ARCHER_RESPAWN = 4.0f;
+	const uint8_t FROM_ABOVE = 2 << 3;
+	const char *const ARCHERS = "new_archers_", *const ARROW = "new_arrow_";
 	const int SMALL = 0, BRUTE = 1;	// the pools of a new fight, the second one is not always there
 	const int BRUTE_SEQUENCE = 1;	// of moreLinks. 0 is the one for flying enemies
-	const char* const SEQUENCE_NAME = "new_brute_sequence_";
+	const int FLYING_SEQUENCE = 0;
+	const char* const SEQUENCE_NAMES[] = { "new_flying_sequence_", "new_brute_sequence_" };	// by their place in moreLinks
+	const char *const FLYING_READY = "new_flying_ready_", *const FLYING_EYE = "new_flying_eye_";
 	const int CAGE = 0, GATE = 1, MAIN_SQUAD = 2;	// links of a fight
 	const uint8_t KEY_CARRIER = 4;	// flag of a place where an enemy appears
 	const uint16_t NO_LIMIT = 0xFFFF;
@@ -2318,19 +2330,19 @@ namespace {
 		}
 	}
 
-	// The body: the level has one model for all, and a list of who uses it
-	CAnimatedClone* copyBody(Copier& copier, CAnimatedClone* original, CSGBranch* root)
+	size_t numberOfClone(CCloneManager* clones, CKObject* node)
+	{
+		size_t index = 0;
+		while (index < clones->_clones.size() && (CKObject*)clones->_clones[index].get() != node) ++index;
+		return index;
+	}
+
+	// The level has one model for all bodies or arrows of a kind, and a list of who uses it
+	bool joinClones(Copier& copier, CSGBranch* original, CSGBranch* copy)
 	{
 		CCloneManager *from = copier.src.levelObjects.getFirst<CCloneManager>(), *here = copier.kenv.levelObjects.getFirst<CCloneManager>();
-		size_t index = 0;
-		while (index < from->_clones.size() && (CKObject*)from->_clones[index].get() != original) ++index;
-		if (index == from->_clones.size()) return nullptr;
-		CAnimatedClone* copy = copier.clone(original, -1);
-		copier.nodes[original] = copy;
-		copy->parent = root;
-		copy->child = nullptr;
-		copy->next = root->child;
-		root->child = copy;
+		const size_t index = numberOfClone(from, original);
+		if (index == from->_clones.size()) return false;
 		RwTeam::Dong entry = from->_team.dongs[index];
 		auto bytes = [](RwTeamDictionary::Bing& model) {
 			BytesFile file;
@@ -2353,6 +2365,38 @@ namespace {
 		here->_team.dongs.push_back(std::move(entry));
 		here->flinfos.push_back(from->flinfos[index]);
 		here->_numClones = (uint32_t)here->_clones.size();
+		return true;
+	}
+
+	void leaveClones(KEnvironment& kenv, const std::set<CKObject*>& bodies)
+	{
+		CCloneManager* clones = kenv.levelObjects.getFirst<CCloneManager>();
+		std::set<uint32_t> models;
+		for (size_t i = clones->_clones.size(); i-- > 0;) {
+			if (!bodies.count(clones->_clones[i].get())) continue;
+			models.insert(clones->_team.dongs[i].bongs.begin(), clones->_team.dongs[i].bongs.end());
+			clones->_clones.erase(clones->_clones.begin() + i);
+			clones->_team.dongs.erase(clones->_team.dongs.begin() + i);
+			clones->flinfos.erase(clones->flinfos.begin() + i);
+		}
+		clones->_numClones = (uint32_t)clones->_clones.size();
+		// A model that nobody uses any more. New ones are at the end, so no other number changes
+		auto used = [&](uint32_t number) { return std::any_of(clones->_team.dongs.begin(), clones->_team.dongs.end(), [&](auto& entry) { return std::count(entry.bongs.begin(), entry.bongs.end(), number) != 0; }); };
+		for (auto it = models.rbegin(); it != models.rend(); ++it)
+			if (!used(*it) && *it + 1 == clones->_teamDict._bings.size()) clones->_teamDict._bings.pop_back();
+	}
+
+	CAnimatedClone* copyBody(Copier& copier, CAnimatedClone* original, CSGBranch* root)
+	{
+		CCloneManager* from = copier.src.levelObjects.getFirst<CCloneManager>();
+		if (numberOfClone(from, original) == from->_clones.size()) return nullptr;
+		CAnimatedClone* copy = copier.clone(original, -1);
+		copier.nodes[original] = copy;
+		copy->parent = root;
+		copy->child = nullptr;
+		copy->next = root->child;
+		root->child = copy;
+		joinClones(copier, original, copy);
 		const int to = copier.to;
 		copier.to = -1;
 		CKObject* old = original->ogBlender.get();
@@ -2397,6 +2441,52 @@ namespace {
 		return look;
 	}
 
+	CKObject* effectNamed(KEnvironment& kenv, const std::string& name)
+	{
+		for (CKObject* object : kenv.levelObjects.getClassType<CKHkArSoldier>().objects)
+			for (auto& effect : object->cast<CKHkArSoldier>()->effects)
+				if (effect && shortOriginal(kenv, effect.get()) == name) return effect.get();
+		return nullptr;
+	}
+
+	std::vector<CKObject*> addedFlyingEffects(KEnvironment& kenv, const char* kind)
+	{
+		std::vector<CKObject*> found;
+		for (CKObject* object : kenv.levelObjects.getClassType<CParticlesNodeFx>().objects)
+			if (std::string_view(kenv.getObjectName(object)).starts_with(kind)) found.push_back(object);
+		return found;
+	}
+
+	// Ready: only flying seides have it, one for all. It shows that their button sequence can begin
+	CKObject* flyingEffect(Copier& copier, CKObject* original, const char* kind)
+	{
+		const auto here = addedFlyingEffects(copier.kenv, kind);
+		if (kind == FLYING_READY && !here.empty()) return here[0];
+		CKSceneNode* node = original->dyncast<CKSceneNode>();
+		if (!node || !simpleEffect(node)) return nullptr;
+		CKSceneNode* copy = copier.effect(node->cast<CNode>());
+		if (!copy) return nullptr;
+		for (CKAnyGeometry *from = node->cast<CNode>()->geometry.get(), *to = copy->cast<CNode>()->geometry.get(); from && to; from = from->nextGeo.get(), to = to->nextGeo.get()) to->clump = lender(from)->clump;
+		commonTextures(copier, node->cast<CNode>());
+		giveName(copier.kenv, copy, freeName<CParticlesNodeFx>(copier.kenv, kind));
+		return copy;
+	}
+
+	int removeUnusedFlyingEffects(KEnvironment& kenv)
+	{
+		std::set<CKObject*> used;
+		for (CKObject* object : kenv.levelObjects.getClassType<CKHkArSoldier>().objects)
+			for (auto& effect : object->cast<CKHkArSoldier>()->effects) used.insert(effect.get());
+		std::vector<CKObject*> parts;
+		for (const char* kind : { FLYING_READY, FLYING_EYE })
+			for (CKObject* effect : addedFlyingEffects(kenv, kind))
+				if (!used.count(effect)) {
+					nodeParts(effect->cast<CKSceneNode>(), parts);
+					takeOut(effect->cast<CKSceneNode>());
+				}
+		return parts.empty() ? 0 : destroy(kenv, parts);
+	}
+
 	CKHkArSoldier* copySoldier(Copier& copier, CKHkArSoldier* original, CKGrpArEnemy* group, CKHkArSoldier* like, const Vector3& place)
 	{
 		const int number = original->looks.at(copier.from + 1).get() ? copier.from + 1 : 0;
@@ -2420,7 +2510,18 @@ namespace {
 		soldier->looks[copier.to + 1] = look;
 		// All enemies of a level use the same effects
 		if (copier.foreign)
-			for (size_t i = 0; i < soldier->effects.size(); ++i) soldier->effects[i] = like->effects[i].get();
+			for (size_t i = 0; i < soldier->effects.size(); ++i) {
+				CKObject *old = original->effects[i].get(), *same = nullptr;
+				if (old && original->kind == 1) {
+					// Its own eyes: they show when the button sequence can begin
+					const std::string name = shortOriginal(copier.src, old);
+					const bool eye = name.find("_Eye_") != std::string::npos;
+					if (!eye) same = effectNamed(copier.kenv, name);
+					if (!same) same = flyingEffect(copier, old, eye ? FLYING_EYE : FLYING_READY);
+				}
+				if (!same && i < like->effects.size()) same = like->effects[i].get();
+				soldier->effects[i] = same;
+			}
 		CTrailNodeFx* oldTrail = original->trail->cast<CTrailNodeFx>();
 		CTrailNodeFx* trail = copier.effect(oldTrail)->cast<CTrailNodeFx>();
 		commonTextures(copier, oldTrail);
@@ -2469,6 +2570,7 @@ namespace {
 			if (!ref) return;
 			ref = copier.shared(ref.get());
 			if (CKUnknown* raw = dynamic_cast<CKUnknown*>(ref.get()); raw && empty) std::fill(raw->mem.begin(), raw->mem.end(), 0xFF);
+			if (GameOG::CKArProjectileLink* link = empty ? ref->dyncast<GameOG::CKArProjectileLink>() : nullptr) link->projectile = nullptr;
 		};
 		take(copy->link1);
 		for (auto& ref : copy->sets) take(ref);
@@ -2538,9 +2640,12 @@ namespace {
 
 	bool growSoldiers(Copier& copier, CKGrpPoolSquad* original, CKGrpPoolSquad* pool, CKHkArSoldier* like, int wanted, const Vector3& place)
 	{
+		const int bodies = countSoldiers(original);
 		CKGrpArEnemy* group = copier.kenv.levelObjects.getFirst<CKGrpArEnemy>();
 		int count = countSoldiers(pool), number = 0;
-		for (CKHook* old = original->childHook.get(); old && count < wanted; old = old->next.get()) {
+		if (!bodies) return false;
+		// If there are not enough, the first ones are used again
+		for (CKHook* old = original->childHook.get(); count < wanted; old = old->next ? old->next.get() : original->childHook.get()) {
 			if (number++ < count) continue;
 			copier.players.clear();
 			CKHkArSoldier* soldier = copySoldier(copier, old->cast<CKHkArSoldier>(), group, like, place);
@@ -2551,16 +2656,16 @@ namespace {
 		return count >= wanted;
 	}
 
-	CKGrpPoolSquad* soldiersForFights(Copier& copier, CKGrpPoolSquad* original, CKGrpArEnemy* group, const Vector3& place)
+	CKGrpPoolSquad* soldiersForFights(Copier& copier, CKGrpPoolSquad* original, CKGrpArEnemy* group, const Vector3& place, const char* kind = SMALL_ENEMIES, int count = FIGHT_SOLDIERS)
 	{
 		auto& kenv = copier.kenv;
-		if (CKGrpPoolSquad* pool = addedSoldiers(kenv)) return pool;
+		if (CKGrpPoolSquad* pool = addedSoldiers(kenv, kind)) return pool;
 		CKHkArSoldier* like = anySoldier(kenv);
 		auto& pools = kenv.levelObjects.getClassType<CKGrpPoolSquad>().objects;
 		CKGrpPoolSquad* likePool = pools.empty() ? nullptr : pools[0]->cast<CKGrpPoolSquad>();
 		if (!like || !likePool || likePool->components.empty()) return nullptr;
 		CKGrpPoolSquad* pool = copier.clone(original, -1, false);
-		giveName(kenv, pool, "new_enemies_01");
+		giveName(kenv, pool, std::string(kind) + "01");
 		pool->childHook = nullptr;
 		pool->childGroup = nullptr;
 		pool->components.clear();
@@ -2568,7 +2673,7 @@ namespace {
 		pool->components[0]->cast<CKArEnemyCpnt>()->settings2[ABILITIES] &= ~CARRY;	// see fitCarrying
 		((CKGroup*)group->poolGroup.get())->addGroup(pool);
 		copyBundle(copier, original, pool, likePool);
-		return growSoldiers(copier, original, pool, like, FIGHT_SOLDIERS, place) ? pool : nullptr;
+		return growSoldiers(copier, original, pool, like, count, place) ? pool : nullptr;
 	}
 
 	std::vector<CKObject*> fightParts(KEnvironment& kenv, CKGrpFightZone* zone)
@@ -2687,21 +2792,7 @@ namespace {
 		}
 		std::sort(parts.begin(), parts.end());
 		parts.erase(std::unique(parts.begin(), parts.end()), parts.end());
-		CCloneManager* clones = kenv.levelObjects.getFirst<CCloneManager>();
-		std::set<uint32_t> models;
-		for (size_t i = clones->_clones.size(); i-- > 0;) {
-			if (!bodies.count(clones->_clones[i].get())) continue;
-			models.insert(clones->_team.dongs[i].bongs.begin(), clones->_team.dongs[i].bongs.end());
-			clones->_clones.erase(clones->_clones.begin() + i);
-			clones->_team.dongs.erase(clones->_team.dongs.begin() + i);
-			clones->flinfos.erase(clones->flinfos.begin() + i);
-		}
-		clones->_numClones = (uint32_t)clones->_clones.size();
-		// A model that nobody uses any more. New ones are at the end, so no other number changes
-		for (auto it = models.rbegin(); it != models.rend(); ++it) {
-			const bool used = std::any_of(clones->_team.dongs.begin(), clones->_team.dongs.end(), [&](auto& entry) { return std::count(entry.bongs.begin(), entry.bongs.end(), *it) != 0; });
-			if (!used && *it + 1 == clones->_teamDict._bings.size()) clones->_teamDict._bings.pop_back();
-		}
+		leaveClones(kenv, bodies);
 		removeCollisions(kenv, std::set<CKObject*>(parts.begin(), parts.end()));
 		if (!keep) {
 			dropBundle(kenv, pool->bundle.get());
@@ -2710,16 +2801,16 @@ namespace {
 		return destroy(kenv, parts);
 	}
 
-	CKHkArSequenceMgr* addedSequence(KEnvironment& kenv)
+	CKHkArSequenceMgr* addedSequence(KEnvironment& kenv, int kind)
 	{
 		for (CKObject* object : kenv.levelObjects.getClassType<CKHkArSequenceMgr>().objects)
-			if (std::string_view(kenv.getObjectName(object)).starts_with(SEQUENCE_NAME)) return object->cast<CKHkArSequenceMgr>();
+			if (std::string_view(kenv.getObjectName(object)).starts_with(SEQUENCE_NAMES[kind])) return object->cast<CKHkArSequenceMgr>();
 		return nullptr;
 	}
 
-	int removeSequence(KEnvironment& kenv)
+	int removeSequence(KEnvironment& kenv, int kind)
 	{
-		CKHkArSequenceMgr* sequence = addedSequence(kenv);
+		CKHkArSequenceMgr* sequence = addedSequence(kenv, kind);
 		if (!sequence) return 0;
 		std::vector<CKObject*> parts = { sequence, sequence->icon.get() };
 		if (CKSceneNode* node = boundTo(sequence->node)) {
@@ -2736,29 +2827,37 @@ namespace {
 		}
 		std::erase(parts, nullptr);
 		for (auto& fight : kenv.levelObjects.getFirst<CKGrpArEnemy>()->fights)
-			if (fight.moreLinks[BRUTE_SEQUENCE].get() == sequence) fight.moreLinks[BRUTE_SEQUENCE] = nullptr;
+			if (fight.moreLinks[kind].get() == sequence) fight.moreLinks[kind] = nullptr;
 		if (CKGroup* group = groupOf(sequence, kenv.levelObjects.getFirst<CKGroupRoot>())) removeHook(group, sequence);
 		return destroy(kenv, parts);
 	}
 
-	// Without it a brute with yellow eyes can only be hit: no button above its head. One for all new fights
-	CKHkArSequenceMgr* sequenceForBrutes(EditorInterface& ui)
+	// Without it a brute or flying seide with yellow eyes can only be hit: no button above its head. One of each kind for all new fights
+	CKHkArSequenceMgr* sequenceForFights(EditorInterface& ui, KEnvironment& src, int kind)
 	{
 		auto& kenv = ui.kenv;
-		if (CKHkArSequenceMgr* here = addedSequence(kenv)) return here;
-		CKHkArSequenceMgr* original = nullptr;
+		if (CKHkArSequenceMgr* here = addedSequence(kenv, kind)) return here;
+		CKHkArSequenceMgr *original = nullptr, *here = nullptr;
+		for (auto& fight : src.levelObjects.getFirst<CKGrpArEnemy>()->fights)
+			if (!original && fight.moreLinks[kind]) original = fight.moreLinks[kind]->dyncast<CKHkArSequenceMgr>();
 		for (auto& fight : kenv.levelObjects.getFirst<CKGrpArEnemy>()->fights)
-			if (!original && fight.moreLinks[BRUTE_SEQUENCE]) original = fight.moreLinks[BRUTE_SEQUENCE]->dyncast<CKHkArSequenceMgr>();
+			for (int i : { FLYING_SEQUENCE, BRUTE_SEQUENCE })
+				if (!here && fight.moreLinks[i]) here = fight.moreLinks[i]->dyncast<CKHkArSequenceMgr>();
 		const int to = sectorForNewThings(kenv) - 1;
-		CKGroup* group = original ? groupOf(original, kenv.levelObjects.getFirst<CKGroupRoot>()) : nullptr;
+		const bool foreign = &src != &kenv;
+		CKGroup* group = original ? groupOf(original, src.levelObjects.getFirst<CKGroupRoot>()) : nullptr;
+		if (group && foreign) {
+			CKGroup* own = here ? groupOf(here, kenv.levelObjects.getFirst<CKGroupRoot>()) : nullptr;
+			group = own ? own : groupLike(group, kenv.levelObjects.getFirst<CKGroupRoot>());
+		}
 		CKSceneNode* oldNode = original ? boundTo(original->node) : nullptr;
 		if (!group || !oldNode || to < 0 || std::any_of(original->phases.begin(), original->phases.end(), [](auto& phase) { return boundTo(phase.node) != nullptr; })) return nullptr;
-		Copier copier{ ui, kenv, kenv, (int)original->x2Sector - 1, to };
+		Copier copier{ ui, kenv, src, (int)original->x2Sector - 1, to };
 		CKSceneNode* node = copier.loose(oldNode, kenv.sectorObjects[to].getFirst<CSGSectorRoot>());
 		CKHkArSequenceMgr* sequence = copier.clone(original, -1, false);
 		EventClearer clearer;
 		sequence->virtualReflectMembers(clearer, &kenv);
-		giveName(kenv, sequence, std::string(SEQUENCE_NAME) + "01");
+		giveName(kenv, sequence, std::string(SEQUENCE_NAMES[kind]) + "01");
 		sequence->x2Sector = to + 1;
 		sequence->node = node;
 		sequence->life = nullptr;
@@ -2781,7 +2880,9 @@ namespace {
 			sequence->camera = camera;
 		}
 		if (sequence->icon) sequence->icon = copier.shared(sequence->icon.get());
-		for (auto& effect : sequence->particles) if (effect) effect = copier.shared(effect.get());
+		// Sparks have other numbers in every level. Both kinds use the same ones
+		for (size_t i = 0; i < sequence->particles.size(); ++i)
+			if (auto& effect = sequence->particles[i]) effect = !foreign ? copier.shared(effect.get()) : here && here->particles[i] ? Copier{ ui, kenv, kenv, to, to }.shared(here->particles[i].get()) : copier.noEffect(effect.get());
 		group->addHook(sequence);
 		return sequence;
 	}
@@ -2791,21 +2892,83 @@ namespace {
 	{
 		int most = FIGHT_SOLDIERS;
 		for (CKObject* object : kenv.levelObjects.getClassType<CKGrpFightZone>().objects)
-			if (auto* zone = object->cast<CKGrpFightZone>(); isAdded(kenv, zone)) most = std::max(most, enemiesAtOnce(zone) + (gateOf(kenv, zone) ? 1 : 0));
+			if (auto* zone = object->cast<CKGrpFightZone>(); isAdded(kenv, zone)) most = std::max(most, enemiesAtOnce(zone) + archersAtOnce(kenv, zone) + (gateOf(kenv, zone) ? 1 : 0));
 		return most;
+	}
+
+	int flyingNeeded(KEnvironment& kenv)
+	{
+		int most = 1;
+		for (CKObject* object : kenv.levelObjects.getClassType<CKGrpFightZone>().objects)
+			if (auto* zone = object->cast<CKGrpFightZone>(); isAdded(kenv, zone)) most = std::max(most, flyingAtOnce(zone));
+		return most;
+	}
+
+	bool isArcher(CKObject* settings)
+	{
+		CKArEnemyCpnt* enemy = settings ? settings->dyncast<CKArEnemyCpnt>() : nullptr;
+		return enemy && (enemy->settings2[ABILITIES] & SHOOT) != 0;
+	}
+
+	GameOG::CKArProjectile* addedArrow(KEnvironment& kenv)
+	{
+		for (CKObject* object : kenv.levelObjects.getClassType<GameOG::CKArProjectile>().objects)
+			if (std::string_view(kenv.getObjectName(object)).starts_with(ARROW)) return object->cast<GameOG::CKArProjectile>();
+		return nullptr;
+	}
+
+	// The arrow and the settings of archers go with the last archers. Other fights count the settings, so their numbers follow
+	int removeUnusedArchers(KEnvironment& kenv)
+	{
+		CKGrpPoolSquad* pool = addedSoldiers(kenv);
+		auto& zones = kenv.levelObjects.getClassType<CKGrpFightZone>().objects;
+		for (CKObject* object : zones)
+			if (isAdded(kenv, object) && archerKind(object->cast<CKGrpFightZone>()) != -1) return 0;
+		std::vector<CKObject*> parts;
+		for (size_t i = pool ? pool->components.size() : 0; i-- > 0;) {
+			if (!isArcher(pool->components[i].get())) continue;
+			CKArEnemyCpnt* settings = pool->components[i]->cast<CKArEnemyCpnt>();
+			parts.push_back(settings);
+			parts.push_back(settings->link2.get());
+			pool->components.erase(pool->components.begin() + i);
+			for (CKObject* object : zones)
+				for (auto& entry : object->cast<CKGrpFightZone>()->fightData.pools)
+					if (entry.pool.get() == pool && entry.componentIndex > i) --entry.componentIndex;
+		}
+		if (GameOG::CKArProjectile* arrow = addedArrow(kenv)) {
+			parts.push_back(arrow);
+			std::vector<CKObject*> nodes = { arrow->trailEffect.get(), arrow->trail.get() };
+			for (auto& ref : arrow->nodes) nodes.push_back(ref.get());
+			leaveClones(kenv, std::set<CKObject*>(nodes.begin(), nodes.end()));
+			if (CTrailNodeFx* trail = arrow->trail ? arrow->trail->dyncast<CTrailNodeFx>() : nullptr)
+				for (auto& part : trail->parts) parts.insert(parts.end(), { part.branch1.get(), part.branch2.get() });
+			for (CKObject* object : nodes)
+				if (CKSceneNode* node = object ? object->dyncast<CKSceneNode>() : nullptr) {
+					nodeParts(node, parts);
+					takeOut(node);
+				}
+			if (arrow->sounds) soundParts(arrow->sounds.get(), parts);
+			std::erase_if(kenv.levelObjects.getFirst<CKSrvProjectiles>()->projectiles, [&](auto& ref) { return (CKObject*)ref.get() == arrow; });
+		}
+		std::sort(parts.begin(), parts.end());
+		parts.erase(std::unique(parts.begin(), parts.end()), parts.end());
+		std::erase(parts, nullptr);
+		return parts.empty() ? 0 : destroy(kenv, parts);
 	}
 
 	int removeUnusedSoldiers(KEnvironment& kenv)
 	{
-		int left = 0;
-		for (const char* kind : { SMALL_ENEMIES, BRUTES }) {
+		int left = removeUnusedArchers(kenv);
+		for (const char* kind : { SMALL_ENEMIES, BRUTES, FLYING }) {
 			CKGrpPoolSquad* pool = addedSoldiers(kenv, kind);
 			bool used = false;
 			for (CKObject* object : kenv.levelObjects.getClassType<CKGrpFightZone>().objects)
 				for (auto& entry : object->cast<CKGrpFightZone>()->fightData.pools) used |= entry.pool.get() == pool;
-			if (pool) left += removeSoldiers(kenv, pool, !used ? 0 : kind == BRUTES ? 1 : soldiersNeeded(kenv));
-			if (kind == BRUTES && !used) left += removeSequence(kenv);
+			if (pool) left += removeSoldiers(kenv, pool, !used ? 0 : kind == BRUTES ? 1 : kind == FLYING ? flyingNeeded(kenv) : soldiersNeeded(kenv));
+			if (kind == BRUTES && !used) left += removeSequence(kenv, BRUTE_SEQUENCE);
+			if (kind == FLYING && !used) left += removeSequence(kenv, FLYING_SEQUENCE);
 		}
+		left += removeUnusedFlyingEffects(kenv);
 		return left;
 	}
 
@@ -2910,12 +3073,15 @@ CKHkArFightDoor* arthuritis::gateOf(KEnvironment& kenv, CKGrpFightZone* zone)
 	return fight && fight->links[GATE] ? fight->links[GATE]->dyncast<CKHkArFightDoor>() : nullptr;
 }
 
+static bool arrange(CKGrpFightZone* zone, int count, bool brute, int flying);
+
 // Enemies come without an end until the gate is open. One enemy brings the key
 void arthuritis::linkGate(KEnvironment& kenv, CKGrpFightZone* zone, CKHkArFightDoor* gate)
 {
 	auto* fight = fightOf(kenv, zone);
 	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
 	if (!fight || !squad || zone->fightData.pools.empty() || zone->fightData.spawnPoints.empty()) return;
+	if (!enemiesAtOnce(zone) && !hasBrute(zone)) arrange(zone, 1, false, flyingAtOnce(zone));
 	fight->links[GATE] = gate;
 	fight->links[MAIN_SQUAD] = squad;
 	fight->flag1 = fight->flag2 = 1;	// 2: enemies can carry the key
@@ -2973,7 +3139,7 @@ bool arthuritis::isComplete(KEnvironment& kenv, CKGrpFightZone* zone)
 {
 	if (!isAdded(kenv, zone)) return true;
 	auto* fight = fightOf(kenv, zone);
-	return (isWoken(kenv, zone) || !startOf(kenv, zone)) && !hasOldPlaces(kenv, zone) && fitCarrying(kenv, zone, true) && chooseKeyCarrier(kenv, zone, true) && (!hasBrute(zone) || !fight || fight->moreLinks[BRUTE_SEQUENCE]);
+	return (isWoken(kenv, zone) || !startOf(kenv, zone)) && !hasOldPlaces(kenv, zone) && fitCarrying(kenv, zone, true) && chooseKeyCarrier(kenv, zone, true) && (!hasBrute(zone) || !fight || fight->moreLinks[BRUTE_SEQUENCE]) && (flyingKind(zone) == -1 || !fight || fight->moreLinks[FLYING_SEQUENCE]);
 }
 
 bool arthuritis::repairFight(EditorInterface& ui, CKGrpFightZone* zone)
@@ -2983,7 +3149,7 @@ bool arthuritis::repairFight(EditorInterface& ui, CKGrpFightZone* zone)
 	if (!isWoken(kenv, zone) || bringsAtOnce(kenv, zone)) wakeSquad(kenv, zone);
 	fitCarrying(kenv, zone);
 	chooseKeyCarrier(kenv, zone);
-	if (auto* fight = fightOf(kenv, zone); fight && hasBrute(zone) && !fight->moreLinks[BRUTE_SEQUENCE]) fight->moreLinks[BRUTE_SEQUENCE] = sequenceForBrutes(ui);
+	if (auto* fight = fightOf(kenv, zone); fight && hasBrute(zone) && !fight->moreLinks[BRUTE_SEQUENCE]) fight->moreLinks[BRUTE_SEQUENCE] = sequenceForFights(ui, kenv, BRUTE_SEQUENCE);
 	return isComplete(kenv, zone);
 }
 
@@ -3171,6 +3337,7 @@ void arthuritis::triggersForGate(EditorInterface& ui, CKGrpFightZone* zone, CKHk
 			command(rule, squad, 0x0D0D, (uint32_t)0);
 		}
 		triggersForCage(ui, zone);
+		triggersForArchers(ui, zone);
 		return;
 	}
 	if (CKTrigger* rule = trigger(gate, "gateEvent1", "Padlock open, next key")) command(rule, zone, 0x0D01, (uint32_t)0);
@@ -3179,6 +3346,7 @@ void arthuritis::triggersForGate(EditorInterface& ui, CKGrpFightZone* zone, CKHk
 		command(rule, squad, 0x0D0D, (uint32_t)0);
 	}
 	triggersForCage(ui, zone);
+	triggersForArchers(ui, zone);
 }
 
 // ---- The cage. See facts/hero-cage.md ----
@@ -3391,6 +3559,12 @@ void arthuritis::moveFight(CKGrpFightZone* zone, const Vector3& place)
 	for (CKGroup* child = zone->childGroup.get(); child; child = child->nextGroup.get())
 		if (CKGrpSquadX2* squad = child->dyncast<CKGrpSquadX2>())
 			for (auto& phase : squad->phases) {
+				if (child != zone->childGroup.get()) {	// archers stay as far away as they are
+					phase.mat._41 += way.x;
+					phase.mat._42 += way.y;
+					phase.mat._43 += way.z;
+					continue;
+				}
 				for (int i = 0; i < 3; ++i)
 					for (int j = 0; j < 3; ++j) phase.mat.m[i][j] = i == j ? 1.0f : 0.0f;
 				phase.mat._41 = place.x;
@@ -3417,7 +3591,12 @@ void arthuritis::placesChanged(CKGrpFightZone* zone)
 		spot.direction = way.len3() > 0.1f ? way.normal() : Vector3(0.0f, 0.0f, 1.0f);
 	}
 	for (CKGroup* child = zone->childGroup.get(); child; child = child->nextGroup.get())
-		if (CKGrpSquadX2* squad = child->dyncast<CKGrpSquadX2>()) squad->ogBytes.resize(spots.size(), 1);
+		if (CKGrpSquadX2* squad = child->dyncast<CKGrpSquadX2>()) {
+			const size_t normal = arthuritis::normalPlaces(zone);
+			squad->ogBytes.resize(spots.size(), 1);
+			if (normal == spots.size()) continue;
+			for (size_t i = 0; i < spots.size(); ++i) squad->ogBytes[i] = (i < normal) == (child == zone->childGroup.get());
+		}
 	auto onFloor = std::find_if(spots.begin(), spots.end(), [](auto& spot) { return !dropsFromAbove(spot.flags); });
 	for (auto& wave : zone->fightData.constrainedSpawnPoints)
 		if (wave.flags == KEY_CARRIER) {
@@ -3439,7 +3618,15 @@ bool arthuritis::placeOnFloor(EditorInterface& ui, Vector3& place, bool above)
 
 void arthuritis::placesToFloor(EditorInterface& ui, CKGrpFightZone* zone)
 {
-	for (auto& spot : zone->fightData.spawnPoints) placeOnFloor(ui, spot.position, dropsFromAbove(spot.flags));
+	auto& spots = zone->fightData.spawnPoints;
+	for (int i = 0; i < normalPlaces(zone); ++i) placeOnFloor(ui, spots[i].position, dropsFromAbove(spots[i].flags));
+	if (CKGrpSquadX2* archers = archersOf(ui.kenv, zone)) {
+		Vector3 place = archers->phases[0].mat.getTranslationVector();
+		if (float height; floorAt(ui, place + Vector3(0.0f, 0.5f, 0.0f), nullptr, height)) {
+			place.y = height;
+			moveArchers(ui.kenv, zone, place);
+		}
+	}
 	placesChanged(zone);
 }
 
@@ -3464,17 +3651,19 @@ int arthuritis::addSpawnPlace(CKGrpFightZone* zone, const Vector3& place)
 {
 	auto& spots = zone->fightData.spawnPoints;
 	if (spots.size() >= MOST_PLACES) return -1;
-	auto& spot = spots.emplace_back();
+	const int number = normalPlaces(zone);
+	const uint8_t flags = spots[0].flags & 7;
+	auto& spot = *spots.emplace(spots.begin() + number);
 	spot.position = place;
-	spot.flags = spots[0].flags & 7;
+	spot.flags = flags;
 	placesChanged(zone);
-	return (int)spots.size() - 1;
+	return number;
 }
 
 bool arthuritis::removeSpawnPlace(CKGrpFightZone* zone, int number)
 {
 	auto& spots = zone->fightData.spawnPoints;
-	if (spots.size() < 2 || number < 0 || number >= (int)spots.size()) return false;
+	if (normalPlaces(zone) < 2 || number < 0 || number >= normalPlaces(zone)) return false;
 	spots.erase(spots.begin() + number);
 	placesChanged(zone);
 	return true;
@@ -3485,6 +3674,7 @@ void arthuritis::spreadPlaces(EditorInterface& ui, CKGrpFightZone* zone)
 {
 	auto& spots = zone->fightData.spawnPoints;
 	const Vector3 middle = middleOf(zone);
+	const std::vector ofArchers(spots.begin() + normalPlaces(zone), spots.end());
 	spots.clear();
 	for (const Vector3& side : { Vector3(0.0f, 0.0f, -1.0f), Vector3(1.0f, 0.0f, 0.0f), Vector3(-1.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 1.0f) })
 		for (float distance : { 10.0f, 8.0f, 6.0f, 4.0f }) {
@@ -3497,6 +3687,7 @@ void arthuritis::spreadPlaces(EditorInterface& ui, CKGrpFightZone* zone)
 			break;
 		}
 	if (spots.empty()) spots.emplace_back().position = middle + Vector3(0.0f, 0.0f, -4.0f);
+	spots.insert(spots.end(), ofArchers.begin(), ofArchers.end());
 	if (auto* gate = gateOf(ui.kenv, zone)) notBehindGate(zone, gate->node->getGlobalMatrix().getTranslationVector());
 	placesChanged(zone);
 }
@@ -3508,12 +3699,15 @@ void arthuritis::notBehindGate(CKGrpFightZone* zone, const Vector3& gate)
 	const Vector3 middle = middleOf(zone), way(gate.x - middle.x, 0.0f, gate.z - middle.z);
 	const float distance = way.len3();
 	if (distance < 3.0f) return;
+	const std::vector ofArchers(spots.begin() + normalPlaces(zone), spots.end());	// they stand where the user wants
+	spots.resize(normalPlaces(zone));
 	auto behind = [&](auto& spot) { return (spot.position - middle).dot(way) / distance > distance - 2.0f; };
 	if (std::all_of(spots.begin(), spots.end(), behind)) {
 		spots.resize(1);
 		spots[0].position = middle;
 	}
 	else std::erase_if(spots, behind);
+	spots.insert(spots.end(), ofArchers.begin(), ofArchers.end());
 	placesChanged(zone);
 }
 
@@ -3534,9 +3728,11 @@ int arthuritis::enemiesAtOnce(CKGrpFightZone* zone)
 	return (int)std::count_if(places.begin(), places.end(), [](auto& place) { return (place.enemyGroup & 0xFF) == SMALL; });
 }
 
-// The places of the squad: the brute in the middle, the small ones around it
-static bool arrange(CKGrpFightZone* zone, int count, bool brute)
+// The places of the squad: the brute in the middle, the small ones around it, the flying ones behind it and a metre higher
+static bool arrange(CKGrpFightZone* zone, int count, bool brute, int flying)
 {
+	const int flyers = arthuritis::flyingKind(zone);
+	if (flyers == -1) flying = 0;
 	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
 	if (!squad || squad->phases.empty() || zone->fightData.spawnPoints.empty()) return false;
 	for (auto& phase : squad->phases)
@@ -3544,7 +3740,7 @@ static bool arrange(CKGrpFightZone* zone, int count, bool brute)
 			if (key->slots.empty()) return false;
 	for (auto& phase : squad->phases)
 		for (auto& key : phase.choreography->keys) {
-			key->slots.resize(count + (brute ? 1 : 0), key->slots[0]);
+			key->slots.resize(count + (brute ? 1 : 0) + flying, key->slots[0]);
 			for (int i = 0; i < count; ++i) {
 				auto& place = key->slots[i];
 				place.enemyGroup = SMALL;
@@ -3555,6 +3751,11 @@ static bool arrange(CKGrpFightZone* zone, int count, bool brute)
 				key->slots[count].enemyGroup = BRUTE;
 				key->slots[count].position = Vector3(0.0f, 0.0f, 0.0f);
 			}
+			for (int i = 0; i < flying; ++i) {
+				auto& place = key->slots[count + (brute ? 1 : 0) + i];
+				place.enemyGroup = (int16_t)flyers;
+				place.position = Vector3((i - (flying - 1) * 0.5f) * 3.0f, 1.0f, -5.5f);
+			}
 		}
 	const Matrix& at = squad->phases[0].mat;
 	arthuritis::moveFight(zone, Vector3(at._41, at._42, at._43));
@@ -3563,7 +3764,55 @@ static bool arrange(CKGrpFightZone* zone, int count, bool brute)
 	return true;
 }
 
-bool arthuritis::hasBrute(CKGrpFightZone* zone) { return zone->fightData.pools.size() > BRUTE; }
+// The pools of a new fight: small ones, then the brute, the flying ones and the archers if there are any
+bool arthuritis::hasBrute(CKGrpFightZone* zone)
+{
+	auto& pools = zone->fightData.pools;
+	CKHook* first = pools.size() > BRUTE && pools[BRUTE].pool ? pools[BRUTE].pool->childHook.get() : nullptr;
+	return first && first->isSubclassOf<CKHkArSoldier>() && first->cast<CKHkArSoldier>()->kind == 2;
+}
+
+// Every squad needs one line of respawn times for each kind, and the archers their number
+static void fitKinds(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	const size_t kinds = zone->fightData.pools.size();
+	CKGrpSquadX2* archers = arthuritis::archersOf(kenv, zone);
+	for (CKGroup* child = zone->childGroup.get(); child; child = child->nextGroup.get())
+		if (CKGrpSquadX2* squad = child->dyncast<CKGrpSquadX2>())
+			for (auto& times : squad->ogThings) {
+				if (!times.empty()) times.assign(kinds, std::vector(times.begin(), times.begin() + 1)[0]);
+				if (squad == archers)
+					for (auto& line : times) std::fill(line.ogt3.begin(), line.ogt3.end(), ARCHER_RESPAWN);
+			}
+	if (const int kind = arthuritis::archerKind(zone); archers && kind != -1)
+		for (auto& phase : archers->phases)
+			for (auto& key : phase.choreography->keys)
+				for (auto& place : key->slots) place.enemyGroup = (int16_t)kind;
+	arthuritis::chooseKeyCarrier(kenv, zone);
+}
+
+// Small ones or the brute bring the keys, flying ones cannot
+int arthuritis::fewestAtOnce(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	return hasBrute(zone) || (flyingAtOnce(zone) && !gateOf(kenv, zone)) ? 0 : 1;
+}
+
+int arthuritis::flyingKind(CKGrpFightZone* zone)
+{
+	auto& pools = zone->fightData.pools;
+	for (size_t i = 0; i < pools.size(); ++i)
+		if (CKHook* first = pools[i].pool ? pools[i].pool->childHook.get() : nullptr; first && first->isSubclassOf<CKHkArSoldier>() && first->cast<CKHkArSoldier>()->kind == 1) return (int)i;
+	return -1;
+}
+
+int arthuritis::flyingAtOnce(CKGrpFightZone* zone)
+{
+	const int kind = flyingKind(zone);
+	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
+	if (kind == -1 || !squad || squad->phases.empty() || !squad->phases.back().choreography || squad->phases.back().choreography->keys.empty()) return 0;
+	auto& places = squad->phases.back().choreography->keys[0]->slots;
+	return (int)std::count_if(places.begin(), places.end(), [&](auto& place) { return (place.enemyGroup & 0xFF) == kind; });
+}
 
 bool arthuritis::canHaveBrute(KEnvironment& kenv)
 {
@@ -3579,18 +3828,19 @@ bool arthuritis::setBrute(EditorInterface& ui, CKGrpFightZone* zone, bool brute)
 	auto& pools = zone->fightData.pools;
 	if (!squad || !isAdded(kenv, zone) || pools.empty()) return false;
 	if (hasBrute(zone) == brute) return true;
+	const int small = enemiesAtOnce(zone), flying = flyingAtOnce(zone);
 	if (brute) {
 		CKGrpPoolSquad* pool = bruteForFights(ui);
 		if (!pool) return false;
-		auto& entry = pools.emplace_back();
+		auto& entry = *pools.emplace(pools.begin() + BRUTE);
 		entry.pool = pool;
+		entry.componentIndex = 0;
 		entry.numEnemies = 1;
 	}
-	else pools.resize(1);
-	for (auto& times : squad->ogThings)	// one line for each kind of enemy
-		if (!times.empty()) times.resize(pools.size(), times[0]);
-	const bool done = arrange(zone, std::max(enemiesAtOnce(zone), brute ? 0 : 1), brute);
-	if (auto* fight = fightOf(kenv, zone)) fight->moreLinks[BRUTE_SEQUENCE] = brute ? sequenceForBrutes(ui) : nullptr;
+	else pools.erase(pools.begin() + BRUTE);
+	fitKinds(kenv, zone);
+	const bool done = arrange(zone, std::max(small, brute || (flying && !gateOf(kenv, zone)) ? 0 : 1), brute, flying);
+	if (auto* fight = fightOf(kenv, zone)) fight->moreLinks[BRUTE_SEQUENCE] = brute ? sequenceForFights(ui, kenv, BRUTE_SEQUENCE) : nullptr;
 	for (auto& wave : zone->fightData.constrainedSpawnPoints) if (!brute) wave.poolIndex = SMALL;
 	chooseKeyCarrier(kenv, zone);
 	fitCarrying(kenv, zone);
@@ -3603,8 +3853,8 @@ bool arthuritis::setEnemiesAtOnce(EditorInterface& ui, CKGrpFightZone* zone, int
 	auto& kenv = ui.kenv;
 	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
 	if (!squad || !isAdded(kenv, zone) || zone->fightData.spawnPoints.empty() || zone->fightData.pools.empty()) return false;
-	count = std::clamp(count, hasBrute(zone) ? 0 : 1, MOST_AT_ONCE);
-	if (count != enemiesAtOnce(zone) && !arrange(zone, count, hasBrute(zone))) return false;
+	count = std::clamp(count, fewestAtOnce(kenv, zone), MOST_AT_ONCE);
+	if (count != enemiesAtOnce(zone) && !arrange(zone, count, hasBrute(zone), flyingAtOnce(zone))) return false;
 	chooseKeyCarrier(kenv, zone);
 	return fitSoldiers(ui, src);
 }
@@ -3659,13 +3909,14 @@ bool arthuritis::fitCarrying(KEnvironment& kenv, CKGrpFightZone* zone, bool only
 		auto& entry = zone->fightData.pools[kind];
 		CKGrpPoolSquad* pool = entry.pool.get();
 		CKArEnemyCpnt* now = pool && isAdded(kenv, pool) && entry.componentIndex < pool->components.size() ? pool->components[entry.componentIndex]->dyncast<CKArEnemyCpnt>() : nullptr;
-		if (!now || carries(now) == wanted) continue;
+		if (!now || isArcher(now) || (int)kind == flyingKind(zone) || carries(now) == wanted) continue;	// flying ones never do
+		const bool big = kind == BRUTE && hasBrute(zone);
 		right = false;
 		if (onlyCheck) continue;
-		const int strength = ::strengthOf(now, kind == BRUTE);
+		const int strength = ::strengthOf(now, big);
 		size_t other = 0;
 		for (; other < pool->components.size(); ++other)
-			if (auto* settings = pool->components[other]->dyncast<CKArEnemyCpnt>(); settings && strength >= 0 && ::strengthOf(settings, kind == BRUTE) == strength && carries(settings) == wanted) break;
+			if (auto* settings = pool->components[other]->dyncast<CKArEnemyCpnt>(); settings && !isArcher(settings) && strength >= 0 && ::strengthOf(settings, big) == strength && carries(settings) == wanted) break;
 		if (other == pool->components.size()) {
 			CKArEnemyCpnt* copy = kenv.cloneObject<CKObject>(now, -1)->cast<CKArEnemyCpnt>();
 			giveName(kenv, copy, kenv.getObjectName(now));
@@ -3679,7 +3930,7 @@ bool arthuritis::fitCarrying(KEnvironment& kenv, CKGrpFightZone* zone, bool only
 
 int arthuritis::strengthOf(CKGrpFightZone* zone, bool brute)
 {
-	if (zone->fightData.pools.size() <= (size_t)brute) return -1;
+	if (zone->fightData.pools.empty() || (brute && !hasBrute(zone))) return -1;
 	auto& entry = zone->fightData.pools[brute];
 	CKGrpPoolSquad* pool = entry.pool.get();
 	if (!pool || entry.componentIndex >= pool->components.size()) return -1;
@@ -3690,13 +3941,13 @@ int arthuritis::strengthOf(CKGrpFightZone* zone, bool brute)
 // Every strength has its settings, made when a fight uses it for the first time. They go with the last fight
 bool arthuritis::setStrength(KEnvironment& kenv, CKGrpFightZone* zone, int strength, bool brute)
 {
-	if (strength < 0 || strength >= STRENGTHS || !isAdded(kenv, zone) || zone->fightData.pools.size() <= (size_t)brute) return false;
+	if (strength < 0 || strength >= STRENGTHS || !isAdded(kenv, zone) || zone->fightData.pools.empty() || (brute && !hasBrute(zone))) return false;
 	auto& entry = zone->fightData.pools[brute];
 	CKGrpPoolSquad* pool = entry.pool.get();
 	if (!pool || !isAdded(kenv, pool) || pool->components.empty()) return false;
 	const bool carry = cageOf(kenv, zone) != nullptr;
 	for (size_t i = 0; i < pool->components.size(); ++i)
-		if (auto* settings = pool->components[i]->dyncast<CKArEnemyCpnt>(); settings && ::strengthOf(settings, brute) == strength && carries(settings) == carry) {
+		if (auto* settings = pool->components[i]->dyncast<CKArEnemyCpnt>(); settings && !isArcher(settings) && ::strengthOf(settings, brute) == strength && carries(settings) == carry) {
 			entry.componentIndex = (uint8_t)i;
 			return true;
 		}
@@ -3720,6 +3971,341 @@ bool arthuritis::setStrength(KEnvironment& kenv, CKGrpFightZone* zone, int stren
 	pool->components.emplace_back(copy);
 	entry.componentIndex = (uint8_t)(pool->components.size() - 1);
 	return true;
+}
+
+// ---- Flying seides. See facts/how-to-add-flying-seides.md ----
+
+bool arthuritis::setFlying(EditorInterface& ui, CKGrpFightZone* zone, int count, KEnvironment& src)
+{
+	auto& kenv = ui.kenv;
+	auto* fight = fightOf(kenv, zone);
+	CKGrpArEnemy* group = kenv.levelObjects.getFirst<CKGrpArEnemy>();
+	auto& pools = zone->fightData.pools;
+	if (!fight || !isAdded(kenv, zone) || pools.empty()) return false;
+	count = std::clamp(count, 0, MOST_FLYING);
+	const int small = enemiesAtOnce(zone);
+	const bool brute = hasBrute(zone);
+	int kind = flyingKind(zone);
+	if (count == 0) {
+		if (kind == -1) return true;
+		pools.erase(pools.begin() + kind);
+		fight->moreLinks[FLYING_SEQUENCE] = nullptr;
+		fitKinds(kenv, zone);
+		const bool done = arrange(zone, std::max(small, brute ? 0 : 1), brute, 0);
+		return removeUnusedSoldiers(kenv) == 0 && done;
+	}
+	CKGrpPoolSquad* original = nullptr;
+	int from = 0;
+	for (CKObject* object : src.levelObjects.getClassType<CKGrpPoolSquad>().objects) {
+		CKGrpPoolSquad* pool = object->cast<CKGrpPoolSquad>();
+		CKHkArSoldier* first = pool->childHook ? pool->childHook->dyncast<CKHkArSoldier>() : nullptr;
+		if (original || !first || first->kind != 1 || pool->components.empty()) continue;
+		for (int sector = (int)first->looks.size() - 1; sector > 0; --sector)
+			if (first->looks[sector].get()) from = sector;
+		if (from) original = pool;
+	}
+	if (!original) return false;
+	const Vector3 place = middleOf(zone);
+	Copier copier{ ui, kenv, src, from - 1, sectorForNewThings(kenv) - 1 };
+	CKGrpPoolSquad* pool = soldiersForFights(copier, original, group, place, FLYING, count);
+	CKHkArSequenceMgr* sequence = pool ? sequenceForFights(ui, src, FLYING_SEQUENCE) : nullptr;
+	if (!sequence) {
+		removeUnusedSoldiers(kenv);
+		return false;
+	}
+	fightOf(kenv, zone)->moreLinks[FLYING_SEQUENCE] = sequence;
+	if (kind == -1) {
+		kind = brute ? 2 : 1;
+		auto& entry = *pools.emplace(pools.begin() + kind);
+		entry.pool = pool;
+		entry.componentIndex = 0;
+		entry.numEnemies = (uint16_t)count;
+	}
+	pools[kind].numEnemies = std::max(pools[kind].numEnemies, (uint16_t)count);
+	fitKinds(kenv, zone);
+	if (!arrange(zone, small, brute, count)) return false;
+	const int needed = flyingNeeded(kenv), now = countSoldiers(pool);
+	if (now > needed) return removeSoldiers(kenv, pool, needed) + removeUnusedFlyingEffects(kenv) == 0;
+	return now == needed || growSoldiers(copier, original, pool, pool->childHook->cast<CKHkArSoldier>(), needed, place);
+}
+
+// ---- Archers. See facts/how-to-add-archers.md ----
+
+CKGrpSquadX2* arthuritis::archersOf(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	if (zone && zone->childGroup)
+		for (CKGroup* child = zone->childGroup->nextGroup.get(); child; child = child->nextGroup.get())
+			if (CKGrpSquadX2* squad = child->dyncast<CKGrpSquadX2>(); squad && !squad->phases.empty() && isAdded(kenv, squad)) return squad;
+	return nullptr;
+}
+
+int arthuritis::archersAtOnce(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	CKGrpSquadX2* squad = archersOf(kenv, zone);
+	return squad && !squad->phases.back().choreography->keys.empty() ? (int)squad->phases.back().choreography->keys[0]->slots.size() : 0;
+}
+
+int arthuritis::archerKind(CKGrpFightZone* zone)
+{
+	auto& pools = zone->fightData.pools;
+	for (size_t i = 0; i < pools.size(); ++i)
+		if (CKGrpPoolSquad* pool = pools[i].pool.get(); pool && pools[i].componentIndex < pool->components.size() && isArcher(pool->components[pools[i].componentIndex].get())) return (int)i;
+	return -1;
+}
+
+int arthuritis::normalPlaces(CKGrpFightZone* zone)
+{
+	// Only new fights have a small enemy first and archers behind it
+	const bool archers = archerKind(zone) > SMALL && zone->childGroup && zone->childGroup->nextGroup && !zone->childGroup->nextGroup->nextGroup;
+	return (int)zone->fightData.spawnPoints.size() - (archers ? 1 : 0);
+}
+
+std::string arthuritis::whyNoArchers(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	if (!isAdded(kenv, zone) || archersOf(kenv, zone)) return "";
+	if (zone->fightData.spawnPoints.size() >= MOST_PLACES) return "Remove a spawn place first. Archers need one of their own.";
+	return "";
+}
+
+// They drop in right above their place, so they also reach a ledge that nobody can walk to
+void arthuritis::moveArchers(KEnvironment& kenv, CKGrpFightZone* zone, const Vector3& place)
+{
+	CKGrpSquadX2* squad = archersOf(kenv, zone);
+	if (!squad) return;
+	for (auto& phase : squad->phases) {
+		phase.mat._41 = place.x;
+		phase.mat._42 = place.y;
+		phase.mat._43 = place.z;
+	}
+	if (archerKind(zone) != -1) zone->fightData.spawnPoints.back().position = place + Vector3(0.0f, DROP_HEIGHT, 0.0f);
+	placesChanged(zone);
+}
+
+namespace {
+	// Three arrows can fly at the same time, for all new archers together
+	GameOG::CKArProjectile* arrowForArchers(EditorInterface& ui, KEnvironment& src, CKArEnemyCpnt* original)
+	{
+		auto& kenv = ui.kenv;
+		if (GameOG::CKArProjectile* arrow = addedArrow(kenv)) return arrow;
+		CKSrvProjectiles* service = kenv.levelObjects.getFirst<CKSrvProjectiles>();
+		GameOG::CKArProjectileLink* link = original->link2 ? original->link2->dyncast<GameOG::CKArProjectileLink>() : nullptr;
+		GameOG::CKArProjectile* old = link && link->projectile ? link->projectile->dyncast<GameOG::CKArProjectile>() : nullptr;
+		if (!service || !old || old->hitEffect || std::any_of(old->explosions.begin(), old->explosions.end(), [](auto& ref) { return (bool)ref; })) return nullptr;
+		CTrailNodeFx* oldTrail = old->trail ? old->trail->dyncast<CTrailNodeFx>() : nullptr;
+		CNode* oldEffect = old->trailEffect ? old->trailEffect->dyncast<CNode>() : nullptr;
+		if (!oldTrail || !oldEffect || !simpleEffect(oldEffect)) return nullptr;
+		Copier copier{ ui, kenv, src, -1, -1 };
+		auto common = [&](CNode* node) -> CNode* {
+			CKSceneNode* made = copier.effect(node);
+			CNode* copy = made ? made->cast<CNode>() : nullptr;
+			if (!copy) return nullptr;
+			// A borrowed model becomes its own
+			for (CKAnyGeometry *from = node->geometry.get(), *to = copy->geometry.get(); from && to; from = from->nextGeo.get(), to = to->nextGeo.get()) to->clump = lender(from)->clump;
+			commonTextures(copier, node);
+			return copy;
+		};
+		CNode *effect = common(oldEffect), *trailNode = common(oldTrail);
+		if (!effect || !trailNode) return nullptr;
+		GameOG::CKArProjectile* arrow = copier.clone(old, -1, false);
+		giveName(kenv, arrow, std::string(ARROW) + "01");
+		arrow->trailEffect = effect;
+		arrow->trail = trailNode;
+		for (auto& part : trailNode->cast<CTrailNodeFx>()->parts)
+			for (auto* spot : { &part.branch1, &part.branch2 })
+				if (spot->get()) {
+					CSGHotSpot* place = copier.clone(spot->get()->cast<CSGHotSpot>(), -1);
+					*spot = place;
+				}
+		for (size_t i = 0; i < old->nodes.size(); ++i) {
+			CNode* node = common(old->nodes[i].get());
+			if (node && !node->geometry) joinClones(copier, old->nodes[i].get(), node);
+			arrow->nodes[i] = node;
+		}
+		// The places of the trail hang on the arrows
+		for (auto& part : trailNode->cast<CTrailNodeFx>()->parts)
+			for (auto* spot : { &part.branch1, &part.branch2 })
+				if (CSGHotSpot* place = spot->get() ? spot->get()->cast<CSGHotSpot>() : nullptr) {
+					CKSceneNode* on = boundTo(place->csghsUnk0);	// mostly empty: the game sets it later
+					if (!on) continue;
+					const auto it = copier.nodes.find(on);
+					place->csghsUnk0 = it != copier.nodes.end() ? it->second : copier.foreign ? nullptr : on;
+				}
+		if (old->sounds) arrow->sounds = copier.sounds(old->sounds.get());
+		service->projectiles.emplace_back((CKProjectileTypeBase*)arrow);
+		return arrow;
+	}
+
+	// The settings of an archer, with the parts that the small enemies here use already. -1: not possible
+	int settingsForArchers(EditorInterface& ui, CKGrpPoolSquad* pool, bool often, KEnvironment& src)
+	{
+		auto& kenv = ui.kenv;
+		CKGrpFightZone* pattern = fightPattern(src);
+		CKGrpPoolSquad* oldPool = pattern ? pattern->fightData.pools.at(0).pool.get() : nullptr;
+		if (!oldPool || (int)oldPool->components.size() <= ARCHER_SETTINGS[often]) return -1;
+		CKArEnemyCpnt* original = oldPool->components[ARCHER_SETTINGS[often]]->dyncast<CKArEnemyCpnt>();
+		CKArEnemyCpnt* sword = pool->components.empty() ? nullptr : pool->components[0]->dyncast<CKArEnemyCpnt>();
+		if (!isArcher(original) || !sword) return -1;
+		for (size_t i = 0; i < pool->components.size(); ++i)
+			if (isArcher(pool->components[i].get()) && pool->components[i]->cast<CKArEnemyCpnt>()->effects.at(0).steps.at(0).b == original->effects.at(0).steps.at(0).b) return (int)i;
+		GameOG::CKArProjectile* arrow = arrowForArchers(ui, src, original);
+		if (!arrow) return -1;
+		Copier copier{ ui, kenv, src, -1, -1 };
+		CKArEnemyCpnt* settings = copier.clone(original, -1);
+		settings->link1 = sword->link1;
+		settings->sets = sword->sets;
+		settings->links3 = sword->links3;
+		settings->link4 = sword->link4;
+		settings->link5 = sword->link5;
+		settings->shakes = sword->shakes;
+		settings->links6 = sword->links6;
+		CKObject* link = copier.shared(original->link2.get());
+		link->cast<GameOG::CKArProjectileLink>()->projectile = arrow;
+		settings->link2 = link;
+		pool->components.emplace_back(settings);
+		return (int)pool->components.size() - 1;
+	}
+
+	// On the floor, away from the others: beside the cage and the gate there is no room for them
+	Vector3 placeForArchers(EditorInterface& ui, CKGrpFightZone* zone)
+	{
+		const Vector3 middle = middleOf(zone);
+		CKHkArHeroCage* cage = cageOf(ui.kenv, zone);
+		const Vector3 cageAt = cage ? cage->node->getGlobalMatrix().getTranslationVector() : Vector3(1e6f, 0.0f, 0.0f);
+		for (float distance : { 10.0f, 8.0f, 6.0f, 4.0f })
+			for (int i = 0; i < 8; ++i) {
+				const float angle = (i * 45.0f + 22.5f) * 3.14159265f / 180.0f;
+				Vector3 place = middle + Vector3(std::cos(angle), 0.0f, std::sin(angle)) * distance;
+				float height;
+				if (!floorAt(ui, place + Vector3(0.0f, 1.0f, 0.0f), nullptr, height)) continue;
+				place.y = height;
+				if (goodForCage(ui, zone, place) && Vector3(place.x - cageAt.x, 0.0f, place.z - cageAt.z).len3() > 5.0f) return place;
+			}
+		return middle;
+	}
+
+	std::vector<CKObject*> archerParts(CKGrpSquadX2* squad)
+	{
+		std::vector<CKObject*> parts = { squad, squad->bundle.get() };
+		for (auto& phase : squad->phases)
+			if (CKChoreography* moves = phase.choreography.get(); moves && std::find(parts.begin(), parts.end(), moves) == parts.end()) {
+				parts.push_back(moves);
+				for (auto& key : moves->keys) parts.push_back(key.get());
+			}
+		std::erase(parts, nullptr);
+		return parts;
+	}
+
+	int removeArchers(KEnvironment& kenv, CKGrpFightZone* zone)
+	{
+		CKGrpSquadX2* squad = archersOf(kenv, zone);
+		if (!squad) return 0;
+		auto& data = zone->fightData;
+		if (const int kind = archerKind(zone); kind != -1) {
+			data.spawnPoints.resize(normalPlaces(zone));
+			data.pools.erase(data.pools.begin() + kind);
+		}
+		const std::vector<CKObject*> parts = archerParts(squad);
+		dropBundle(kenv, squad->bundle.get());
+		zone->removeGroup(squad);
+		std::erase_if(zone->ogSquads, [&](auto& ref) { return (CKObject*)ref.get() == squad; });
+		int left = destroy(kenv, parts);
+		fitKinds(kenv, zone);
+		placesChanged(zone);
+		return left + removeUnusedSoldiers(kenv);
+	}
+}
+
+bool arthuritis::shootOften(CKGrpFightZone* zone)
+{
+	const int kind = archerKind(zone);
+	if (kind == -1) return false;
+	auto& entry = zone->fightData.pools[kind];
+	return entry.pool->components[entry.componentIndex]->cast<CKArEnemyCpnt>()->effects.at(0).steps.at(0).b < 6.0f;
+}
+
+bool arthuritis::setShootOften(EditorInterface& ui, CKGrpFightZone* zone, bool often, KEnvironment& src)
+{
+	const int kind = archerKind(zone);
+	if (kind == -1 || !isAdded(ui.kenv, zone)) return false;
+	auto& entry = zone->fightData.pools[kind];
+	const int settings = settingsForArchers(ui, entry.pool.get(), often, src);
+	if (settings == -1) return false;
+	entry.componentIndex = (uint8_t)settings;
+	return true;
+}
+
+bool arthuritis::setArchers(EditorInterface& ui, CKGrpFightZone* zone, int count, KEnvironment& src)
+{
+	auto& kenv = ui.kenv;
+	CKGrpSquadX2* main = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
+	CKGrpPoolSquad* pool = addedSoldiers(kenv);
+	if (!main || !pool || !isAdded(kenv, zone) || !whyNoArchers(kenv, zone).empty()) return false;
+	count = std::clamp(count, 0, MOST_ARCHERS);
+	CKGrpSquadX2* squad = archersOf(kenv, zone);
+	if (count == 0) return !squad || (planRemoval(ui, squad).reason.empty() && removeThing(ui, squad) == 0);
+	if (!squad) {
+		const int settings = settingsForArchers(ui, pool, false, src);
+		if (settings == -1) return false;
+		const Vector3 place = placeForArchers(ui, zone);
+		auto& entry = zone->fightData.pools.emplace_back();
+		entry.pool = pool;
+		entry.componentIndex = (uint8_t)settings;
+		entry.numEnemies = (uint16_t)count;
+		Copier copier{ ui, kenv, kenv, 0, sectorForNewThings(kenv) - 1 };
+		squad = copier.clone(main, -1, false);
+		EventClearer clearer;
+		squad->virtualReflectMembers(clearer, &kenv);
+		giveName(kenv, squad, freeName<CKGrpSquadX2>(kenv, ARCHERS));
+		squad->childGroup = nullptr;
+		squad->childHook = nullptr;
+		for (auto& phase : squad->phases) {
+			phase.choreography = copier.clone(phase.choreography.get(), -1);
+			for (auto& key : phase.choreography->keys) key = copier.clone(key.get(), -1);
+		}
+		// The first squad stays the first: it is the one of the sword
+		CKGroup* last = main;
+		while (last->nextGroup) last = last->nextGroup.get();
+		last->nextGroup = squad;
+		squad->nextGroup = nullptr;
+		squad->parentGroup = zone;
+		zone->ogSquads.emplace_back((CKGrpSquad*)(CKObject*)squad);
+		copyBundle(copier, main, squad, main);
+		zone->fightData.spawnPoints.emplace_back().flags = FROM_ABOVE;
+		moveArchers(kenv, zone, place);
+	}
+	for (auto& phase : squad->phases)
+		for (auto& key : phase.choreography->keys) {
+			if (key->slots.empty()) return false;
+			key->slots.resize(count, key->slots[0]);
+			for (int i = 0; i < count; ++i) key->slots[i].position = Vector3((i - (count - 1) * 0.5f) * 1.5f, 0.0f, 0.0f);
+		}
+	fitKinds(kenv, zone);
+	auto& total = zone->fightData.pools[archerKind(zone)].numEnemies;
+	total = std::max(total, (uint16_t)count);
+	triggersForArchers(ui, zone);
+	return fitSoldiers(ui, src);
+}
+
+// Archers start and stop with the others, and the fight is only over when they are beaten too
+void arthuritis::triggersForArchers(EditorInterface& ui, CKGrpFightZone* zone)
+{
+	auto& kenv = ui.kenv;
+	CKGrpSquadX2* squad = archersOf(kenv, zone);
+	if (!squad) return;
+	CKObject* main = zone->childGroup.get();
+	for (CKObject* object : std::vector<CKObject*>(kenv.levelObjects.getClassType<CKTrigger>().objects)) {
+		CKTrigger* rule = object->cast<CKTrigger>();
+		if (!isAddedRule(kenv, rule)) continue;
+		for (uint16_t event : { 0x0D00, 0x0D0D })
+			for (uint32_t state : { 0u, 1u })
+				if (hasCommand(rule, main, event, state == 0)) addMissing(rule, squad, event, state);
+		if (!rule->condition || !questionsAbout(rule, squad).empty()) continue;
+		for (CKComparator* question : questionsAbout(rule, main))
+			if (auto* state = std::get_if<0>(&question->leftCmpData->cmpdatValue); state->cmpdatT0Unk1 == 0 && state->cmpdatT0Unk2 == 2) {
+				addCondition(ui, rule, squad, State{ 0, 2, 1, "Nombre d'ennemi total", "" });	// = 0
+				break;
+			}
+	}
 }
 
 bool arthuritis::fitSoldiers(EditorInterface& ui, KEnvironment& src)
@@ -3787,6 +4373,8 @@ bool arthuritis::canBeRemoved(const KEnvironment& kenv, CKObject* object)
 {
 	if (CKHkArLightRay* ray = object ? object->dyncast<CKHkArLightRay>() : nullptr) return isAdded(kenv, ray) && !ray->lightOwner;	// others go with their mirror
 	if (object && (object->isSubclassOf<CKDetectorEvent>() || object->isSubclassOf<CKGrpFightZone>())) return isAdded(kenv, object);
+	if (CKGrpSquadX2* squad = object ? object->dyncast<CKGrpSquadX2>() : nullptr)	// archers. The first squad goes with its fight
+		return isAdded(kenv, squad) && squad->parentGroup && squad->parentGroup->isSubclassOf<CKGrpFightZone>() && squad->parentGroup->childGroup.get() != squad;
 	return object && (object->isSubclassOf<CKHkArReceptacle>() || object->isSubclassOf<CKHkArFixedMirror>() || object->isSubclassOf<CKHkArTurningMirror>() || object->isSubclassOf<CKHkArHeroCage>() || object->isSubclassOf<CKHkCrumblyZone>() || object->isSubclassOf<CKHkDynamicObject>() || object->isSubclassOf<CKHkMovableCharacter>() || object->isSubclassOf<CKHkPressionStone>() || object->isSubclassOf<CKHkDoor>() || object->isSubclassOf<CKHkArLedge>() || object->isSubclassOf<CKHkArPushStack>() || object->isSubclassOf<CKHkArBar>() || object->isSubclassOf<CKHkPlatform>() || object->isSubclassOf<CKHkArBridge>() || object->isSubclassOf<CKHkArFightDoor>() || object->isSubclassOf<CKBeaconKluster>() ? isAdded(kenv, object) : isAddedRule(kenv, object));
 }
 
@@ -3802,7 +4390,8 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 	if (object->isSubclassOf<CKBeaconKluster>()) return plan;	// nothing can link to a marker
 	CKHook* hook = object->dyncast<CKHook>();
 	CKGrpFightZone* fight = object->dyncast<CKGrpFightZone>();
-	std::vector<CKObject*> list = hook ? partsOf(hook) : fight ? fightParts(kenv, fight) : std::vector<CKObject*>{ object };
+	CKGrpSquadX2* archers = object->dyncast<CKGrpSquadX2>();
+	std::vector<CKObject*> list = hook ? partsOf(hook) : fight ? fightParts(kenv, fight) : archers ? archerParts(archers) : std::vector<CKObject*>{ object };
 	CKDetectorEvent* zone = object->dyncast<CKDetectorEvent>();
 	CKHkArFightDoor* gate = object->dyncast<CKHkArFightDoor>();
 	CKHkArHeroCage* cage = object->dyncast<CKHkArHeroCage>();
@@ -3814,7 +4403,7 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 		for (auto& [slot, node] : eventNodes(kenv, part))
 			for (auto& data : node->enx2.datas)
 				if (data.get()) events.insert(data.get());
-	if (fight)
+	if (fight || archers)
 		for (CKObject* part : list)
 			if (part->isSubclassOf<CKGroup>())
 				for (auto& [slot, node] : eventNodes(kenv, part))
@@ -3827,9 +4416,9 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 	for (CKObject* other : kenv.levelObjects.getClassType<CKTrigger>().objects) {
 		CKTrigger* rule = other->cast<CKTrigger>();
 		if (rule == object) continue;
-		bool waits = false;
+		bool waits = false, happens = false;
 		forEachData(rule->condition.get(), [&](CKComparedData* data) {
-			if (events.count(data)) waits = true;
+			if (events.count(data)) waits = happens = true;
 			if (auto* state = std::get_if<0>(&data->cmpdatValue); data->getDataType() == 0 && state && state->cmpdatT0Ref && parts.count(state->cmpdatT0Ref.get())) waits = true;
 			if (auto* constant = std::get_if<1>(&data->cmpdatValue))
 				if (auto* ref = std::get_if<3>(&constant->value); ref && ref->bound && ref->get() && parts.count(ref->get())) waits = true;
@@ -3837,6 +4426,12 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 		if (waits && !isAddedRule(kenv, rule)) {
 			plan.reason = "The trigger \"" + names().of(rule) + "\" of the game waits for it. Change that trigger first, so that it waits for something else.";
 			return plan;
+		}
+		// A trigger that only asks if archers are left keeps its other conditions
+		if (waits && archers && !happens) {
+			std::vector<CKObject*> all;
+			conditionParts(rule->condition.get(), all);
+			if (questionsAbout(rule, archers).size() < (size_t)std::count_if(all.begin(), all.end(), [](CKObject* part) { return part->isSubclassOf<CKComparator>(); })) waits = false;
 		}
 		if (waits && rule != stays) plan.rules.push_back(rule);
 		else if (const int count = (int)std::count_if(rule->actions.begin(), rule->actions.end(), [&](auto& act) { return commandFor(act, parts); }))
@@ -3846,7 +4441,7 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 	for (int category : { 2, 4, 6, 7, 8, 12 })
 		for (auto& type : kenv.levelObjects.categories[category].type)
 			for (CKObject* other : type.objects) {
-		if (parts.count(other) || other->isSubclassOf<CKComparedData>() || (zone && other->isSubclassOf<CKSectorDetector>()) || ((fight || gate || cage) && other->isSubclassOf<CKGrpArEnemy>())) continue;
+		if (parts.count(other) || other->isSubclassOf<CKComparedData>() || (zone && other->isSubclassOf<CKSectorDetector>()) || ((fight || gate || cage) && other->isSubclassOf<CKGrpArEnemy>()) || (archers && (other == archers->parentGroup.get() || (other->isSubclassOf<CKGrpSquadX2>() && other->cast<CKGrpSquadX2>()->parentGroup.get() == archers->parentGroup.get())))) continue;
 				UseFinder finder(parts);
 				if (CKHook* h = other->dyncast<CKHook>()) h->virtualReflectMembers(finder, &kenv);
 				else if (CKGroup* g = other->dyncast<CKGroup>()) g->virtualReflectMembers(finder, &kenv);
@@ -4069,6 +4664,17 @@ int arthuritis::removeThing(EditorInterface& ui, CKObject* object)
 		for (CKObject* list : kenv.levelObjects.getClassType<CKSectorDetector>().objects)
 			std::erase_if(list->cast<CKSectorDetector>()->sdDetectors, [&](auto& ref) { return ref.get() == zone; });
 		return left + destroy(kenv, { zone, zone->dbGeometry.get() });
+	}
+
+	if (CKGrpSquadX2* archers = object->dyncast<CKGrpSquadX2>()) {
+		const std::set<CKObject*> self = { archers };
+		for (auto& [rule, count] : plan.commands)
+			std::erase_if(rule->actions, [&](auto& act) { return commandFor(act, self); });
+		for (CKObject* other : std::vector<CKObject*>(kenv.levelObjects.getClassType<CKTrigger>().objects))
+			for (CKComparator* question : questionsAbout(other->cast<CKTrigger>(), archers)) removeCondition(ui, other->cast<CKTrigger>(), question);
+		left += removeArchers(kenv, archers->parentGroup->cast<CKGrpFightZone>());
+		ui.progeocache.clear();
+		return left;
 	}
 
 	if (CKGrpFightZone* fight = object->dyncast<CKGrpFightZone>()) {

@@ -540,6 +540,27 @@ namespace GameOG {
 		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
 	};
 
+	// Arthur: something that flies, like the arrow of an archer. There is one node for each that can be in the air at the same time
+	struct CKArProjectile : CKMRSubclass<CKArProjectile, CKProjectileTypeBase, 80> {
+		std::array<float, 9> numbers;
+		std::array<uint8_t, 2> flags1;
+		kobjref<CKObject> hitEffect, trailEffect, trail;
+		std::array<kobjref<CKObject>, 3> explosions;
+		std::array<uint8_t, 3> flags2;
+		std::vector<kobjref<CNode>> nodes;
+		int32_t soundId = -1;
+		kobjref<CKSoundDictionaryID> sounds;
+		float lastNumber = 0.0f;
+		uint8_t lastFlag = 0;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+
+	// Arthur: which of them a thing uses
+	struct CKArProjectileLink : CKMRSubclass<CKArProjectileLink, CKReflectableLogic, 120> {
+		kobjref<CKObject> projectile;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+
 	// Arthur: the enemy group, one per level
 	struct CKGrpArEnemy : CKReflectableGroupSubclass<CKGrpArEnemy, GameX2::IKGrpEnemy, 94> {
 		struct Fight {

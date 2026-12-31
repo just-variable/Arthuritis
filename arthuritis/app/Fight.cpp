@@ -88,6 +88,7 @@ GameOG::CKHkArHeroCage* arthuritis::addCageToFight(EditorUI::EditorInterface& ui
 	if (!other || !placeForCage(ui, zone, place)) return nullptr;
 	auto* cage = addCage(ui, zone, place, *other);
 	if (cage && (gateOf(ui.kenv, zone) || startOf(ui.kenv, zone))) triggersForCage(ui, zone);	// otherwise they come with the zone that starts it
+	triggersForArchers(ui, zone);
 	return cage;
 }
 
@@ -107,22 +108,64 @@ void arthuritis::cageWindow(EditorUI::EditorInterface& ui, GameOG::CKHkArHeroCag
 	ImGui::TextWrapped("Enemies carry a beaten hero to it. Then it closes and goes up. Another hero can jump on it to pull it down.");
 }
 
+// They stand still and shoot. Making them takes a moment, so only when the slider is let go
+static bool archersWindow(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZone* zone)
+{
+	using namespace arthuritis;
+	bool changed = false;
+	ImGui::SeparatorText("Archers");
+	static GameX2::CKGrpFightZone* changing = nullptr;
+	static int archers = 0;
+	static bool failed = false;
+	const int now = archersAtOnce(ui.kenv, zone);
+	if (changing != zone) archers = now;
+	const std::string whyNot = whyNoArchers(ui.kenv, zone);
+	ImGui::PushItemWidth(-ImGui::CalcTextSize("Archers in total").x - ImGui::GetStyle().ItemInnerSpacing.x);
+	ImGui::BeginDisabled(!whyNot.empty());
+	ImGui::SliderInt("Archers", &archers, 0, MOST_ARCHERS, "%d", ImGuiSliderFlags_AlwaysClamp);
+	changing = ImGui::IsItemActive() ? zone : nullptr;
+	if (ImGui::IsItemDeactivatedAfterEdit() && archers != now) {
+		KEnvironment* other = OtherLevel::load(ui.kenv, 2);
+		failed = !other || !setArchers(ui, zone, archers, *other);
+		changed = true;
+	}
+	ImGui::EndDisabled();
+	ImGui::SetItemTooltip("How many shoot at the same time. They drop in from above. 0: none.");
+	if (!whyNot.empty()) ImGui::TextWrapped("%s", whyNot.c_str());
+	if (failed) ImGui::TextWrapped("That did not work.");
+	if (const int kind = archerKind(zone); kind != -1 && archersOf(ui.kenv, zone)) {
+		int total = zone->fightData.pools[kind].numEnemies;
+		if (ImGui::SliderInt("Archers in total", &total, archersAtOnce(ui.kenv, zone), 20, "%d", ImGuiSliderFlags_AlwaysClamp)) zone->fightData.pools[kind].numEnemies = (uint16_t)total;
+		ImGui::SetItemTooltip("When one is beaten, the next one comes after 4 seconds.");
+		bool often = shootOften(zone);
+		if (ImGui::Checkbox("Shoot often", &often))
+			if (KEnvironment* other = OtherLevel::load(ui.kenv, 2)) changed |= setShootOften(ui, zone, often, *other);
+		ImGui::SetItemTooltip("Every 4 seconds instead of every 8.5.");
+		ImGui::TextWrapped("They have a sword of their own. Move it to put them somewhere else, for example on a ledge.");
+		const Vector3 place = archersOf(ui.kenv, zone)->phases[0].mat.getTranslationVector(), way = place - zone->zonePos2;
+		if (std::abs(way.x) > zone->zoneSize2.x * 0.5f || std::abs(way.y) > zone->zoneSize2.y * 0.5f || std::abs(way.z) > zone->zoneSize2.z * 0.5f)
+			ImGui::TextWrapped("They stand outside of the fight. Bring them closer or make the fight larger.");
+	}
+	ImGui::PopItemWidth();
+	return changed;
+}
+
 // The red spheres of a fight
 static void placesList(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZone* zone)
 {
 	auto& spots = zone->fightData.spawnPoints;
 	ImGui::SeparatorText("Spawn places");
 	ImGui::TextWrapped("Enemies come from the red spheres. Click one to move it.");
-	const int selected = ui.selectedSpot(zone);
+	const int selected = ui.selectedSpot(zone), count = arthuritis::normalPlaces(zone);
 	int gone = -1;
-	for (int i = 0; i < (int)spots.size(); ++i) {
+	for (int i = 0; i < count; ++i) {
 		ImGui::PushID(i);
 		if (ImGui::RadioButton(("Place " + std::to_string(i + 1)).c_str(), i == selected)) ui.selectSpot(zone, i);
 		bool above = arthuritis::dropsFromAbove(spots[i].flags);
 		ImGui::SameLine();
 		if (ImGui::Checkbox("From above", &above)) arthuritis::setDropsFromAbove(ui, zone, i, above);
 		ImGui::SetItemTooltip("Enemies drop down here. The sphere moves up.");
-		if (spots.size() > 1) {
+		if (count > 1) {
 			ImGui::SameLine();
 			if (ImGui::SmallButton("Remove")) gone = i;
 		}
@@ -138,10 +181,37 @@ static void placesList(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZone* zo
 		if (Vector3 place; arthuritis::placeForFight(ui, place)) ui.selectSpot(zone, arthuritis::addSpawnPlace(zone, place));
 	ImGui::EndDisabled();
 	ImGui::SetItemTooltip("On the floor in front of you.");
-	bool hidden = std::all_of(spots.begin(), spots.end(), [](auto& spot) { return (spot.flags & 7) == 1; });
+	const int now = arthuritis::normalPlaces(zone);	// one may have been added or removed above
+	bool hidden = std::all_of(spots.begin(), spots.begin() + now, [](auto& spot) { return (spot.flags & 7) == 1; });
 	if (ImGui::Checkbox("Only where the player does not look", &hidden))
-		for (auto& spot : spots) spot.flags = (spot.flags & ~7) | (hidden ? 1 : 0);
+		for (int i = 0; i < arthuritis::normalPlaces(zone); ++i) spots[i].flags = (spots[i].flags & ~7) | (hidden ? 1 : 0);
 	ImGui::SetItemTooltip("Uses the places behind the camera. If all of them can be seen, any place is used.");
+}
+
+// Bringing them over from their level takes a moment, so only when the slider is let go
+static bool flyingSliders(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZone* zone)
+{
+	using namespace arthuritis;
+	static GameX2::CKGrpFightZone *changing = nullptr, *failed = nullptr;
+	static int flying = 0;
+	bool changed = false;
+	const int now = flyingAtOnce(zone);
+	if (changing != zone) flying = now;
+	ImGui::SliderInt("Flying seides", &flying, 0, MOST_FLYING, "%d", ImGuiSliderFlags_AlwaysClamp);
+	changing = ImGui::IsItemActive() ? zone : nullptr;
+	if (ImGui::IsItemDeactivatedAfterEdit() && flying != now) {
+		KEnvironment* other = OtherLevel::load(ui.kenv, FLYING_LEVEL);
+		failed = other && setFlying(ui, zone, flying, *other) ? nullptr : zone;
+		changed = true;
+	}
+	ImGui::SetItemTooltip("How many fly at the same time. 0: none.\nThey are strong: hit them until their eyes are yellow, then use the button sequence.");
+	if (failed == zone) ImGui::TextWrapped("Flying seides do not work in this level.");
+	if (const int kind = flyingKind(zone); kind != -1) {
+		int total = zone->fightData.pools[kind].numEnemies;
+		if (ImGui::SliderInt("Flying in total", &total, std::max(flyingAtOnce(zone), 1), 10, "%d", ImGuiSliderFlags_AlwaysClamp)) zone->fightData.pools[kind].numEnemies = (uint16_t)total;
+		ImGui::SetItemTooltip("When one is beaten, the next one comes.");
+	}
+	return changed;
 }
 
 bool arthuritis::fightWindow(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZone* zone)
@@ -160,7 +230,7 @@ bool arthuritis::fightWindow(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZo
 	static GameX2::CKGrpFightZone* changing = nullptr;
 	static int atOnce = 0;
 	if (changing != zone) atOnce = enemiesAtOnce(zone);
-	ImGui::SliderInt("At the same time", &atOnce, hasBrute(zone) ? 0 : 1, MOST_AT_ONCE, "%d", ImGuiSliderFlags_AlwaysClamp);
+	ImGui::SliderInt("At the same time", &atOnce, fewestAtOnce(ui.kenv, zone), MOST_AT_ONCE, "%d", ImGuiSliderFlags_AlwaysClamp);
 	changing = ImGui::IsItemActive() ? zone : nullptr;
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		if (KEnvironment* other = OtherLevel::load(ui.kenv, 2)) {
@@ -189,6 +259,7 @@ bool arthuritis::fightWindow(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZo
 		strengthList("Its strength", true);
 		ImGui::SetItemTooltip("Medium is the brute of the game.");
 	}
+	added |= flyingSliders(ui, zone);
 	float size = zone->zoneSize1.x;
 	if (ImGui::SliderFloat("Size", &size, 10.0f, 60.0f, "%.0f m", ImGuiSliderFlags_AlwaysClamp)) {
 		zone->zoneSize1.x = zone->zoneSize1.z = size;
@@ -196,6 +267,7 @@ bool arthuritis::fightWindow(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZo
 	}
 	ImGui::SetItemTooltip("How wide the area of the fight is.");
 	ImGui::PopItemWidth();
+	added |= archersWindow(ui, zone);
 	ImGui::SeparatorText("Cage for caught heroes");
 	if (auto* cage = cageOf(ui.kenv, zone)) {
 		ImGui::PushItemWidth(-ImGui::CalcTextSize("Time to save a hero").x - ImGui::GetStyle().ItemInnerSpacing.x);

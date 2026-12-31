@@ -6,7 +6,7 @@ It is based on XXL Editor and made for the PC disc version of the game. From pha
 
 **Last updated:** 2026-12-31
 **We are here:** Phase 2 is done except for its big test (2.13), which waits. Now phase 4, with a test level. Phase 3 is on hold
-**Next step:** archers, then flying seides (4.13), then loading areas between sectors (4.14). Still to be tried in the game: moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
+**Next step:** loading areas between sectors (4.14). Still to be tried in the game: flying seides (4.13), moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
 
 ## How to use this document
 
@@ -380,7 +380,8 @@ Everything is tried in a **test level**: a copy of level 3 as a new level 11, in
 - A fight can have a [locked gate](facts/how-to-add-a-locked-gate.md) with 1 to 3 padlocks. Enemies bring the keys. It works in the game ✅
 - Enemies come from [spawn places](facts/spawn-places.md), and Betameche can [shoot added things](facts/projectile-targets.md). Both work in the game ✅
 - New fights have a [cage for caught heroes](facts/hero-cage.md) with its mosquito. It works in the game.
-- Not yet: archers, flying seides.
+- [Archers](facts/how-to-add-archers.md) can be added to a fight, with their own sword. They work in the game ✅
+- [Flying seides](facts/how-to-add-flying-seides.md) can be added to a fight, up to 3 at the same time. The test in the game is missing.
 - Level 3, and so the test level, has no enemy with a key: enemies have to come from another level.
 - *Done when* a new gate opens after a fight in the game.
 
@@ -434,6 +435,9 @@ An easy way to share and install mods, a complete guide and a stable release. Mo
 
 ## Changes
 
+- **2026-12-31:** new window "Voice lines": all voices of the game with filters, a play button and export as MP3 or WAV. Asked for by the user: [how](facts/voice-lines.md).
+- **2026-12-31:** flying seides can be added to fights (4.13): [how](facts/how-to-add-flying-seides.md). The test in the game is missing.
+- **2026-12-31:** archers can be added to fights (4.13): [how](facts/how-to-add-archers.md). They work in the game.
 - **2026-12-31:** the user confirmed in the game: locked gates with keys, spawn places, Betameche's shots at added things, and the mirror that heroes can turn (4.10, 4.13). Next come archers.
 - **2026-12-31:** new fights come with a cage and its mosquito, and enemies carry beaten heroes there (4.13): [how](facts/hero-cage.md). It works in the game.
 - **2026-12-31:** Betameche's shots can hit added enemies and breakable things (4.11, 4.13): [why they could not](facts/projectile-targets.md). The test in the game is missing.

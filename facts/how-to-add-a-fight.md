@@ -78,6 +78,10 @@ Add window, "Fights", "Fight with two small seides". Code: `addFight` in `arthur
 
 **New fights come with a [cage](hero-cage.md) since 2026-12-31. A fight without a cage is safe**, and locked gates with keys can be added since then: [how-to-add-a-locked-gate.md](how-to-add-a-locked-gate.md).
 
-**Not possible yet:** archers, flying seides, and fights in level 2 itself or in levels without an enemy soldier.
+**Archers** can be added since then too: [how-to-add-archers.md](how-to-add-archers.md).
+
+**Flying seides** too: [how-to-add-flying-seides.md](how-to-add-flying-seides.md).
+
+**Not possible yet:** fights in level 2 itself or in levels without an enemy soldier.
 
 New enemies shifted raw links of save points and cages, see [raw-links-into-sectors.md](raw-links-into-sectors.md).

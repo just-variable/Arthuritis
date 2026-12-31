@@ -31,7 +31,7 @@ The names in the code are still the old ones: `effects`, `colors[0]` = life poin
 ## Other numbers of (6,36)
 
 - Offset 133 of `settings2`: pause before the first attack (probably).
-- Offset 59 of `settings2`: abilities as bits. 0x27 sword, 0x40 archer, 0x29 flying, 0x37 a special small one with the bit 0x10. What that bit does is not clear.
+- Offset 59 of `settings2`: abilities as bits. 0x27 sword, 0x40 archer, 0x29 flying (0x08 makes them hover, 0x04 for carrying heroes is missing), 0x37 a special small one with the bit 0x10. What that bit does is not clear.
 - Offset 16 of `settings2` (2.0): how long the life gauge is shown. Not the life.
 - **Unknown:** how much life the hero loses from a hit, and how much a hit of the hero takes.
 

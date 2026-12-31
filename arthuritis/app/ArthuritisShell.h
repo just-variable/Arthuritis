@@ -6,6 +6,7 @@
 #include "FindWindow.h"
 #include "MapWindow.h"
 #include "Together.h"
+#include "VoiceWindow.h"
 #include "Walk.h"
 
 namespace arthuritis {
@@ -36,6 +37,7 @@ namespace arthuritis {
 		AddWindow adding;
 		Walk walk;
 		Together together;
+		VoiceWindow voices;
 	
 private:
 	std::string m_windowTitle;

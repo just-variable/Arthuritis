@@ -1396,7 +1396,8 @@ static void registerClassesForArthur(KEnvironment& kenv)
 	kenv.addFactory<CColorizedScreenData>();
 	kenv.addFactory<CKBeaconKluster>();
 	kenv.addFactory<CKProjectileTypeScrap>();
-	//kenv.addFactory<CKProjectileTypeBallisticPFX>();
+	kenv.addFactory<GameOG::CKArProjectile>();
+	kenv.addFactory<GameOG::CKArProjectileLink>();
 	kenv.addFactory<CKTimeCounter>();
 	kenv.addFactory<CKIntegerCounter>();
 	kenv.addFactory<CKCombiner>();

@@ -15,6 +15,7 @@ struct CKObject;
 struct CKSceneNode;
 struct CKTrigger;
 struct CSGBranch;
+struct CKGrpSquadX2;
 struct EventNode;
 struct KEnvironment;
 struct Matrix;
@@ -87,6 +88,24 @@ namespace arthuritis {
 	void moveFight(GameX2::CKGrpFightZone* zone, const Vector3& place);	// with its spawn places
 	Vector3 middleOf(GameX2::CKGrpFightZone* zone);	// the sword
 	// Where enemies appear. See facts/spawn-places.md
+	// Flying seides, from level 9. They are in the squad of the sword, like the brute. See facts/how-to-add-flying-seides.md
+	const int MOST_FLYING = 3, FLYING_LEVEL = 9;
+	int fewestAtOnce(KEnvironment& kenv, GameX2::CKGrpFightZone* zone);	// small ones. 0 if others can do it all
+	int flyingKind(GameX2::CKGrpFightZone* zone);	// number in the pools of the fight, or -1
+	int flyingAtOnce(GameX2::CKGrpFightZone* zone);
+	bool setFlying(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZone* zone, int count, KEnvironment& src);	// 0 removes them
+	// Archers: a squad of their own in a fight, with their own sword and the place where they drop in. See facts/how-to-add-archers.md
+	const int MOST_ARCHERS = 3;
+	CKGrpSquadX2* archersOf(KEnvironment& kenv, GameX2::CKGrpFightZone* zone);
+	int archersAtOnce(KEnvironment& kenv, GameX2::CKGrpFightZone* zone);
+	int archerKind(GameX2::CKGrpFightZone* zone);	// number in the pools of the fight, or -1
+	std::string whyNoArchers(KEnvironment& kenv, GameX2::CKGrpFightZone* zone);	// empty: possible
+	bool setArchers(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZone* zone, int count, KEnvironment& src);	// at the same time. 0 removes them
+	bool shootOften(GameX2::CKGrpFightZone* zone);
+	bool setShootOften(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZone* zone, bool often, KEnvironment& src);
+	void moveArchers(KEnvironment& kenv, GameX2::CKGrpFightZone* zone, const Vector3& place);
+	void triggersForArchers(EditorUI::EditorInterface& ui, GameX2::CKGrpFightZone* zone);	// only adds what is missing
+	int normalPlaces(GameX2::CKGrpFightZone* zone);	// spawn places without the one of the archers, which is the last
 	const int MOST_PLACES = 12;
 	const float DROP_HEIGHT = 8.0f;
 	bool dropsFromAbove(uint8_t flags);

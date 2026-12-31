@@ -56,6 +56,7 @@ void arthuritis::Shell::toolbar(EditorInterface& ui, const ToolbarTools& tools)
 	tools.separator();
 
 	tools.groupStart("More");
+	tools.button("Voice lines", &voices.show, 23, "Everything the characters say, in all levels.\nListen to it, or save it as MP3 or WAV files.");
 	tools.button("Together", &together.show, 12, "Edit a level with somebody on another PC.");
 	bool openAdvanced = false;
 	tools.button("Advanced", &openAdvanced, 16, "All other windows of the old editor.");
@@ -119,6 +120,10 @@ bool arthuritis::Shell::squadMoved(EditorInterface& ui, CKGrpSquadX2* squad, con
 		m_movedVersion = (int)map.logic.version();
 		m_movedStart = planRemoval(ui, fight).start;
 	}
+	if (squad == archersOf(ui.kenv, fight)) {	// they have their own sword
+		moveArchers(ui.kenv, fight, to);
+		return ui.showSquadBoxes = m_fightMoved = true;
+	}
 	const Matrix& old = squad->phases[0].mat;
 	const Vector3 way = to - Vector3(old._41, old._42, old._43);
 	moveFight(fight, to);
@@ -144,7 +149,7 @@ std::vector<EditorUI::ShellSpot> arthuritis::Shell::spots(EditorInterface& ui)
 	for (CKObject* object : ui.kenv.levelObjects.getClassType<GameX2::CKGrpFightZone>().objects) {
 		if (!isAdded(ui.kenv, object)) continue;	// the fights of the game have beacons there
 		auto& places = object->cast<GameX2::CKGrpFightZone>()->fightData.spawnPoints;
-		for (int i = 0; i < (int)places.size(); ++i) list.push_back({ object, i, places[i].position });
+		for (int i = 0; i < normalPlaces(object->cast<GameX2::CKGrpFightZone>()); ++i) list.push_back({ object, i, places[i].position });
 	}
 	return list;
 }
@@ -176,7 +181,8 @@ bool arthuritis::Shell::removeSpot(EditorInterface& ui, const EditorUI::ShellSpo
 
 void arthuritis::Shell::removeSquadAsked(EditorInterface& ui, CKGrpSquadX2* squad)
 {
-	if (squad->parentGroup) map.removing.ask(ui, squad->parentGroup.get());
+	if (canBeRemoved(ui.kenv, squad)) map.removing.ask(ui, squad);	// archers
+	else if (squad->parentGroup) map.removing.ask(ui, squad->parentGroup.get());
 }
 
 bool arthuritis::Shell::showDetails(EditorInterface& ui)
@@ -208,6 +214,7 @@ void arthuritis::Shell::windows(EditorInterface& ui)
 	map.windows(ui);
 	find.window(ui, map);
 	adding.window(ui, map);
+	voices.window(ui);
 	map.removing.window(ui, map);	// the last one
 	together.window(ui, map);
 }

@@ -739,3 +739,26 @@ std::vector<CKSceneNode*> GameOG::CKHkArBar::looseNodes() const
 		if (barNodes[i].bound && barNodes[i].get()) nodes.push_back(barNodes[i].get());
 	return nodes;
 }
+
+void GameOG::CKArProjectile::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKProjectileTypeBase::reflectMembers2(r, kenv);
+	r.reflect(numbers, "numbers");
+	r.reflect(flags1, "flags1");
+	r.reflect(hitEffect, "hitEffect");
+	r.reflect(trailEffect, "trailEffect");
+	r.reflect(trail, "trail");
+	r.reflect(explosions, "explosions");
+	r.reflect(flags2, "flags2");
+	nodes.resize(ckptbpfxUnk0);	// the first byte says how many
+	for (auto& node : nodes) r.reflect(node, "node");
+	r.reflect(soundId, "soundId");
+	r.reflect(sounds, "sounds");
+	r.reflect(lastNumber, "lastNumber");
+	r.reflect(lastFlag, "lastFlag");
+}
+
+void GameOG::CKArProjectileLink::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	r.reflect(projectile, "projectile");
+}
