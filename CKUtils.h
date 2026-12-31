@@ -21,11 +21,19 @@ struct KAnyPostponedRef {
 	kuuid uuid;
 	bool bound = true;
 
+	// While levels are kept equal (LevelSync), links have numbers for the whole level: no sector needed, so they are bound at once
+	static inline KEnvironment* syncing = nullptr;
+	static constexpr uint32_t NEVER_BOUND = 0xFFFFFFFC;	// before the id of a link that nobody bound after loading
+
 	void read(File* file) {
 		bound = false;
 		id = file->readUint32();
 		if (id == 0xFFFFFFFD)
 			file->read(uuid.data(), 16);
+		if (syncing) {
+			if (id == NEVER_BOUND) id = file->readUint32();
+			else bind(syncing, -1);
+		}
 	}
 
 	void write(KEnvironment* kenv, File* file) const {
@@ -33,6 +41,7 @@ struct KAnyPostponedRef {
 			kenv->writeObjRef(file, ref);
 		}
 		else {
+			if (syncing && id != 0xFFFFFFFD) file->writeUint32(NEVER_BOUND);
 			file->writeUint32(id);
 			if (id == 0xFFFFFFFD)
 				file->write(uuid.data(), 16);
@@ -40,6 +49,7 @@ struct KAnyPostponedRef {
 	}
 
 	void bind(KEnvironment* kenv, int sector) {
+		if (syncing && bound) return;	// its id is an old one
 		if (id == 0xFFFFFFFD)
 			ref = kenv->getObjRef<CKObject>(uuid);
 		else

@@ -1,0 +1,189 @@
+# Every different thing that can be added, from all original levels. Things that look the same are one line
+# type	number of bridge parts (0: no bridge)	levels it is in	English name	French name	3D models
+2,12	0	1,2,4,5	Block (Eyes)	Bloc (yeux)	mec_pushstack_puzzle01_totem02.kif - Tex: mec_pushstack_totem|mec_pushstack_puzzle01_totem02.kif - Tex: mec_pushstack_totem_patch
+2,12	0	1,2,5	Block (Mouth)	Bloc (bouche)	mec_pushstack_puzzle01_totem01_false.kif - Tex: mec_pushstack_totem|mec_pushstack_puzzle01_totem01_false.kif - Tex: mec_pushstack_totem_patch
+2,12	0	2	Black Block (Head)	Bloc noir (tete)	mec_pushstack_puzzle02_totem03.kif - Tex: mec_pushstack_puzzle02
+2,12	0	2	Black Block (Eyes)	Bloc noir (yeux)	mec_pushstack_puzzle02_totem02.kif - Tex: mec_pushstack_puzzle02
+2,12	0	2	Black Block (Mouth)	Bloc noir (bouche)	mec_pushstack_puzzle02_totem01.kif - Tex: mec_pushstack_puzzle02
+2,12	0	2,3,4,5	Block (Head)	Bloc (tete)	mec_pushstack_puzzle01_totem03.kif - Tex: mec_pushstack_totem|mec_pushstack_puzzle01_totem03.kif - Tex: mec_pushstack_totem_patch
+2,12	0	2,3,4,5	Block (Sad Mouth)	Bloc (bouche triste)	mec_pushstack_puzzle01_totem01.kif - Tex: mec_pushstack_totem|mec_pushstack_puzzle01_totem01.kif - Tex: mec_pushstack_totem_patch
+2,21	0	1,2,3,4,5,6,7	Orange Flagstone (Village)	Dalle orange (village)	my_wl_mec_pressionstone_multitally.kif - Tex: mec_pressionmulti_my|my_wl_mec_pressionstone_multitally.kif - Tex: mec_pressionmulti_mygem
+2,21	0	1,2,3,4,5,6,7,8	Blue Flagstone (Village)	Dalle bleue (village)	my_wl_mec_pressionstone_singletally.kif - Tex: mec_pressionsingle_my
+2,21	0	9,10,12,13	Blue Flagstone (Necropolis)	Dalle bleue (necropole)	np_mec_pressionstone_singletally.kif - Tex: mec_pressionsingle_np
+2,21	0	10,12,13	Orange Flagstone (Necropolis)	Dalle orange (necropole)	np_mec_pressionstone_multitally.kif - Tex: mec_pressionsingle_np
+2,29	0	1,2,3,5,6,7	Blue Bar (Village)	Barre bleue (village)	my_wl_mec_bar_base.kif - Tex: mousse_moussevolume|my_wl_mec_bar_base.kif - Tex: my_wl_mec_bar|my_wl_mec_bar_bigweight.kif - Tex: my_wl_mec_bar|my_wl_mec_bar_bigweight.kif - Tex: my_wl_mec_bar_ombre|my_wl_mec_bar_bigweight.kif - Tex: my_wl_mec_bar_poids
+2,29	0	3,4,5	Orange Bar Big (Village)	Grande barre orange (village)	my_wl_mec_bar_base.kif - Tex: mousse_moussevolume|my_wl_mec_bar_base.kif - Tex: my_wl_mec_bar|my_wl_mec_bar_smallweight.kif - Tex: my_wl_mec_bar|my_wl_mec_bar_smallweight.kif - Tex: my_wl_mec_bar_ombre|my_wl_mec_bar_smallweight.kif - Tex: my_wl_mec_bar_poids
+2,29	0	5	Orange Bar Small (Village)	Petite barre orange (village)	my_wl_mec_bar_basesmall.kif - Tex: mousse_moussevolume|my_wl_mec_bar_basesmall.kif - Tex: my_wl_mec_bar|my_wl_mec_bar_smallweight.kif - Tex: my_wl_mec_bar|my_wl_mec_bar_smallweight.kif - Tex: my_wl_mec_bar_ombre|my_wl_mec_bar_smallweight.kif - Tex: my_wl_mec_bar_poids
+2,29	0	9,10	Blue Bar (Necropolis)	Barre bleue (necropole)	np_mec_bar_base.kif - Tex: np_mec_bar|np_mec_bar_bigweight.kif - Tex: np_mec_bar
+2,29	0	12,13	Yellow Bar (Necropolis)	Barre jaune (necropole)	np_mec_bar_base.kif - Tex: np_mec_bar|np_mec_bar_smallweight.kif - Tex: np_mec_bar
+2,45	2	2,4,5,6,7,8	Yellow Bridge (2w x 2l)	Pont jaune (2 x 2)	my_wl_mec_foldawaybridge_base2m.kif - Tex: roche_tortillongentile
+2,45	4	3	Yellow Bridge (1w x 4l)	Pont jaune (1 x 4)	my_wl_mec_foldawaybridge_base1m.kif - Tex: roche_tortillongentile
+2,45	3	5,7,8	Green Bridge (2w x 3l)	Pont vert (2 x 3)	my_wl_mec_foldawaybridge_base2m.kif - Tex: roche_tortillongentile
+2,45	5	7	Yellow Bridge (2w x 5l)	Pont jaune (2 x 5)	my_wl_mec_foldawaybridge_base2m.kif - Tex: roche_tortillongentile
+2,45	2	9,10	Necropolis Bridge (2w x 2l)	Pont necropole (2 x 2)	np_mec_foldawaybridge_base2m.kif - Tex: np_mec_foldawaybridge
+2,45	3	10	Necropolis Bridge (1w x 3l)	Pont necropole (1 x 3)	np_mec_foldawaybridge_base1m.kif - Tex: np_mec_foldawaybridge
+2,45	2	10,13	Necropolis Bridge (1w x 2l)	Pont necropole (1 x 2)	np_mec_foldawaybridge_base1m.kif - Tex: np_mec_foldawaybridge
+2,86	0	3	Crumbly Planks 1	Planches friables 1	mec_ledge_pontoon02_l03s02.kif - Tex: bois_planchesfibres
+2,86	0	3	Crumbly Planks 2	Planches friables 2	mec_ledge_pontoon01_l03s02.kif - Tex: bois_planchesfibres
+2,86	0	3	Crumbly Plank Ramp 1	Rampe de planches friable 1	mec_ledge_pontoon01_l03s03.kif - Tex: bois_planchesfibres
+2,86	0	3	Crumbly Plank Ramp 2	Rampe de planches friable 2	mec_ledge_pontoon02_l03s03.kif - Tex: bois_planchesfibres
+2,86	0	3	Crumbly Bark Platform (Big)	Plateforme d'ecorce friable (grande)	mec_ledge_walkable_l03_01.kif - Tex: bois_lissebranche
+2,86	0	3	Crumbly Bark Platform (Small)	Plateforme d'ecorce friable (petite)	mec_ledge_walkable_l03_02.kif - Tex: bois_lissebranche
+2,86	0	5	Crumbly Root (2m) A	Racine friable (2 m) A	my_mec_ledge_intact.kif - Tex: bois_tortueuxclair
+2,86	0	5	Crumbly Ground	Sol friable	mec_ledge_walkable_l05_s03.kif - Tex: terre_wildvert
+2,86	0	5	Crumbly Root (4m)	Racine friable (4 m)	my_mec_ledge_intact_4m.kif - Tex: bois_tortueuxclair
+2,86	0	7,8	Crumbly Root (2m) B	Racine friable (2 m) B	wl_mec_ledge_intact.kif - Tex: bois_tortueuxclair
+2,86	0	10	Crumbly Root (Necropolis)	Racine friable (necropole)	np_mec_ledge_intact.kif - Tex: metal_rouillegenerique2
+2,86	0	10	Crumbly Platform (Necropolis)	Plateforme friable (necropole)	kit_plateforme_varappe01_np_near.kif - Tex: metal_patine
+2,101	0	1,2,3,4,5	Big Door (Village)	Grande porte (village)	my_mec_door_4x4r.kif - Tex: my_mec_door01
+2,101	0	1,2,3,5	Small Door (Village)	Petite porte (village)	my_mec_door_2x3r.kif - Tex: my_mec_door01|my_mec_door_2x3r.kif - Tex: my_mec_door_gem
+2,101	0	2,4,6	Portcullis	Herse	my_mec_door_grid_2x3.kif - Tex: my_mec_door_grid_2x3
+2,101	0	2,5	Standing Stone Gate	Porte du menhir	my_mec_door_8x8r.kif - Tex: my_mec_door01|my_mec_door_8x8r.kif - Tex: my_mec_door_gem
+2,101	0	2,6	Chtock Guard Gate	Porte du garde Chtock	my_mec_door_beta.kif - Tex: bois_fibres_leger|my_mec_door_beta.kif - Tex: mec_betactiv_shell
+2,101	0	5,6,10	Keyless Henchman Gate	Grille de sbire sans cle	mec_fightdoor_door.kif - Tex: mec_fightdoor02
+2,101	0	6	Vertical Door	Porte verticale	wl_mec_door_2x3.kif - Tex: wl_mec_door|wl_mec_door_2x3.kif - Tex: wl_mec_door_gem
+2,101	0	6,7,8	Big Door (Tunnels)	Grande porte (tunnels)	wl_mec_door_4x4r.kif - Tex: wl_mec_door|wl_mec_door_4x4r.kif - Tex: wl_mec_door_gem
+2,101	0	9,10,13	Rusty half grid gate	Demi-grille rouillee	np_mec_door_vertical_2x3up.kif - Tex: np_mec_door_vertical_2x3
+2,101	0	10,12,13	Necropolis Henchman Door	Porte de sbire (necropole)	np_mec_door_vertical_4x4up.kif - Tex: metal_rouillegenerique2|np_mec_door_vertical_4x4up.kif - Tex: np_mec_door_vertical_2x3
+2,233	0	1	Grass blade, 18 m	Brin d'herbe, 18 m	mec_platform_grass_l01_s2.kif - Tex: herbe_tilebig|mec_platform_grass_l01_s2.kif - Tex: mec_heroesrocker_grass
+2,233	0	2	Rock gate	Porte en roche	mec_platform_mogothrock_l02_s07.kif - Tex: roche_sols_minimoy
+2,233	0	2,4	Leaf Pontoon	Ponton de feuilles	mec_platform_bridge.kif - Tex: mec_platform_bridge
+2,233	0	3	Curved Plank Path	Chemin de planches courbe	mec_platform_pontoon01_l03s02.kif - Tex: bois_planchesfibres
+2,233	0	3	Big root	Grosse racine	mec_platform_root_l03s02.kif - Tex: bois_lissebranche
+2,233	0	3	Bark board	Plaque d'ecorce	mec_platform_pontoon_l03_03.kif - Tex: bois_lissebranche
+2,233	0	3	Bark Swing (Wide)	Balancoire d'ecorce (large)	mec_platform_pontoon_l03_02.kif - Tex: bois_lissebranche|mec_platform_pontoon_l03_02.kif - Tex: mousse_moussevolume|mec_platform_pontoon_l03_02.kif - Tex: mousse_tombantefar
+2,233	0	3	Bark Swing (Narrow)	Balancoire d'ecorce (etroite)	mec_platform_pontoon_l03_01.kif - Tex: bois_lissebranche|mec_platform_pontoon_l03_01.kif - Tex: mousse_moussevolume|mec_platform_pontoon_l03_01.kif - Tex: mousse_tombantefar
+2,233	0	5	Dark wooden wall	Mur en bois sombre	mec_door_vertical_l05s05.kif - Tex: mec_heroesrocker_tree
+2,233	0	5	Carved stone block	Pierre sculptee	mec_platform_walkable_l05_s05.kif - Tex: roche_totembig
+2,233	0	5	Carved stone ramp, 26 m	Rampe en pierre, 26 m	mec_platform_down_l05_s05.kif - Tex: roche_totembig
+2,233	0	5	Carved stone ramp, 21 m	Rampe en pierre, 21 m	mec_platform_up_l05_s05.kif - Tex: roche_totembig
+2,233	0	5	Log Swing	Balancoire en rondin	mec_platform_halflog_balance_l05_s03.kif - Tex: mec_plat_half_blc_l05_s03
+2,233	0	5	Wire fence	Grillage	mec_platform_wirefence_right_l05_s03.kif - Tex: mec_mul_mul_cage_my
+2,233	0	5	Root A (Village)	Racine A (village)	mec_platform_mobileledge_l05_s03.kif - Tex: bois_tortueuxclair
+2,233	0	5	Root Elevator	Ascenseur en racine	mec_platform_trapezeledge_l05_s03.kif - Tex: bois_tortueuxclair
+2,233	0	5	Stone step	Marche en pierre	mec_platform_step_l05_s01.kif - Tex: roche_totembig
+2,233	0	6	Orange petal	Petale orange	mec_platform_petal_l06s01.kif - Tex: fleur_orange
+2,233	0	6,7	Root B (Village)	Racine B (village)	mec_platform_mobileledge_wl.kif - Tex: bois_tortueuxclair
+2,233	0	7	Stone stairs	Escalier en pierre	mec_platform_stairs_l07_s09.kif - Tex: roche_taillegrottecasse
+2,233	0	7	Tableland Mushroom	Champignon plateau	mec_platform_mushroom02_l07_s04.kif - Tex: champi_amanitewalkable
+2,233	0	7	Giant branch	Branche geante	env_branch_l07_s07.kif - Tex: bois_lissebranche|env_branch_l07_s07.kif - Tex: bois_section|env_branch_l07_s07.kif - Tex: champignon_lichenvert
+2,233	0	7	Big standing leaf	Grande feuille dressee	mec_platform_leaf01_l07_s08.kif - Tex: herbe_tilebig
+2,233	0	7	Nutshell boat	Bateau coquille de noix	mec_platform_nut_l07_s01.kif - Tex: grain_noix|mec_platform_nut_l07_s01.kif - Tex: grain_noixhublotinterieur
+2,233	0	7	Leaf, 29 m	Feuille, 29 m	mec_platform_leaf_l07_s01.kif - Tex: mec_platform_leaf_l07
+2,233	0	7	Grass blade, 39 m, steep	Brin d'herbe, 39 m, raide	mec_platform_long_grass_l07_s05_4.kif - Tex: Herbe_Tile
+2,233	0	7	Grass blade, 41 m, flat	Brin d'herbe, 41 m, plat	mec_platform_long_grass_l07_s05_3.kif - Tex: Herbe_Tile
+2,233	0	7	Grass blade, 38 m	Brin d'herbe, 38 m	mec_platform_long_grass_l07_s05_2.kif - Tex: Herbe_Tile
+2,233	0	7	Grass blade, 28 m	Brin d'herbe, 28 m	mec_platform_long_grass_l07_s05_1.kif - Tex: Herbe_Tile
+2,233	0	8	Leaf table	Table de feuilles	mec_platform_ground_l08_s03.kif - Tex: mec_platform_l08_s03
+2,233	0	8	Leaf wall	Mur de feuilles	mec_platform_wall_l08_s03.kif - Tex: mec_platform_l08_s03
+2,233	0	8	Water lily	Nenuphar	mec_platform_waterlily_l08_s01.kif - Tex: feuille_nenuphar
+2,233	0	8	Wooden pole lift	Poteau en bois	mec_platform_wood_l05_s05.kif - Tex: bois_ecorsegenerique|mec_platform_wood_l05_s05.kif - Tex: bois_planchesfibres
+2,233	0	9	Record player arm	Bras de tourne-disque	mec_platform_disc_arm.kif - Tex: mec_pf_discarm_object|mec_platform_disc_arm.kif - Tex: ombre_table|mec_platform_disc_arm.kif - Tex: plastique_tourndisk
+2,233	0	10	Bent nail	Clou tordu	mec_platform_nail_bent_l10_s3.kif - Tex: metal_rouillegenerique2
+2,233	0	10	Metal tower	Tour en metal	mec_platform_varape_l10s01.kif - Tex: metal_patine|mec_platform_varape_l10s01.kif - Tex: metal_rouillegenerique2
+2,233	0	10,12	Climbing bar, metal, 2 m	Barre d'escalade en metal, 2 m	mec_platform_varape_2m_np.kif - Tex: metal_metalgenpeurouille
+2,233	0	12	Necropolis Platform	Plateforme (necropole)	mec_platform_lift_l12_s2.kif - Tex: metal_rouillegenerique2
+2,233	0	12	Climbing bar, metal, 3 m	Barre d'escalade en metal, 3 m	mec_platform_varape_3m_np.kif - Tex: metal_metalgenpeurouille
+2,233	0	12	Climbing bar, metal, 1 m	Barre d'escalade en metal, 1 m	mec_platform_varape_1m_np.kif - Tex: metal_metalgenpeurouille
+2,233	0	13	Metal arch	Arche en metal	mec_platform_hoop_l13_s02.kif - Tex: metal_patine
+2,233	0	13	Hanging stone	Pierre suspendue	mec_platform_plate_l13_s02.kif - Tex: roche_genlseides
+2,233	0	13	Electric wire	Fil electrique	mec_platform_wire_l13_s02.kif - Tex: Plastique_Gaine
+2,233	0	13	Rusty disc lift	Disque rouille	mec_platform_metalplate_l13com.kif - Tex: mec_platform_metalplate|mec_platform_metalplate_l13com.kif - Tex: metal_rouillegenerique2
+2,3	0	5,8,13	Light Ray	Rayon de lumiere	mec_lightray.kif - Tex: mec_lightray
+2,4	0	5	Light Receptacle (stays on)	Receptacle de lumiere (reste allume)	my_wl_mec_lightreceptacle_singleobject.kif - Tex: mec_mywl_lightrcp_sgle
+2,4	0	8	Light Receptacle (goes off again)	Receptacle de lumiere (s'eteint)	my_wl_mec_lightreceptacle_multiobject.kif - Tex: mec_mywl_lightrcp_mlti
+2,5	0	5,8	Fixed Mirror (Village)	Miroir fixe (village)	my_wl_mec_fixedmirror_mirror.kif - Tex: mywl_mec_fixedmirror
+2,5	0	13	Fixed Mirror (Necropolis)	Miroir fixe (necropole)	np_mec_fixedmirror_mirror.kif - Tex: np_mec_fixedmirror
+2,8	0	5,8	Turning Mirror (Village)	Miroir orientable (village)	mec_lightray.kif - Tex: mec_lightray|my_wl_mec_orientablemirror_base.kif - Tex: mec_orientmir_my|my_wl_mec_orientablemirror_brace.kif - Tex: mec_orientmir_crystal_my|my_wl_mec_orientablemirror_brace.kif - Tex: mec_orientmir_my|my_wl_mec_orientablemirror_crank.kif - Tex: mec_orientmir_my|my_wl_mec_orientablemirror_effect.kif - Tex: mec_orientmir_effect|my_wl_mec_orientablemirror_lenseffect.kif - Tex: mec_orientmir_effect|my_wl_mec_orientablemirror_mirror.kif - Tex: mec_orientmir_my
+2,8	0	13	Turning Mirror (Necropolis)	Miroir orientable (necropole)	mec_lightray.kif - Tex: mec_lightray|my_wl_mec_orientablemirror_lenseffect.kif - Tex: mec_orientmir_effect|np_mec_orientablemirror_base.kif - Tex: mec_orientmir_np|np_mec_orientablemirror_brace.kif - Tex: Mec_OrientMir_Crystal_NP|np_mec_orientablemirror_brace.kif - Tex: mec_orientmir_np|np_mec_orientablemirror_crank.kif - Tex: mec_orientmir_np|np_mec_orientablemirror_effect.kif - Tex: mec_orientmir_effect|np_mec_orientablemirror_mirror.kif - Tex: mec_orientmir_np
+2,102	0	3	Big Mirror (Breakable)	Grand miroir friable	mec_crumblyzone_mirrorintact.kif - Tex: mywl_mec_fixedmirror
+2,102	0	6	Big Rock	Gros rocher	mec_crumblyzone_brutasse_l06s07.kif - Tex: roche_taillegrottecasse
+2,102	0	3	Board Wall	Mur de planches	mec_crumblyzone_boardwall.kif - Tex: mec_crumb_boardwall
+2,102	0	2,3,5	Breakable Boards	Planches friables	mec_crumblyzone_boardintact.kif - Tex: mec_boardintact|mec_crumblyzone_boardintact.kif - Tex: toile_grande
+2,102	0	2	Breakable Floor	Sol friable	mec_crumblyzone_ground_l02_s05.kif - Tex: roche_solvillage
+2,102	0	2,3	Breakable House	Maison friable	mec_crumblyzone_houseintact_l02_s03_l03_s03.kif - Tex: roche_pierrerugueuseclaire|mec_crumblyzone_houseintact_l02_s03_l03_s03.kif - Tex: roche_portes+fenetres|mec_crumblyzone_houseintact_l02_s03_l03_s03.kif - Tex: terre_poterielisse
+2,102	0	2	Breakable Rock Wall	Mur de roche friable	mec_crumblyzone_wall_l02_s05.kif - Tex: roche_taillegrottecasse
+2,102	0	3	Broken Planks	Planches cassees	mec_crumblyzone_obstacle01.kif - Tex: bois_planchesfibres
+2,102	0	2	Broken-off Stairs (Large)	Escalier (grand)	mec_crumblyzone_stairs_l02s01_intact.kif - Tex: roche_escalier|mec_crumblyzone_stairs_l02s01_intact.kif - Tex: roche_taillegrottecasse
+2,102	0	2	Broken-off Stairs (Small)	Escalier (petit)	mec_crumblyzone_stair_l02s02_intact.kif - Tex: roche_escalier|mec_crumblyzone_stair_l02s02_intact.kif - Tex: roche_taillegrottecasse|mec_crumblyzone_stair_l02s02_intact.kif - Tex: roche_tortillongentile
+2,102	0	3	Crashed Mosquito 1	Moustique ecrase 1	mec_crumblyzone_crashed_mosquito01.kif - Tex: mec_crumbly_fightfly|mec_crumblyzone_crashed_mosquito01.kif - Tex: mec_crumbly_fightfly_aile
+2,102	0	3	Crashed Mosquito 2	Moustique ecrase 2	mec_crumblyzone_crashed_mosquito02.kif - Tex: mec_crumbly_fightfly|mec_crumblyzone_crashed_mosquito02.kif - Tex: mec_crumbly_fightfly_aile
+2,102	0	3	Crashed Mosquito 3	Moustique ecrase 3	mec_crumblyzone_crashed_mosquito03.kif - Tex: mec_crumbly_fightfly|mec_crumblyzone_crashed_mosquito03.kif - Tex: mec_crumbly_fightfly_aile
+2,102	0	2	Door Lock	Serrure de porte	mec_fightdoor_lock.kif - Tex: mec_fightdoor02
+2,102	0	9,10	Flagstone Cover (Necropolis)	Bouchon de dalle (necropole)	np_mec_crumblyzone_ps_lock.kif - Tex: np_mec_crumblyzone_ps
+2,102	0	2,6	Flagstone Cover (Village)	Bouchon de dalle (village)	my_wl_mec_crumblyzone_ps_lock.kif - Tex: my_wl_mec_crumzoneps_lock
+2,102	0	6	Giant Branch (Lying)	Branche geante (couchee)	mec_crumblyzone_breakable_horizontal_l06_s08.kif - Tex: bois_tortueuxclair
+2,102	0	6	Giant Branch (Upright)	Branche geante (debout)	mec_crumblyzone_breakable_vertical_l06_s08.kif - Tex: bois_tortueuxclair
+2,102	0	6	Giant Slate (Lying)	Ardoise geante (couchee)	mec_crumblyzone_unbreakable_horizontal_l06_s08.kif - Tex: roche_ardoise
+2,102	0	6	Giant Slate (Upright)	Ardoise geante (debout)	mec_crumblyzone_unbreakable_vertical_l06_s08.kif - Tex: roche_ardoise
+2,102	0	2,8	Glowing Target	Cible lumineuse	mec_crumblyzone_herosbalance_end.kif - Tex: mec_fightflyingvehicle_fx
+2,102	0	2	Low Barrier	Barriere basse	mec_crumblyzone_po_l2s2_4x4x2.kif - Tex: mec_pushobs_l2s2_4x4x2
+2,102	0	12	Metal Plate	Plaque de metal	kit_plateforme_varappe01_np_near.kif - Tex: metal_patine
+2,102	0	3	Mosquito Shadow	Ombre de moustique	mec_crumb_mosquito_shadow.kif - Tex: mec_crumb_mosquito_shadow
+2,102	0	6	Moss	Mousse	mec_crumblyzone_moss_l06_s08.kif - Tex: mousse_moussevolume
+2,102	0	2,4	Nutcracker	Casse-noix	mec_crumblyzone_nutbreakintact_l02_l04_s01.kif - Tex: mec_crumblyzone_nutbreak|mec_crumblyzone_nutbreakintact_l02_l04_s01.kif - Tex: mec_mulmul_passage_patch
+2,102	0	3	Rope	Corde	mec_crumblyzone_rope01.kif - Tex: env_hoist
+2,102	0	6	Secret Passage (Cave Rock)	Passage secret (roche de grotte)	mec_secret_passage_l06_s04.kif - Tex: mec_mulmul_passage_patch|mec_secret_passage_l06_s04.kif - Tex: roche_taillegrottecasse
+2,102	0	5	Secret Passage (Green Rock)	Passage secret (roche verte)	mec_secret_passage_l05_s04.kif - Tex: mec_mulmul_passage_patch|mec_secret_passage_l05_s04.kif - Tex: roche_verte
+2,102	0	6	Secret Passage (Green Rock, Level 6)	Passage secret (roche verte, niveau 6)	mec_secret_passage_l06_s06.kif - Tex: mec_mulmul_passage_patch|mec_secret_passage_l06_s06.kif - Tex: roche_verte
+2,102	0	10	Secret Passage (Rusty Metal)	Passage secret (metal rouille)	mec_secret_passage_l10_s01_haut.kif - Tex: mec_mulmul_passage_patch|mec_secret_passage_l10_s01_haut.kif - Tex: metal_rouillegenerique
+2,102	0	9	Secret Passage (Seid Wall)	Passage secret (mur des seides)	mec_secret_passage_l09_s02.kif - Tex: mec_mulmul_passage_patch|mec_secret_passage_l09_s02.kif - Tex: roche_mursseides
+2,102	0	6	Secret Passage (Slate, Level 6)	Passage secret (ardoise, niveau 6)	mec_secret_passage_l06_s09.kif - Tex: mec_mulmul_passage_patch|mec_secret_passage_l06_s09.kif - Tex: roche_ardoise
+2,102	0	7	Secret Passage (Slate, Level 7)	Passage secret (ardoise, niveau 7)	mec_secret_passage_l07_s06.kif - Tex: mec_mulmul_passage_patch|mec_secret_passage_l07_s06.kif - Tex: roche_ardoise
+2,102	0	10	Secret Passage (Smooth Stone)	Passage secret (pierre lisse)	mec_secret_passage_l10_s04.kif - Tex: mec_mulmul_passage_patch|mec_secret_passage_l10_s04.kif - Tex: roche_pierrelisse
+2,102	0	8	Secret Passage (Tree Trunk)	Passage secret (tronc)	mec_secret_passage_l08_s01.kif - Tex: bois_trancheblancquart|mec_secret_passage_l08_s01.kif - Tex: mec_mulmul_passage_patch
+2,102	0	2,4	Secret Passage (Village Floor)	Passage secret (sol du village)	mec_secret_passage_l02l04_s06.kif - Tex: mec_mulmul_passage_patch|mec_secret_passage_l02l04_s06.kif - Tex: roche_sols_minimoy
+2,102	0	7	Secret Passage (Wood 1)	Passage secret (bois 1)	mec_secret_passage_l07_s04.kif - Tex: bois_section|mec_secret_passage_l07_s04.kif - Tex: mec_mulmul_passage_patch
+2,102	0	7	Secret Passage (Wood 2)	Passage secret (bois 2)	mec_secret_passage_l07_s08.kif - Tex: bois_section|mec_secret_passage_l07_s08.kif - Tex: mec_mulmul_passage_patch
+2,102	0	6	Slate Glow	Lueur des ardoises	sfx_mec_lock_slate_l06_s08.kif - Tex: sfx_sw_wipe02
+2,102	0	6	Slate Pile (Giant)	Tas d'ardoises (geant)	mec_crumblyzone_slateintact_l06_s08.kif - Tex: mec_crumb_slate_l06_s08|mec_crumblyzone_slateintact_l06_s08.kif - Tex: roche_ardoise
+2,102	0	6	Slate Wall (Large)	Mur d'ardoise (grand)	mec_crumblyzone_slateintact_l06_s02.kif - Tex: roche_ardoise
+2,102	0	6	Slate Wall (Small)	Mur d'ardoise (petit)	mec_crumblyzone_smallslateintact_l06_s02.kif - Tex: roche_ardoise
+2,102	0	3	Small Rubble	Petits debris	mec_crumblyzone_obstacle02.kif - Tex: roche_portes+fenetres
+2,102	0	8	Thin Branch	Branche fine	wl_mec_ledge_intact.kif - Tex: bois_tortueuxclair
+2,102	0	1	Training Dummy	Mannequin	mec_crumbly_zone_dummy.kif - Tex: mec_crumblyzone_dummy
+2,231	0	1	Dragonfly Egg Bag (Swinging)	Sac d'oeufs de libellule	col_dragonfly_egg_bag.kif - Tex: col_dragonfly_egg|col_dragonfly_egg_bag.kif - Tex: col_dragonfly_egg_bag
+2,231	0	1,2,4	Windmill	Moulin	env_windmill.kif - Tex: bois_helico+batonvrille
+2,231	0	1,4	Wooden Sign 4	Panneau en bois 4	env_sign04.kif - Tex: bois_affiche01
+2,231	0	2	Wooden Sign 5	Panneau en bois 5	env_sign05.kif - Tex: bois_affiche01
+2,231	0	2,3,4,5	Arrow Sign (Swinging)	Panneau fleche	env_fleche_my.kif - Tex: env_fleche_my
+2,231	0	3	Hoist (Swinging)	Treuil	env_hoist01_near.kif - Tex: env_hoist
+2,231	0	3	Swinging Root	Racine qui balance	env_root_balance.kif - Tex: bois_ecorsegenerique|env_root_balance.kif - Tex: bois_trancheblancquart
+2,231	0	5	Wooden Sign 3	Panneau en bois 3	env_sign03.kif - Tex: bois_affiche01
+2,231	0	7	Far Wind Turbine 1	Eolienne lointaine 1	l07_sector_commun_bkg_eolienne1.kif - Tex: bkg_p4_eolienne|l07_sector_commun_bkg_eolienne2.kif - Tex: bkg_p4_eolienne
+2,231	0	7	Far Wind Turbine 2	Eolienne lointaine 2	l07_sector_commun_bkg_eolienne2.kif - Tex: bkg_p4_eolienne
+2,231	0	8	Far Wind Turbine 1 (Level 8)	Eolienne lointaine 1 (niveau 8)	l08_sector_commun_bkg_eolienne1.kif - Tex: bkg_p4_eolienne
+2,231	0	8	Far Wind Turbine 2 (Level 8)	Eolienne lointaine 2 (niveau 8)	l08_sector_commun_bkg_eolienne2.kif - Tex: bkg_p4_eolienne
+2,231	0	9	Vinyl Record (Turning)	Disque vinyle (tournant)	mec_platform_disc.kif - Tex: mec_platform_disc|mec_platform_disc.kif - Tex: mec_platform_disc_eti|mec_platform_disc.kif - Tex: mec_platform_disc_sil
+2,208	0	2,3,4,5,10,12,13	Bug (Walks Around)	Parasite (se promene)	env_parasite01_near.kif - Tex: env_parasite
+2,208	0	4	Repairman (Walks Around)	Reparateur (se promene)	npc_min_repairman.kif - Tex: npc_min_repairman
+2,208	0	2	Villager 1 (Walks Around)	Villageois 1 (se promene)	npc_min_villager1_far.kif - Tex: npc_min_pinpin01
+2,208	0	4	Happy Villager 1 (Walks Around)	Villageois content 1 (se promene)	npc_min_villager1_happy_far.kif - Tex: npc_min_pinpin01
+2,208	0	2	Villager 2 (Walks Around)	Villageois 2 (se promene)	npc_min_villager2_far.kif - Tex: npc_min_pinpin01
+2,208	0	4	Happy Villager 2 (Walks Around)	Villageois content 2 (se promene)	npc_min_villager2_happy_far.kif - Tex: npc_min_pinpin01
+2,208	0	2	Villager 3 (Walks Around)	Villageois 3 (se promene)	npc_min_villager3_far.kif - Tex: npc_min_pinpin01
+2,208	0	4	Happy Villager 3 (Walks Around)	Villageois content 3 (se promene)	npc_min_villager3_happy_far.kif - Tex: npc_min_pinpin01
+2,208	3	3	Mosquito Driver	Pilote de moustik	enm_fightflyingvehicle_driver1.kif - Tex: enm_fightflyingvehicle_driver
+2,208	3	2,12	Enemy Mosquito With Driver	Moustik ennemi avec pilote	enm_fightflyingvehicle_driver1.kif - Tex: enm_fightflyingvehicle_driver|enm_fightflyingvehicle_enemy.kif - Tex: mec_fightflyingvehicle|enm_fightflyingvehicle_enemy.kif - Tex: mec_fightflyingvehicle_aile
+2,208	3	6	Enemy Mosquito	Moustik ennemi	enm_fightflyingvehicle_enemy.kif - Tex: mec_fightflyingvehicle|enm_fightflyingvehicle_enemy.kif - Tex: mec_fightflyingvehicle_aile
+2,208	3	3	Enemy Mosquito With Flame	Moustik ennemi avec flamme	enm_fightflyingvehicle_enemy.kif - Tex: mec_fightflyingvehicle|enm_fightflyingvehicle_enemy.kif - Tex: mec_fightflyingvehicle_aile|mec_fightflyingvehicle_propulsionfx.kif - Tex: mec_fflyvehicle_ailefx
+2,208	3	2,3	Seide Soldier (Village, Decoration)	Seide (village, decor)	enm_seide_basic_my.kif - Tex: enm_seide_basic_flyingmy
+2,208	3	12	Seide Soldier (Necropolis, Decoration)	Seide (Necropolis, decor)	enm_seide_basic_np.kif - Tex: enm_seide_basic_flying
+2,208	3	6	Bee	Abeille	env_abeille_near.kif - Tex: env_abeille_abdomen|env_abeille_near.kif - Tex: env_abeille_ailes|env_abeille_near.kif - Tex: env_abeille_thorax
+2,208	3	9	Emergency Sign 100	Panneau urgence 100	env_emergency_on_100.kif - Tex: bois_emergency
+2,208	3	9	Emergency Sign 50	Panneau urgence 50	env_emergency_on_50.kif - Tex: bois_emergency
+2,208	3	5	Earthworm	Lombric	env_lombric01_near_01.kif - Tex: env_lombric
+2,208	3	4	Wooden Planks	Planches	env_min_wood.kif - Tex: bois_planchesfibres
+2,208	3	2	Seide Soldier Far Away	Seide au loin	env_seide_basic_my_far.kif - Tex: enm_seide_basic_flyingmy
+2,208	3	6	Shooting Range Creature	Creature du stand de tir	mec_aimkillcreature.kif - Tex: mec_aimkillcreature01|mec_aimkillcreature.kif - Tex: mec_aimkillcreature02
+2,208	3	2	Flying Machine Flame	Flamme de moustik	mec_fightflyingvehicle_propulsionfx.kif - Tex: mec_fflyvehicle_ailefx
+2,208	3	3	Cage (Decoration)	Cage (decor)	mec_herocage_cage.kif - Tex: mec_herocage_cage
+2,208	3	3,4	King Without Hat	Roi sans chapeau	npc_king_without_hat.kif - Tex: npc_king_without_hat01|npc_king_without_hat.kif - Tex: npc_king_without_hat_ch
+2,208	3	1,2	Pinpin	Pinpin	npc_min_pinpin.kif - Tex: npc_min_pinpin01|npc_min_pinpin.kif - Tex: npc_min_pinpin02
+2,208	3	2,3	Villager 1	Villageois 1	npc_min_villager1_far.kif - Tex: npc_min_pinpin01
+2,208	3	5	Happy Villager 1	Villageois content 1	npc_min_villager1_happy_far.kif - Tex: npc_min_pinpin01
+2,208	3	2,3	Villager 2	Villageois 2	npc_min_villager2_far.kif - Tex: npc_min_pinpin01
+2,208	3	5	Happy Villager 2	Villageois content 2	npc_min_villager2_happy_far.kif - Tex: npc_min_pinpin01
+2,208	3	2,3	Villager 3	Villageois 3	npc_min_villager3_far.kif - Tex: npc_min_pinpin01
+2,208	3	5	Happy Villager 3	Villageois content 3	npc_min_villager3_happy_far.kif - Tex: npc_min_pinpin01
+2,208	3	6	Station Master	Chef de gare	npc_station_master.kif - Tex: npc_station_master01|npc_station_master.kif - Tex: npc_station_master02

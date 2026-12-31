@@ -12,6 +12,8 @@ Status: decoded by Claude, 2026-12-27
 **Inference**
 - It is the brain of a scripted creature such as the centipede (2,92), which points to it. The sequences look like attack or move steps.
 
+**Found later (2026-12-31):** in fights it is the button sequence that beats brutes and flying enemies. See [button-sequences.md](button-sequences.md).
+
 **Unknown**
 - The numbers in each sequence. Four bytes per sequence look like a leftover or a hash.
 - Fields named `unk` in the layout, or named only by number.

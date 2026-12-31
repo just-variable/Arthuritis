@@ -22,7 +22,7 @@ using namespace arthuritis;
 
 static const char* g_categoryNames[CATEGORY_COUNT] = {
 	"Doors and bridges", "Plates and switches", "Platforms and obstacles", "Breakable things", "Heroes and mounts", "Characters and enemies", "Cutscenes", "Dialogues",
-	"Sounds and music", "Cameras", "Areas", "Rules", "Timers and counters", "Effects", "Level and progress", "Other", "Steps of cutscenes", "Internal parts"
+	"Sounds and music", "Cameras", "Areas", "Triggers", "Timers and counters", "Effects", "Level and progress", "Other", "Steps of cutscenes", "Internal parts"
 };
 
 // Names only where the type list has none
@@ -41,7 +41,7 @@ const std::vector<TypeInfo> arthuritis::targetTypes = {
 	{ 12, 187, SOUNDS, "Music" }, { 12, 171, SOUNDS, "Sound" }, { 12, 189, SOUNDS, "Music area" }, { 1, 20, SOUNDS, "All music" },
 	{ 12, 8, CAMERAS, "Camera area" }, { 7, 10, CAMERAS, "Camera on a track" }, { 2, 22, CAMERAS }, { 1, 3, CAMERAS, "Main camera" },
 	{ 12, 160, AREAS, "Detector" }, { 12, 156, AREAS, "Simple detector" }, { 12, 2, AREAS, "Path for characters" }, { 12, 18, AREAS, "Ground" },
-	{ 12, 163, RULES, "Group of rules" },
+	{ 12, 163, RULES, "Group of triggers" },
 	{ 12, 135, TIMERS, "Timer" }, { 12, 136, TIMERS, "Counter" },
 	{ 12, 106, EFFECTS }, { 12, 131, EFFECTS, "Particle settings" }, { 2, 251, EFFECTS }, { 12, 10, EFFECTS }, { 12, 153, EFFECTS }, { 12, 92, EFFECTS }, { 12, 60, EFFECTS }, { 12, 104, EFFECTS }, { 2, 48, EFFECTS },
 	{ 12, 26, LEVEL, "Mission" }, { 12, 35, LEVEL }, { 12, 4, LEVEL, "Sector" }, { 12, 22, LEVEL }, { 2, 55, LEVEL }, { 4, 15, LEVEL }, { 2, 100, LEVEL },
@@ -77,7 +77,7 @@ ClassId arthuritis::classOf(CKObject* object)
 
 const TypeInfo* arthuritis::findType(ClassId id)
 {
-	static const TypeInfo rule{ 12, 142, RULES, "Rule" };	// never a target
+	static const TypeInfo rule{ 12, 142, RULES, "Trigger" };	// never a target
 	if (id == ClassId{ 12, 142 })
 		return &rule;
 	for (auto* list : { &targetTypes, &valueTypes })

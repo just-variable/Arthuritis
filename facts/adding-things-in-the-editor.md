@@ -27,3 +27,5 @@ Built 2026-12-29 (step 4.5 of the roadmap). It uses the recipe from [adding a pl
 **Code:** `arthuritis/app/AddThings.cpp` (copying, rules, events), `AddWindow.cpp`, `RuleEditor.cpp`, and `moveGroundsOfHook` in `EditorInterface.cpp`.
 
 **Checked:** 60 copies with 180 rules in 13 levels, saved and read by a separate Python script: all links, chains and counts are right, and no other sector file changed. Level 3 without additions saves the same files as before. Adding, carrying, turning, changing events, undo, saving and loading were tried with the real windows.
+
+**Since 2026-12-30:** new triggers are made in [the Triggers window](triggers-window.md). The list is [grouped by look](list-of-things-to-add.md).

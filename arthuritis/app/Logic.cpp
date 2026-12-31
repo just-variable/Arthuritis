@@ -1,4 +1,6 @@
 #include "Logic.h"
+#include "SquadWords.h"
+#include "AddThings.h"
 #include "Names.h"
 #include "Describe.h"
 #include "RuleEditor.h"
@@ -30,7 +32,7 @@ namespace EnglishNames = EditorUI::EnglishNames;
 
 const char* arthuritis::kindName(Kind kind)
 {
-	static const char* names[] = { "Object", "Rule", "Group of rules", "Group", "Scene", "Dialogue", "Sound", "Timer or counter", "Detector", "Camera", "Effect", "Other" };
+	static const char* names[] = { "Object", "Trigger", "Group of triggers", "Group", "Scene", "Dialogue", "Sound", "Timer or counter", "Detector", "Camera", "Effect", "Other" };
 	return names[(int)kind];
 }
 
@@ -45,7 +47,7 @@ namespace {
 	struct TypeInfo { int category, id; Kind kind; const char* name; };
 	// Types that have no entry in Types_Arthur.tsv, or that need another kind than "Other"
 	const TypeInfo g_types[] = {
-		{ 12, 142, Kind::Rule, "Rule" }, { 12, 163, Kind::RuleGroup, "Group of rules" },
+		{ 12, 142, Kind::Rule, "Trigger" }, { 12, 163, Kind::RuleGroup, "Group of triggers" },
 		{ 12, 37, Kind::Scene, "Scene" }, { 12, 61, Kind::Dialogue, "Dialogue" },
 		{ 12, 171, Kind::Sound, "Sound" }, { 12, 187, Kind::Sound, "Music" },
 		{ 12, 135, Kind::Timer, "Timer" }, { 12, 136, Kind::Timer, "Counter" },
@@ -87,6 +89,10 @@ namespace {
 	// "Name of the object :: what happened (path)" -> "what happened"
 	std::string eventText(const KEnvironment& kenv, CKComparedData* data, bool english)
 	{
+		// States have the same names as in "Add condition"
+		if (auto* state = std::get_if<CKComparedData::CmpDataObjectProperty>(&data->cmpdatValue); state && english && data->getDataType() == 0)
+			for (auto& known : statesOf(state->cmpdatT0Ref.get()))
+				if (known.first == state->cmpdatT0Unk1 && known.second == state->cmpdatT0Unk2) return known.english;
 		std::string s = english ? EnglishNames::translate(kenv, kenv.getObjectName(data)) : std::string();
 		if (s.empty())
 			s = EnglishNames::withoutPath(kenv.getObjectName(data));
@@ -121,6 +127,8 @@ namespace {
 		return what + " " + (op < 6 ? words[op] : "?") + " " + value;
 	}
 
+	std::string inBrackets(const std::string& text) { return text.empty() ? "" : " (" + text + ")"; }
+
 	std::string actionText(EditorInterface& ui, CKTrigger::Action& act, CKObject* target)
 	{
 		const nlohmann::json* js = target ? ui.g_encyclo.getEventJson(target->getClassHierarchy(), act.event) : nullptr;
@@ -137,7 +145,7 @@ namespace {
 			else if (auto* v = std::get_if<uint8_t>(&act.value)) value = *v;
 			if (value == 0 || value == 1) return lowerFirst(value ? yes : no);
 		}
-		if (auto* i = std::get_if<uint32_t>(&act.value); i && (*i != 0 || js->contains("parameter"))) s += " " + std::to_string((int32_t)*i);
+		if (auto* i = std::get_if<uint32_t>(&act.value); i && (*i != 0 || js->contains("parameter"))) s += " " + std::to_string((int32_t)*i) + inBrackets(squadChoice(ui.kenv, target, act.event, (int)*i));
 		else if (auto* f = std::get_if<float>(&act.value)) s += fmt::format(" {:g}", *f);
 		else if (auto* b = std::get_if<uint8_t>(&act.value); b && js->contains("parameter")) s += *b ? " (yes)" : " (no)";
 		return s;
@@ -408,7 +416,7 @@ void Logic::conditionLines(EditorInterface& ui, CKConditionNode* node, int depth
 		const unsigned int type = comb->condNodeType >> 1;
 		// "all" at the start needs no words: the lines simply belong together
 		if (depth > 0 || type != 0) {
-			lines.push_back({ depth, type < 5 ? combiners[type] : "(unknown rule)", "", -1 });
+			lines.push_back({ depth, type < 5 ? combiners[type] : "(unknown trigger)", "", -1 });
 			++depth;
 		}
 		for (auto& child : comb->condNodeChildren)

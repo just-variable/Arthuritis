@@ -2,6 +2,10 @@
 #include "AddThings.h"
 #include "WalkingMap.h"
 #include "Lift.h"
+#include "Light.h"
+#include "Breakable.h"
+#include "Fight.h"
+#include "Character.h"
 #include "AddWindow.h"
 #include "GameClasses/CKGameOG.h"
 #include "Names.h"
@@ -82,7 +86,7 @@ void MapWindow::setPinned(CKObject* object, bool pinned)
 CKObject* MapWindow::selected() const
 {
 	CKObject* object = (CKObject*)(uintptr_t)m_history.current();
-	return logic.find(object) != -1 ? object : nullptr;
+	return !m_nothing && logic.find(object) != -1 ? object : nullptr;
 }
 
 int MapWindow::boxOf(const CKObject* object) const
@@ -93,6 +97,7 @@ int MapWindow::boxOf(const CKObject* object) const
 
 void MapWindow::visit(CKObject* object)
 {
+	m_nothing = false;
 	m_history.visit(idOf(object));
 	// Going back to an earlier place shortens the way
 	if (auto it = std::find(m_trail.begin(), m_trail.end(), object); it != m_trail.end())
@@ -197,13 +202,15 @@ std::string MapWindow::shortName(int thing, int maxChars) const
 void MapWindow::goBack()
 {
 	if (!canGoBack()) return;
-	m_history.back();
+	if (m_nothing) m_nothing = false;	// first the thing that was selected before
+	else m_history.back();
 	if (selected()) show(selected());
 }
 
 void MapWindow::goForward()
 {
 	if (!canGoForward()) return;
+	m_nothing = false;
 	m_history.forward();
 	if (selected()) show(selected());
 }
@@ -224,10 +231,16 @@ void MapWindow::followOtherWindows(EditorInterface& ui)
 		ui.picked = nullptr;
 		if (CKSceneNode* node = object->dyncast<CKSceneNode>())
 			object = ui.hookOfNode(node);
-		// Scenery has no logic: the selection stays
+		if (object && (object->isSubclassOf<CKDetectorBase>() || object->isSubclassOf<CKGroup>()))
+			logic.include(ui, object);	// also those that nothing uses
 		if (object && object != selected() && logic.find(object) != -1)
 			select(object);
+		else if (!object)	// scenery
+			deselect();
 	}
+	else if (ui.pickedNothing)
+		deselect();
+	ui.pickedNothing = false;
 	if (selected() != m_everywhere) {
 		m_everywhere = selected();
 		ui.selectEverywhere(m_everywhere);
@@ -702,7 +715,7 @@ void MapWindow::controls(EditorInterface& ui)
 	ImGui::SameLine();
 	ImGui::SetNextItemWidth(230.0f);
 	static char searchText[100] = "";
-	const bool typed = ImGui::InputTextWithHint("##search", "Search: gate, plate, music...", searchText, sizeof(searchText));
+	const bool typed = ImGui::InputTextWithHint("##search", "Search: gate, plate, music...", searchText, sizeof(searchText), ImGuiInputTextFlags_AutoSelectAll);
 	m_search = searchText;
 	if (typed && !m_search.empty())
 		ImGui::OpenPopup("results", ImGuiPopupFlags_NoReopen);
@@ -712,6 +725,8 @@ void MapWindow::controls(EditorInterface& ui)
 	ImGui::SetNextWindowPos(below);
 	ImGui::SetNextWindowSizeConstraints({ 460.0f, 0.0f }, { 460.0f, 360.0f });
 	if (ImGui::BeginPopup("results", ImGuiWindowFlags_NoFocusOnAppearing)) {
+		// Without focus it stays behind the map if that was clicked since the last search
+		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
 		static std::vector<SearchItem> items;
 		static std::vector<int> found;
 		static std::string lastSearch;
@@ -1284,32 +1299,20 @@ void MapWindow::details(EditorInterface& ui)
 	ImGui::SetItemTooltip("Pinned things stay in every new map.");
 	if (trigger) {
 		ImGui::SameLine();
-		const bool on = m_changeRules;
-		if (on) ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
-		if (ImGui::Button(on ? "Done" : "Change")) m_changeRules = !m_changeRules;
-		if (on) ImGui::PopStyleColor();
-		ImGui::SetItemTooltip(on ? "Back to reading." : "Change this rule: click on the parts of the sentence.");
-		if (ruleChanged(logic, trigger)) {
-			ImGui::SameLine();
-			if (ImGui::Button("Undo changes")) {
-				undoRule(ui, logic, trigger);
-				logic.refresh();
-			}
-			ImGui::SetItemTooltip("This rule is again as it was before your first change here.");
-		}
+		if (ImGui::Button("Open in Triggers")) triggers.open(trigger);
+		ImGui::SetItemTooltip("Change it in the Triggers window.");
 	}
 	if (canBeRemoved(ui.kenv, thing.object)) {
 		sameLineIfFits("Remove");
 		if (ImGui::Button("Remove")) removing.ask(ui, thing.object);
 		ImGui::SetItemTooltip("Takes it out of the level. It asks first.\nIn the 3D view: the Delete key.");
 	}
-	if (hook || group || trigger) sameLineIfFits(trigger ? "Old window" : "Edit");
-	if ((hook || group || trigger) && ImGui::Button(trigger ? "Old window" : "Edit")) {
+	if (hook || group) sameLineIfFits("Edit");
+	if ((hook || group) && ImGui::Button("Edit")) {
 		if (hook) ui.goToHook(hook);
-		else if (group) ui.goToGroup(group);
-		else ui.goToTrigger(trigger);
+		else ui.goToGroup(group);
 	}
-	if (hook || group || trigger)
+	if (hook || group)
 		ImGui::SetItemTooltip("Opens the old window for this.");
 
 	if (hook && hook->isSubclassOf<GameOG::CKHkArPushStack>() && isAdded(ui.kenv, hook) && !canBePushed(ui, hook)) {
@@ -1319,6 +1322,13 @@ void MapWindow::details(EditorInterface& ui)
 	}
 
 	if (GameX2::CKHkPlatform* lift = hook ? hook->dyncast<GameX2::CKHkPlatform>() : nullptr; lift && isAdded(ui.kenv, lift)) liftWindow(lift);
+	if (isLight(hook) && canBeRemoved(ui.kenv, hook)) lightWindow(ui.kenv, hook);
+	if (auto* character = hook ? hook->dyncast<GameX2::CKHkMovableCharacter>() : nullptr; character && canBeRemoved(ui.kenv, hook)) characterWindow(character);
+	if (auto* zone = thing.object->dyncast<CKDetectorEvent>(); zone && canBeRemoved(ui.kenv, zone)) zoneWindow(ui.kenv, zone);
+	if (auto* fight = thing.object->dyncast<GameX2::CKGrpFightZone>(); fight && canBeRemoved(ui.kenv, fight) && fightWindow(ui, fight)) logic.changed();
+	if (auto* gate = hook ? hook->dyncast<GameOG::CKHkArFightDoor>() : nullptr; gate && canBeRemoved(ui.kenv, gate)) gateWindow(ui, gate);
+	if (auto* cage = hook ? hook->dyncast<GameOG::CKHkArHeroCage>() : nullptr; cage && canBeRemoved(ui.kenv, cage)) cageWindow(ui, cage);
+	if (auto* breakable = hook ? hook->dyncast<GameX2::CKHkCrumblyZone>() : nullptr; breakable && canBeRemoved(ui.kenv, hook)) breakableWindow(breakable);
 
 	int id = 0;
 	auto ruleLines = [&](const std::vector<RuleLine>& list, const char* colon) {
@@ -1344,16 +1354,9 @@ void MapWindow::details(EditorInterface& ui)
 	};
 
 	if (trigger) {
-		if (m_changeRules) {
-			CKObject* goTo = nullptr;
-			if (editRule(ui, *this, trigger, goTo))
-				logic.refresh();
-			if (goTo) selectAny(ui, goTo);
-			return;
-		}
 		const auto when = logic.whenLines(ui, index), actions = logic.doLines(ui, index);
 		ImGui::SeparatorText("WHEN");
-		if (when.empty()) ImGui::TextDisabled("(always)");
+		if (when.empty()) ImGui::TextDisabled("(nothing: the game crashes with this trigger)");
 		if (ruleLines(when, "")) return;
 		ImGui::SeparatorText("DO");
 		if (actions.empty()) ImGui::TextDisabled("(nothing)");
@@ -1404,12 +1407,25 @@ void MapWindow::details(EditorInterface& ui)
 	showSections(true);
 	if (left) return;
 
-	// What it is told to do and what it sets off: one line for each command or event, with the rules behind it
+	// Triggers have a window of their own. Here only how many there are
+	{
+		std::set<int> list;
+		for (auto& l : logic.links)
+			if (l.from == index || l.to == index)
+				if (const int other = l.from == index ? l.to : l.from; logic.things[other].kind == Kind::Rule) list.insert(other);
+		if (!list.empty() || !eventSlots(ui, thing.object).empty()) {
+			ImGui::Spacing();
+			if (ImGui::Button(list.empty() ? "Triggers (none yet)" : fmt::format("Triggers ({})", list.size()).c_str())) triggers.show = true;
+			ImGui::SetItemTooltip("Opens the Triggers window: what starts this thing, what it starts, and new triggers.");
+		}
+	}
+
+	// The other connections, such as cutscenes: one line for each command or event
 	for (const bool causes : { true, false }) {
 		std::vector<std::pair<std::string, std::vector<int>>> groups;	// text -> other ends of the links
 		int count = 0;
 		for (auto& l : logic.links)
-			if ((causes ? l.to : l.from) == index) {
+			if ((causes ? l.to : l.from) == index && logic.things[causes ? l.from : l.to].kind != Kind::Rule) {
 				auto it = std::find_if(groups.begin(), groups.end(), [&](auto& g) { return g.first == l.text; });
 				if (it == groups.end()) it = groups.insert(groups.end(), { l.text, {} });
 				if (const int other = causes ? l.from : l.to; std::find(it->second.begin(), it->second.end(), other) == it->second.end()) {
@@ -1422,8 +1438,8 @@ void MapWindow::details(EditorInterface& ui)
 			auto split = [](const std::string& s) { size_t n = s.find_last_not_of("0123456789") + 1; return std::make_pair(s.substr(0, n), n < s.size() ? atoi(s.c_str() + n) : -1); };
 			return split(a.first) < split(b.first);
 		});
-		ImGui::SeparatorText(causes ? "What it is told to do" : "What it sets off");
-		if (count == 0) ImGui::TextDisabled("(nothing)");
+		if (count == 0) continue;
+		ImGui::SeparatorText(causes ? "What else tells it to do something" : "What else it sets off");
 		for (auto& [text, others] : groups) {
 			ImGui::PushID(causes);
 			ImGui::PushID(text.c_str());
@@ -1450,21 +1466,6 @@ void MapWindow::details(EditorInterface& ui)
 			ImGui::Unindent(28.0f);
 			ImGui::PopID();
 			ImGui::PopID();
-		}
-		if (!causes)
-			if (const auto unused = logic.unusedEvents(ui, index); !unused.empty()) {
-				std::string s;
-				for (auto& name : unused) s += (s.empty() ? "" : ", ") + lowerFirstLetter(name);
-				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-				ImGui::TextWrapped("It can also report, but nothing uses it: %s", s.c_str());
-				ImGui::PopStyleColor();
-			}
-		if (!causes && !eventSlots(ui, thing.object).empty()) {
-			ImGui::TextUnformatted("New rule for:");
-			ImGui::PushID("newrule");
-			const bool made = newRuleButtons(ui, *this, thing.object);
-			ImGui::PopID();
-			if (made) return;	// the list of things was made again
 		}
 	}
 
@@ -1527,17 +1528,20 @@ void MapWindow::windows(EditorInterface& ui)
 		m_trail.clear();
 		m_pinned.clear();
 		m_everywhere = m_renaming = nullptr;
+		m_nothing = false;
+		triggers.forget();
 		pointed.clear();
 		if (const int walls = repairBarriers(ui))
 			printf("Repaired the invisible wall of %d gates\n", walls);
 		whatIf.levelChanged();
 	}
-	updateLogic(ui, showMap || showDetails || logicNeeded || whatIf.show || levelLines.show && selected());
+	updateLogic(ui, showMap || showDetails || logicNeeded || triggers.show || whatIf.show || levelLines.show && selected());
 	keys(ui);
 	followOtherWindows(ui);
 	levelLines.draw(ui, logic, selected(), pointed);
 	pointed.clear();	// the windows find them again below
 	whatIf.window(ui, *this);
+	triggers.window(ui, *this);
 	if (!showMap && !showDetails)
 		return;
 	if (m_dirty) {
@@ -1592,9 +1596,7 @@ void MapWindow::changeRule(EditorInterface& ui, CKTrigger* rule)
 	logic.changed();
 	updateLogic(ui);
 	forgetOldName(rule);
-	select(rule);
-	m_changeRules = true;
-	showDetails = true;
+	triggers.open(rule);
 }
 
 void MapWindow::thingsRemoved(EditorInterface& ui)
@@ -1604,6 +1606,7 @@ void MapWindow::thingsRemoved(EditorInterface& ui)
 	m_anchor = nullptr;
 	m_leaving.clear();
 	whatIf.levelChanged();	// it may show an event of a removed thing
+	triggers.forget();
 	logic.changed();
 	updateLogic(ui);
 	std::erase_if(m_steps, [&](const Step& step) { return logic.find(step.object) == -1 || step.only && logic.find(step.only) == -1; });

@@ -49,6 +49,17 @@ struct CKArAnimController : CKMRSubclass<CKArAnimController, CKReflectableGraphi
 	void reflectMembers2(MemberListener& r, KEnvironment* kenv);
 };
 
+// Mixes two of them. Characters use it to change from one animation to the next. See arthur-research/layouts/13_53.txt
+struct CKArAnimBlender : CKMRSubclass<CKArAnimBlender, CKReflectableGraphical, 53> {
+	uint32_t abUnk0 = 0;
+	kobjref<CKObject> abNode, abNext;	// abNext: the blender that this one belongs to
+	std::array<uint32_t, 4> abBones = {};
+	uint8_t abFirstBone = 0, abNumBones = 0;
+	std::array<kobjref<CKObject>, 2> abInputs;
+	float abBlend = 0.0f;
+	void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+};
+
 struct CSectorAnimation : CKSubclass<CKGraphical, 55> {
 	struct Animation {
 		RwAnimAnimation rwAnim;

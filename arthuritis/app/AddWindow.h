@@ -8,22 +8,41 @@
 struct CKHook;
 struct CKObject;
 struct CKTrigger;
+struct KEnvironment;
 namespace EditorUI { struct EditorInterface; }
 
 namespace arthuritis {
 	struct MapWindow;
 
-	// Puts new things into the level, and makes new rules for the selected thing
+	// Puts new things into the level
 	struct AddWindow {
 		bool show = false;
 
 		void window(EditorUI::EditorInterface& ui, MapWindow& map);
-		CKHook* add(EditorUI::EditorInterface& ui, MapWindow& map, CKHook* original);	// in front of the camera
+		CKHook* add(EditorUI::EditorInterface& ui, MapWindow& map, CKHook* original, KEnvironment* source = nullptr);	// in front of the camera
+		bool addZone(EditorUI::EditorInterface& ui, MapWindow& map, bool ball);
+		bool addFight(EditorUI::EditorInterface& ui, MapWindow& map, bool gate = false, bool brute = false);
 		CKBeaconKluster* addMarker(EditorUI::EditorInterface& ui, const MarkerKind& kind);
 	private:
-		std::vector<CKHook*> m_things;
+		// Things that look the same are one row, no matter how many levels have them
+		struct Row {
+			std::string kind;				// "Gates"
+			std::string id;					// stays the same when the list is made again
+			std::string english, french;
+			std::vector<int> levels;		// original levels that have it
+			CKHook* here = nullptr;			// one in the open level
+			int marker = -1;				// or a marker
+			int zone = -1;					// or a zone: 0 box, 1 ball
+			bool fight = false, gate = false, brute = false;	// or a fight, from level 2, with a locked gate
+			std::string whyNot;				// it cannot be added here
+			bool otherLevels = true;		// can be brought from another level
+		};
+		std::vector<Row> m_rows;
 		std::vector<MarkerKind> m_markers;
-		int m_chosen = 0;	// first the things, then the markers
+		std::string m_chosen;	// id of a row
+		char m_search[64] = "";
+		void makeRows(EditorUI::EditorInterface& ui);
+		CKHook* addRow(EditorUI::EditorInterface& ui, MapWindow& map, const Row& row);
 		int m_levelLoads = -1, m_version = -1;
 		std::string m_message;
 	};
@@ -41,8 +60,10 @@ namespace arthuritis {
 		CKObject* m_object = nullptr;
 		bool m_open = false;
 		int m_levelLoads = -1;
+	public:
+		void forget() { m_object = nullptr; }	// the thing may be gone
 	};
 
-	// "New rule when it is..." with one button for each event. Selects the new rule and opens it for changes. Returns true if one was made
+	// "New rule when it is..." with one button for each event. Shows it in the Triggers window. Returns true if one was made
 	bool newRuleButtons(EditorUI::EditorInterface& ui, MapWindow& map, CKObject* sender);
 }

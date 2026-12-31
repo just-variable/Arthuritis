@@ -17,3 +17,5 @@ Status: decoded by Claude, 2026-12-27
 - The two u8 at the end.
 
 Layout: `arthur-research/layouts/2_3.txt`
+
+**Since 2026-12-30:** what it does in the game is in [light-puzzles-how.md](light-puzzles-how.md).

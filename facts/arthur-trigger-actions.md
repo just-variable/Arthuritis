@@ -13,7 +13,7 @@
 | Camera zone (12,8) | 0700 / 0701 | switch on / off | "activation" 252 to 10, "desactivation" 216 to 119 |
 | Door (2,101) | 0996 / 0997 | open / close | 61% "ouverture", 89% "fermeture". **Confirmed in the game** on one gate: with 0996 instead of 0997 it no longer closes, see [the test](test-trigger-change-in-game.md) |
 | Platform (2,233) | 099F / 099E | back to the start / to the end of its path | **Corrected 2026-12-29** from the game code, before: on / off |
-| Sector (12,4) | 1200 | load | 96% "chargement" |
+| Sector (12,4) | 1200 / 1201 | load and remove the old one / wait until it is loaded | **Confirmed in the game code**, see [how-loading-works.md](how-loading-works.md) |
 | Heroes (4,5) | 0C07 / 0C08 | start / end of a cutscene | 0C08: 71% "fin" |
 | Music (12,187) | 0100 / 0101 | play / stop | weaker |
 | Path (12,2) | 0A00 / 0A01 | open / close | weaker |
@@ -30,7 +30,7 @@ None of these was tried in the game yet. "Data" means that a number or name in t
 | Module (12,26) | 0200 | 488 | mark game step as finished (1) or not (0) | Data: the only property of modules in conditions is "Est fini" (is finished) |
 | Character (2,208) | 0498 | 487 | show (1), hide (0) | Names: "start" words 155 of 247 for 1, "end" words 175 of 240 for 0. There is a property "Personnage Anime visible" |
 | Start point (12,35) | 0202 | 239 | make it the current start point | Data: its property in conditions is "Point de spawn courant" (current start point) |
-| Squad (4,24) | 0D02 | 164 | use list of respawn times number | **Data, strong** for "number in a list": valid in 164 of 164 cases, for lists of only 1 to 6 entries (`ogThings`). **Inference** for "respawn times": the entries look like seconds, for example 3600 60 40 25 15 |
+| Squad (4,24) | 0D02 | 164 | bring the missing enemies of kind number, at once | **Code and data:** the number is a kind of enemy of the fight zone in 164 of 164 cases. Not a list of respawn times, as was written here before. See [squad-commands.md](squad-commands.md) |
 | Explosion effect (12,106) | 1B00 | 149 | play at an object | The value is always an object |
 | Character (2,208) | 0497 | 144 | start moving | Names, and the order show, 0499, 0497 in 45 triggers |
 | Particle sequencer (2,251) | 0900 | 142 | play sequence number | Weaker. Values are 1, 2 or 3 |

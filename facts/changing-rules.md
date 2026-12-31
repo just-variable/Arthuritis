@@ -11,6 +11,8 @@ Built 2026-12-29 (step 2.10 of the roadmap).
 - A new command shows "Not finished" until it has a target and a command. What the game does with an unfinished command is **unknown**, so remove it before saving.
 - "Yes (meaning unknown)": the game gives a yes with this command, but nobody knows what it is for. Leave it.
 
+**Since 2026-12-30** this is in [the Triggers window](triggers-window.md), no longer in Details.
+
 **Since step 4.5:** new rules, and waiting for another event, see [the Add window](adding-things-in-the-editor.md).
 
 **Code:** `arthuritis/app/RuleEditor.cpp`. The lists come from `Picker.cpp`.

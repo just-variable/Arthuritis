@@ -1,4 +1,5 @@
 #include "RuleEditor.h"
+#include "SquadWords.h"
 #include "AddThings.h"
 #include "MapWindow.h"
 #include "Names.h"
@@ -217,7 +218,79 @@ namespace {
 		return changed;
 	}
 
-	bool editCondition(EditorInterface& ui, MapWindow& map, CKConditionNode* node, int depth, CKObject*& goTo)
+	// "Only if ...": a thing and one of its states. First the things of this rule, then all others
+	bool chooseCondition(EditorInterface& ui, MapWindow& map, CKTrigger* rule)
+	{
+		static char search[64] = "";
+		static std::vector<CKObject*> near_, far_;
+		if (ImGui::Button("Add condition")) {
+			search[0] = 0;
+			near_.clear();
+			far_.clear();
+			auto add = [&](CKObject* object) {
+				if (object && !statesOf(object).empty() && std::find(near_.begin(), near_.end(), object) == near_.end()) near_.push_back(object);
+			};
+			for (auto& act : rule->actions) add(act.target.bound ? act.target.get() : nullptr);
+			add(map.triggers.object());
+			forEachNode(rule->condition.get(), [&](CKConditionNode* node) { if (CKComparator* cmp = node->dyncast<CKComparator>()) add(map.logic.subjectOf(cmp)); });
+			for (auto& thing : map.logic.things)
+				if (!statesOf(thing.object).empty() && std::find(near_.begin(), near_.end(), thing.object) == near_.end()) far_.push_back(thing.object);
+			std::stable_sort(far_.begin(), far_.end(), [&](CKObject* a, CKObject* b) {
+				const bool newA = isAdded(ui.kenv, a), newB = isAdded(ui.kenv, b);
+				return newA != newB ? newA : names().of(a) < names().of(b);
+			});
+			ImGui::OpenPopup("condition");
+		}
+		ImGui::SetItemTooltip("The trigger does something only if this is true too,\nfor example only if a gate is completely closed.");
+		bool changed = false;
+		ImGui::SetNextWindowSize(ImVec2(360.0f, 340.0f));
+		if (!ImGui::BeginPopup("condition")) return false;
+		if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
+		ImGui::SetNextItemWidth(-1.0f);
+		ImGui::InputTextWithHint("##search", "Search a thing", search, sizeof(search));
+		auto lower = [](std::string s) { for (char& c : s) c = (char)std::tolower((unsigned char)c); return s; };
+		const std::string wanted = lower(search);
+		auto list = [&](const char* title, const std::vector<CKObject*>& objects) {
+			bool first = true;
+			int shown = 0;
+			for (CKObject* object : objects) {
+				const std::string& name = names().of(object);
+				if (!wanted.empty() && lower(name).find(wanted) == std::string::npos) continue;
+				if (first) ImGui::SeparatorText(title);
+				first = false;
+				if (++shown > 100) { ImGui::TextDisabled("Search to see more."); break; }
+				ImGui::PushID(object);
+				// Few things: all states at once. Otherwise a menu for each
+				const bool open = &objects == &near_ || ImGui::BeginMenu(name.c_str());
+				if (open) {
+					if (&objects == &near_) ImGui::TextUnformatted(name.c_str());
+					ImGui::Indent(10.0f);
+					for (auto& state : statesOf(object))
+						if (ImGui::Selectable(((state.kind ? "" : "if ") + (names().useFrench ? state.french : state.english) + "##" + state.french).c_str())) {
+							addCondition(ui, rule, object, state);
+							changed = true;
+							break;
+						}
+					ImGui::Unindent(10.0f);
+					if (&objects != &near_) ImGui::EndMenu();
+				}
+				ImGui::PopID();
+				if (changed) break;
+			}
+		};
+		list("Things of this trigger", near_);
+		if (!changed) list("Other things", far_);
+		if (changed) {
+			map.logic.changed();
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::EndPopup();
+		return changed;
+	}
+
+	CKComparator* g_removeCondition = nullptr;	// clicked in this picture
+
+	bool editCondition(EditorInterface& ui, MapWindow& map, CKTrigger* rule, CKConditionNode* node, int depth, CKObject*& goTo)
 	{
 		static const std::vector<std::string> combiners = { "all of these", "not all of these", "at least one of these", "none of these", "exactly one of these" };
 		static const std::vector<std::string> comparisons = { "is at most", "is less than", "is at least", "is more than", "is", "is not" };
@@ -234,7 +307,7 @@ namespace {
 			ImGui::SetItemTooltip("How many of the lines below have to be true.");
 			ImGui::Unindent(indent);
 			for (auto& child : comb->condNodeChildren)
-				changed |= editCondition(ui, map, child.get(), depth + 1, goTo);
+				changed |= editCondition(ui, map, rule, child.get(), depth + 1, goTo);
 			ImGui::PopID();
 			return changed;
 		}
@@ -307,6 +380,18 @@ namespace {
 					ImGui::TextUnformatted(map.logic.valueText(ui, cmp).c_str());
 				}
 			}
+			if (canRemoveCondition(ui.kenv, rule, cmp)) {
+				nextPart(20.0f);
+				if (ImGui::SmallButton("x")) g_removeCondition = cmp;
+				ImGui::SetItemTooltip("Removes this line.");
+			}
+			else if (isAdded(ui.kenv, cmp) || canBeRemoved(ui.kenv, rule)) {
+				nextPart(20.0f);
+				ImGui::BeginDisabled();
+				ImGui::SmallButton("x");
+				ImGui::EndDisabled();
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip("A trigger needs at least one line here, or the game crashes.\nTo delete the whole trigger, use Remove above.");
+			}
 		}
 		ImGui::Unindent(indent);
 		ImGui::PopID();
@@ -336,6 +421,15 @@ namespace {
 				else *number = choice == 0;
 				changed = true;
 			}
+		}
+		else if (const auto choices = number ? squadChoices(ui.kenv, target, act.event) : std::vector<std::string>(); !choices.empty()) {
+			int choice = *number < choices.size() ? (int)*number : -1;
+			if (combo("##choice", choice, choices)) {
+				*number = choice;
+				changed = true;
+			}
+			ImGui::SetItemTooltip("%s", squadHelp(act.event).c_str());
+			if (choice == -1) ImGui::TextWrapped("%u is not there.", *number);
 		}
 		else if (number) {
 			changed = numberField("##number", *number);
@@ -396,6 +490,13 @@ void arthuritis::undoRule(EditorInterface& ui, Logic& logic, CKTrigger* rule)
 	if (it == g_before.end() || it->second.rule.get() != rule)
 		return;
 	const Before& before = it->second;
+	// Conditions that were added since then
+	std::vector<CKComparator*> added;
+	forEachNode(rule->condition.get(), [&](CKConditionNode* node) {
+		if (CKComparator* cmp = node->dyncast<CKComparator>())
+			if (std::none_of(before.nodes.begin(), before.nodes.end(), [&](auto& old) { return old.first.get() == node; })) added.push_back(cmp);
+	});
+	for (CKComparator* cmp : added) removeCondition(ui, rule, cmp);
 	rule->actions.resize(before.commands.size());
 	for (size_t i = 0; i < before.commands.size(); ++i) {
 		auto& act = rule->actions[i];
@@ -427,9 +528,21 @@ bool arthuritis::editRule(EditorInterface& ui, MapWindow& map, CKTrigger* rule, 
 	ImGui::PushID(rule);
 	ImGui::SeparatorText("WHEN");
 	if (rule->condition.get())
-		changed |= editCondition(ui, map, rule->condition.get(), 0, goTo);
+		changed |= editCondition(ui, map, rule, rule->condition.get(), 0, goTo);
 	else
-		ImGui::TextDisabled("(always)");
+		ImGui::TextWrapped("This trigger has nothing under WHEN. The game crashes with it: press Remove above.");
+	if (g_removeCondition) {
+		removeCondition(ui, rule, g_removeCondition);
+		g_removeCondition = nullptr;
+		map.logic.changed();
+		changed = true;
+	}
+	changed |= chooseCondition(ui, map, rule);
+	bool hasEvent = false;
+	forEachNode(rule->condition.get(), [&](CKConditionNode* node) {
+		if (CKComparator* cmp = node->dyncast<CKComparator>(); cmp && cmp->leftCmpData && cmp->leftCmpData->getDataType() == 2) hasEvent = true;
+	});
+	if (!hasEvent && isAdded(ui.kenv, rule)) ImGui::TextWrapped("No event starts this trigger. It probably starts when its conditions become true.");
 
 	ImGui::SeparatorText("DO");
 	int remove = -1;
@@ -454,7 +567,7 @@ bool arthuritis::editRule(EditorInterface& ui, MapWindow& map, CKTrigger* rule, 
 		goButton(act.target.bound ? act.target.get() : nullptr, goTo);
 		ImGui::SameLine(whole + gap + 34.0f);
 		if (ImGui::SmallButton("x")) remove = i;
-		ImGui::SetItemTooltip("Removes this command from the rule.");
+		ImGui::SetItemTooltip("Removes this command from the trigger.");
 		if (!oneLine) {
 			ImGui::SetNextItemWidth(whole);
 			changed |= EditorUI::actionPickers.command(ui, act);

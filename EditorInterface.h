@@ -124,9 +124,13 @@ struct EditorInterface {
 	KWeakRef<CKHook> selectedHook; KWeakRef<CKGroup> selectedGroup; bool viewGroupInsteadOfHook = false;
 	int selectedEventSequence = 0;
 	// What the user just selected, in any window or in the 3D view: a hook, group, trigger or scene node. The shell reads and clears it
+	bool pickedNothing = false;	// a click in the 3D view that hit nothing, or something that is no object
 	CKObject* picked = nullptr;
 	int levelLoads = 0;	// changes with every loaded level
 	int levelSaves = 0;
+	// For editing together: the level of somebody else
+	std::string noSaving;		// why the level cannot be saved now, or empty
+	bool foreignLevel = false;	// saving would replace the own level with that of somebody else
 	bool openLevel(int number, bool original = false);	// false if it does not exist
 	std::string saveQuestion() const;	// empty if saving does not need a question
 	const std::string& openedLevelText();	// "Level 3, your version (saved 29 Dec, 19:40)"
@@ -154,6 +158,7 @@ struct EditorInterface {
 		uint32_t lastTicks = 0;
 	} carry;
 	void selectBeacon(int sectorIndex, int klusterIndex, int handlerIndex, int beaconIndex);
+	void selectDetector(CKDetectorBase* detector);
 	bool walking = false;	// the shell moves the camera, on the floors of the level
 	bool isInCrosshair(const Vector3& point) const;
 	void startCarrying(UISelection* selection);
@@ -196,6 +201,8 @@ struct EditorInterface {
 	CKSceneNode* mainNode(CKSceneNode* node);
 	CKHook* hookOfNode(CKSceneNode* node);	// of the node or the nearest one above it, or nullptr
 	void selectEverywhere(CKObject* object);	// in the 3D view and all windows, without opening any or reporting it as picked
+	void selectSpot(CKObject* owner, int number);	// a red sphere of the shell, -1 = none
+	int selectedSpot(CKObject* owner);
 
 	// In Arthur, every sector contains rough copies of the places around it, which cover the real ones if both are shown
 	bool isSectorShown(int sector) const { return sector <= 0 || sector < (int)shownSectors.size() && shownSectors[sector]; }

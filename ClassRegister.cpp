@@ -1194,14 +1194,17 @@ static void registerClassesForArthur(KEnvironment& kenv)
 	kenv.addFactory<GameX2::CKHkA2DeathFx>();
 	kenv.addFactory<GameX2::CKHkBonusHolder>();
 	//---
-	kenv.addFactory<GameOG::CKHkLightRay>();
-	kenv.addFactory<GameOG::CKHkLightReceptacle>();
-	kenv.addFactory<GameOG::CKHkFixedMirror>();
-	kenv.addFactory<GameOG::CKHkOrientableMirror>();
+	kenv.addFactory<GameOG::CKHkArLightRay>();
+	kenv.addFactory<GameOG::CKHkArReceptacle>();
+	kenv.addFactory<GameOG::CKHkArFixedMirror>();
+	kenv.addFactory<GameOG::CKHkArTurningMirror>();
 	kenv.addFactory<GameOG::CKHkArPushStack>();
 	kenv.addFactory<GameOG::CKHkPressionStoneGroup>();
 	//kenv.addFactory<GameOG::CKHkPressionStone>();
-	kenv.addFactory<GameOG::CKCameraBeacon>();
+	kenv.addFactory<GameOG::CKHkArCameraBeacon>();
+	kenv.addFactory<GameOG::CKHkArFightDoor>();
+	kenv.addFactory<GameOG::CKHkArHeroCage>();
+	kenv.addFactory<GameOG::CKHkArSequenceMgr>();
 	kenv.addFactory<GameOG::CKHkSavePoint>();
 	//kenv.addFactory<GameOG::CKHkA3Enemy>();
 	kenv.addFactory<GameOG::CKHkArBar>();
@@ -1239,9 +1242,13 @@ static void registerClassesForArthur(KEnvironment& kenv)
 
 	// Arthur: hooks and groups without their own class yet. They must at least be a CKHook/CKGroup,
 	// else the Hooks window (which follows the root group) would read CKUnknown objects as hooks.
-	addPartlyUnknown<CKHook, 10, 11, 15, 16, 17, 25, 26, 28, 30, 32, 34, 37, 38, 40, 42, 43, 46, 48, 51, 55, 56, 58, 63, 65, 66, 68, 69, 70, 74, 75, 76, 79, 81, 83, 85, 87, 92, 99, 100, 213>(kenv);
-	addPartlyUnknown<CKGroup, 5, 6, 10, 17, 18, 19, 20, 82>(kenv);
+	addPartlyUnknown<CKHook, 10, 11, 15, 16, 17, 26, 30, 34, 37, 38, 40, 42, 43, 46, 48, 51, 55, 58, 63, 65, 66, 68, 69, 70, 74, 75, 76, 79, 81, 83, 85, 87, 92, 100, 213>(kenv);
+	addPartlyUnknown<CKGroup, 5, 10, 17, 18, 19, 20, 82>(kenv);
 
+	kenv.addFactory<GameOG::CKGrpArMeca>();
+	kenv.addFactory<GameOG::CKArLightCpnt>();
+	kenv.addFactory<GameOG::CKArFightDoorCpnt>();
+	kenv.addFactory<GameOG::CKArQuake>();
 	kenv.addFactory<CKGroupRoot>();
 	kenv.addFactory<CKGrpSquadX2>();
 	kenv.addFactory<CKGrpPoolSquad>();
@@ -1250,7 +1257,11 @@ static void registerClassesForArthur(KEnvironment& kenv)
 	kenv.addFactory<CKGrpBonusX2>();
 	kenv.addFactory<CKGrpA3BonusPool>();
 	kenv.addFactory<CKGrpArBonusPool>();
-	kenv.addFactory<CKPartlyUnknown<GameX2::IKGrpEnemy, 94>>();
+	kenv.addFactory<GameOG::CKGrpArEnemy>();
+	kenv.addFactory<GameOG::CKHkArSoldier>();
+	kenv.addFactory<GameOG::CKArEnemyCpnt>();
+	kenv.addFactory<CKPartlyUnknown<GameOG::CKHkArEnemy, 32>>();
+	kenv.addFactory<GameOG::CKEnemySectorCpnt>();
 	kenv.addFactory<GameX2::CKGrpMeca>();
 	kenv.addFactory<GameX2::CKGrpCrate>();
 	kenv.addFactory<GameX2::CKGrpLevelManager>();
@@ -1427,6 +1438,7 @@ static void registerClassesForArthur(KEnvironment& kenv)
 	kenv.addFactory<CText2d>();
 	kenv.addFactory<CSectorAnimation>();
 	kenv.addFactory<CKArAnimController>();
+	kenv.addFactory<CKArAnimBlender>();
 	kenv.addFactory<CLightManager>();
 	kenv.addFactory<CLightSet>();
 }

@@ -28,7 +28,21 @@
 					"id": "1101",
 					"name": "Switch off detector (probably)"
 				}
-			]
+			],
+			"properties": {
+				"deOnEnter": {
+					"name": "Somebody enters",
+					"elbName": "Entrée"
+				},
+				"deOnExit": {
+					"name": "Somebody leaves",
+					"elbName": "Sortie"
+				},
+				"deOnPresence": {
+					"name": "Somebody is inside",
+					"elbName": "Présence"
+				}
+			}
 		},
 		{
 			"category": 12,
@@ -74,6 +88,103 @@
 					"name": "Close this path for characters (probably)"
 				}
 			]
+		},
+		{
+			"category": 2,
+			"id": 3,
+			"name": "CKHkLightRay",
+			"events": [
+				{
+					"id": "0998",
+					"name": "Switch the ray on"
+				},
+				{
+					"id": "0999",
+					"name": "Switch the ray off"
+				}
+			],
+			"properties": {
+				"lightEvent1": {
+					"name": "Goes on",
+					"elbName": "Rayon allumé"
+				},
+				"lightEvent2": {
+					"name": "Goes off",
+					"elbName": "Rayon éteint"
+				}
+			}
+		},
+		{
+			"category": 2,
+			"id": 4,
+			"name": "CKHkLightReceptacle",
+			"events": [
+				{
+					"id": "0998",
+					"name": "Let it take light again"
+				},
+				{
+					"id": "0999",
+					"name": "Switch off, take no more light"
+				}
+			],
+			"properties": {
+				"lightEvent1": {
+					"name": "Gets light",
+					"elbName": "Le réceptacle est activé/locké"
+				},
+				"lightEvent2": {
+					"name": "Loses the light",
+					"elbName": "Le réceptacle est désactivé/délocké"
+				},
+				"receptacleSounds": "Sounds"
+			}
+		},
+		{
+			"category": 2,
+			"id": 5,
+			"name": "CKHkFixedMirror",
+			"properties": {
+				"lightEvent1": {
+					"name": "Gets light",
+					"elbName": "Le miroir fixe est activé/locké"
+				},
+				"lightEvent2": {
+					"name": "Loses the light",
+					"elbName": "Le miroir fixe est désactivé/délocké"
+				},
+				"mirrorSounds": "Sounds"
+			}
+		},
+		{
+			"category": 2,
+			"id": 8,
+			"name": "CKHkOrientableMirror",
+			"events": [
+				{
+					"id": "099A",
+					"name": "Turn it back and let the hero go"
+				}
+			],
+			"properties": {
+				"lightEvent1": {
+					"name": "Gets light",
+					"elbName": "Le mirroir orientable est activé/locké"
+				},
+				"lightEvent2": {
+					"name": "Loses the light",
+					"elbName": "Le mirroir orientable est désactivé/délocké"
+				},
+				"turnEvent3": {
+					"name": "A hero gets on",
+					"elbName": "Un héros monte sur le miroir orientable"
+				},
+				"turnEvent4": {
+					"name": "The hero gets off",
+					"elbName": "Un héros sort du miroir orientable"
+				},
+				"turnSounds": "Sounds"
+			}
 		},
 		{
 			"category": 2,
@@ -145,11 +256,11 @@
 			"events": [
 				{
 					"id": "1200",
-					"name": "Load sector (probably)"
+					"name": "Load this sector and remove the old one"
 				},
 				{
 					"id": "1201",
-					"name": "Safety step after loading the sector (probably)"
+					"name": "Wait until this sector is loaded"
 				}
 			]
 		},
@@ -310,20 +421,39 @@
 			"category": 4,
 			"id": 24,
 			"name": "CKGrpSquad",
+			"properties": {
+				"evtStart": {
+					"name": "An enemy of the squad is beaten",
+					"elbName": "Un ennemi du squad est mort"
+				},
+				"evtSquadDead": {
+					"name": "The choreography is finished",
+					"elbName": "Chorégraphie complète"
+				}
+			},
 			"events": [
 				{
 					"id": "0D00",
-					"name": "Switch squad to state number",
+					"name": "Switch squad to state",
 					"parameter": "State number"
 				},
 				{
 					"id": "0D02",
-					"name": "Use list of respawn times number (probably)",
-					"parameter": "List number"
+					"name": "Bring missing enemies of kind",
+					"parameter": "Kind number"
+				},
+				{
+					"id": "0D03",
+					"name": "Bring all missing enemies"
 				},
 				{
 					"id": "0D07",
-					"name": "Remove the enemies of this squad (probably)"
+					"name": "Remove the enemies of this squad"
+				},
+				{
+					"id": "0D0D",
+					"name": "Begin next time in state (probably)",
+					"parameter": "State number"
 				}
 			]
 		},
@@ -536,21 +666,32 @@
 			"events": [
 				{
 					"id": "0900",
-					"name": "Make it whole again with effects (probably)"
+					"name": "Make it whole again, with effects"
 				},
 				{
 					"id": "0901",
-					"name": "Destroy it (probably)"
+					"name": "Break it"
 				},
 				{
 					"id": "0902",
-					"name": "Make it whole again (probably)"
+					"name": "Make it whole again"
 				},
 				{
 					"id": "099E",
-					"name": "Remove it without a show (probably)"
+					"name": "Break it without effects"
 				}
-			]
+			],
+			"properties": {
+				"ckhczUnk12": {
+					"name": "It breaks",
+					"elbName": "Zone Friable Cassé"
+				},
+				"ckhczUnk13": {
+					"name": "It shakes",
+					"elbName": "Zone Friable Tremble"
+				},
+				"ckhczUnk0": "Sounds"
+			}
 		},
 		{
 			"category": 7,
@@ -587,6 +728,16 @@
 			"category": 4,
 			"id": 95,
 			"name": "CKGrpFightZone",
+			"properties": {
+				"ckgfzUnk42": {
+					"name": "An enemy of the fight is beaten",
+					"elbName": "Un ennemi de la zone est mort"
+				},
+				"ckgfzUnk44": {
+					"name": "All enemies are beaten",
+					"elbName": "La zone s'auto désactive, elle est vide"
+				}
+			},
 			"events": [
 				{
 					"id": "0D01",
@@ -838,25 +989,34 @@
 			"events": [
 				{
 					"id": "0997",
-					"name": "Cage arrives (start of the fight) (probably)"
+					"name": "Cage comes down (start of the fight)"
 				},
 				{
 					"id": "0998",
-					"name": "Cage leaves (end of the fight) (probably)"
+					"name": "Cage flies away (end of the fight)"
 				},
 				{
 					"id": "099A",
-					"name": "Show cage (probably)"
+					"name": "Show cage"
 				},
 				{
 					"id": "099B",
-					"name": "Pause cage timer (probably)"
+					"name": "Pause cage timer"
 				},
 				{
 					"id": "099C",
-					"name": "Continue cage timer (probably)"
+					"name": "Continue cage timer"
 				}
-			]
+			],
+			"properties": {
+				"cageEvent2": { "name": "Time is over, cage flies away" },
+				"cageEvent3": { "name": "Cage closes with a hero in it", "elbName": "La cage est au sol et vient de se fermer" },
+				"cageEvent5": { "name": "Cage comes down" },
+				"cageEvent6": { "name": "Cage is on the ground, open and empty" },
+				"cageEvent7": { "name": "Game over by the cage", "elbName": "La cage provoque un GameOver" },
+				"cageEvent8": { "name": "A hero pulls the cage down", "elbName": "Le leader viens de décrocher la cage" },
+				"cageEvent9": { "name": "A hero is thrown into the cage", "elbName": "Un héros se fait jeter en cage" }
+			}
 		},
 		{
 			"category": 2,
@@ -872,6 +1032,33 @@
 					"name": "Show sentinel (probably)"
 				}
 			]
+		},
+		{
+			"category": 2,
+			"id": 99,
+			"name": "CKHkArSequenceMgr",
+			"properties": {
+				"sequenceEvent1": { "name": "A new sequence has started", "elbName": "Une nouvelle séquence viens de se lancer" },
+				"sequenceEvent3": { "name": "The sequence is over", "elbName": "La séquence vient de finir" }
+			}
+		},
+		{
+			"category": 2,
+			"id": 56,
+			"name": "CKHkArFightDoor",
+			"events": [
+				{ "id": "0996", "name": "Close gate" },
+				{ "id": "0997", "name": "Close the second wing (probably)" }
+			],
+			"properties": {
+				"gateEvent1": { "name": "Padlock open, next key needed", "elbName": "Cadenas ouvert / Demande de porteur de clef" },
+				"gateEvent2": { "name": "A hero tries to open a padlock" },
+				"gateEvent3": { "name": "A hero stops opening a padlock" },
+				"gateEvent5": { "name": "Arthur opens the gate" },
+				"gateEvent6": { "name": "Selenia opens the gate" },
+				"gateEvent7": { "name": "Betameche opens the gate" },
+				"gateEvent9": { "name": "Last padlock open, gate opens", "elbName": "Dernier cadenas ouvert / ouverture porte" }
+			}
 		},
 		{
 			"category": 2,

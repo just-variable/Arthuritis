@@ -33,3 +33,5 @@ Second version, 2026-12-28. For looking only, editing still happens in the old w
 - Commands without a known meaning are shown as a code, such as "command 0501".
 - Many names are still clumsy ("Slab pressure Grate"). Qwen's short names come in step 2.5.
 - Two different things can have the same name. Q06 will tell them apart.
+
+**Search fixed on 2026-12-30:** from the second search on, the list of results was behind the map window, because it opens without focus. It is now always in front, and a click into the field marks the old text, so typing replaces it.

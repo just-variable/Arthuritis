@@ -1,9 +1,12 @@
 #include "AddWindow.h"
 #include "AddThings.h"
+#include "Catalog.h"
 #include "WalkingMap.h"
 #include "Lift.h"
 #include "MapWindow.h"
 #include "Names.h"
+#include "OtherLevel.h"
+#include "Fight.h"
 
 #include "EditorInterface.h"
 #include "KEnvironment.h"
@@ -47,16 +50,16 @@ bool arthuritis::newRuleButtons(EditorInterface& ui, MapWindow& map, CKObject* s
 				return true;
 			}
 		}
-		ImGui::SetItemTooltip("Makes a new rule: WHEN this happens, DO something. You choose what in the Details window.");
+		ImGui::SetItemTooltip("Makes a new trigger: WHEN this happens, DO something. You choose what below.");
 	}
 	return false;
 }
 
-CKHook* AddWindow::add(EditorInterface& ui, MapWindow& map, CKHook* original)
+CKHook* AddWindow::add(EditorInterface& ui, MapWindow& map, CKHook* original, KEnvironment* source)
 {
 	Vector3 where = placeInFront(ui);
 	if (original->isSubclassOf<GameOG::CKHkArLedge>()) where.y += 1.5f;	// in the air, low enough to jump on it
-	CKHook* hook = copyThing(ui, original, where);
+	CKHook* hook = copyThing(ui, original, where, source);
 	if (!hook) {
 		m_message = "This could not be added.";
 		return nullptr;
@@ -77,6 +80,49 @@ CKHook* AddWindow::add(EditorInterface& ui, MapWindow& map, CKHook* original)
 	return hook;
 }
 
+bool AddWindow::addZone(EditorInterface& ui, MapWindow& map, bool ball)
+{
+	CKDetectorEvent* zone = arthuritis::addZone(ui, ball, placeInFront(ui) + Vector3(0.0f, ball ? 1.0f : 1.4f, 0.0f));
+	if (!zone) {
+		m_message = "This could not be added.";
+		return false;
+	}
+	ui.showDetectors = true;
+	map.logic.changed();
+	map.updateLogic(ui);
+	forgetOldName(zone);
+	map.selectAny(ui, zone);	// nothing uses it yet
+	ui.selectDetector(zone);
+	m_message = "Added: " + names().of(zone);
+	return true;
+}
+
+bool AddWindow::addFight(EditorInterface& ui, MapWindow& map, bool gate, bool brute)
+{
+	Vector3 place;
+	if (!placeForFight(ui, place)) {
+		m_message = "Enemies need a floor. Look at a floor first.";
+		return false;
+	}
+	KEnvironment* other = OtherLevel::load(ui.kenv, 2);
+	auto* zone = other ? arthuritis::addFight(ui, place, *other) : nullptr;
+	if (!zone) {
+		m_message = "This could not be added.";
+		return false;
+	}
+	if (brute && setBrute(ui, zone, true)) setEnemiesAtOnce(ui, zone, 0, *other);
+	const bool cage = addCageToFight(ui, zone) != nullptr;
+	const bool locked = gate && addGateToFight(ui, zone, 2), starts = !locked && addStartToFight(ui, zone);
+	ui.showSquadBoxes = true;
+	map.logic.changed();
+	map.updateLogic(ui);
+	forgetOldName(zone);
+	map.selectAny(ui, zone);
+	m_message = "Added: " + names().of(zone) + ". Its handle is the sword: click it to choose the fight, move it to move the fight" + (locked ? ". It starts when a hero enters the zone in the middle. The three triggers for it are in the Triggers window."
+		: gate ? ". The gate could not be added." : starts ? ". It starts when a hero enters the small zone in the middle." : ". It needs a trigger that starts it.") + (cage ? " The cage for caught heroes comes with it." : " There was no room for a cage.");
+	return true;
+}
+
 CKBeaconKluster* AddWindow::addMarker(EditorInterface& ui, const MarkerKind& kind)
 {
 	const Vector3 where = placeInFront(ui) + Vector3(0.0f, markerAboveFloor(kind.id), 0.0f);
@@ -92,10 +138,106 @@ CKBeaconKluster* AddWindow::addMarker(EditorInterface& ui, const MarkerKind& kin
 	return kluster;
 }
 
+// "1-5, 10"
+static std::string levelRanges(const std::vector<int>& levels)
+{
+	std::string text;
+	for (size_t i = 0; i < levels.size();) {
+		size_t end = i;
+		while (end + 1 < levels.size() && levels[end + 1] == levels[end] + 1) ++end;
+		if (!text.empty()) text += ", ";
+		text += std::to_string(levels[i]);
+		if (end > i) text += (end > i + 1 ? "-" : ", ") + std::to_string(levels[end]);
+		i = end + 1;
+	}
+	return text;
+}
+
+static const char* kindOf(uint32_t type)
+{
+	switch (type >> 6) {
+	case 21: return "Plates";
+	case 101: return "Gates";
+	case 45: return "Bridges";
+	case 233: case 231: return "Lifts and moving things";
+	case 86: case 102: return "Things that break";
+	case 208: return "Characters";
+	case 12: return "Push blocks";
+	case 29: return "Swing bars";
+	case 3: case 4: case 5: case 8: return "Light puzzles";
+	}
+	return "Other things";
+}
+
+void AddWindow::makeRows(EditorInterface& ui)
+{
+	m_rows.clear();
+	m_markers = markersToAdd(ui);
+	std::vector<std::pair<std::string, CKHook*>> here;
+	for (CKHook* hook : thingsToCopy(ui.kenv)) here.push_back({ lookKey(lookOf(ui.kenv, hook)), hook });
+	for (const char* kind : { "Plates", "Gates", "Bridges", "Lifts and moving things", "Things that break", "Light puzzles", "Characters", "Push blocks", "Swing bars", "Other things" }) {
+		for (const Look& look : allLooks()) {
+			if (strcmp(kindOf(look.type), kind)) continue;
+			Row row{ kind, look.key, look.english, look.french, look.levels };
+			row.otherLevels = strcmp(kind, "Push blocks") && strcmp(kind, "Swing bars");
+			for (auto& [key, hook] : here)
+				if (key == look.key && !row.here) row.here = hook;
+			m_rows.push_back(row);
+		}
+		// Things that only this level has
+		for (auto& [key, hook] : here)
+			if (!strcmp(kindOf(hook->getClassFullID()), kind) && std::none_of(m_rows.begin(), m_rows.end(), [&](auto& row) { return row.id == key; })) {
+				Row row{ kind, key, simpleName(ui.kenv, hook, false), simpleName(ui.kenv, hook, true) };
+				row.here = hook;
+				m_rows.push_back(row);
+			}
+	}
+	for (bool gate : { false, true }) {
+		Row row{ "Fights", gate ? "fight gate" : "fight small", gate ? "Fight with a locked gate" : "Fight with two small seides", gate ? "Combat avec porte a cadenas" : "Combat contre deux petits seides", { 2 } };
+		row.fight = true;
+		row.gate = gate;
+		row.whyNot = whyNoFights(ui.kenv);
+		row.otherLevels = row.whyNot.empty();
+		m_rows.push_back(row);
+	}
+	{
+		Row row{ "Fights", "fight brute", "Fight with a brute", "Combat contre un seide brutasse", { 3, 6, 8, 9, 10, 12 } };
+		row.fight = row.brute = true;
+		row.whyNot = whyNoFights(ui.kenv);
+		if (row.whyNot.empty() && !canHaveBrute(ui.kenv)) row.whyNot = "Only in a level that has a brute already.";
+		row.otherLevels = row.whyNot.empty();
+		m_rows.push_back(row);
+	}
+	for (int i = 0; i < 2 && !whoCanBeNoticed(ui.kenv).empty(); ++i) {
+		Row row{ "Zones", fmt::format("zone {}", i), i ? "Zone (Ball)" : "Zone (Box)", i ? "Zone (boule)" : "Zone (boite)" };
+		row.zone = i;
+		m_rows.push_back(row);
+	}
+	for (int i = 0; i < (int)m_markers.size(); ++i) {
+		Row row{ "Markers", fmt::format("marker {} {}", m_markers[i].word, m_markers[i].name), m_markers[i].word, m_markers[i].word };
+		row.marker = i;
+		m_rows.push_back(row);
+	}
+}
+
+CKHook* AddWindow::addRow(EditorInterface& ui, MapWindow& map, const Row& row)
+{
+	if (row.here) return add(ui, map, row.here);
+	if (row.otherLevels)
+		for (int level : row.levels) {
+			KEnvironment* other = OtherLevel::load(ui.kenv, level);
+			if (!other) continue;
+			for (CKHook* hook : thingsToCopy(*other, true))
+				if (lookKey(lookOf(*other, hook)) == row.id) return add(ui, map, hook, other);
+		}
+	m_message = "This could not be added.";
+	return nullptr;
+}
+
 void AddWindow::window(EditorInterface& ui, MapWindow& map)
 {
 	if (!show) return;
-	ImGui::SetNextWindowSize(ImVec2(330.0f, 420.0f), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2(360.0f, 560.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowPos(ImVec2(10.0f, 110.0f), ImGuiCond_FirstUseEver);
 	if (!ImGui::Begin("Add", &show)) {
 		ImGui::End();
@@ -108,42 +250,68 @@ void AddWindow::window(EditorInterface& ui, MapWindow& map)
 		return;
 	}
 	if (m_levelLoads != ui.levelLoads || m_version != map.logic.version()) {
-		if (m_levelLoads != ui.levelLoads) { m_message.clear(); m_chosen = 0; }
+		if (m_levelLoads != ui.levelLoads) m_message.clear();
 		m_levelLoads = ui.levelLoads;
 		m_version = map.logic.version();
-		m_things = thingsToCopy(ui);
-		m_markers = markersToAdd(ui);
+		makeRows(ui);
 	}
 
-	ImGui::SeparatorText("New thing");
-	const float rows = (float)std::min<size_t>(std::max<size_t>(m_things.size() + m_markers.size(), 1), 12);
-	if (ImGui::BeginListBox("##things", ImVec2(-1.0f, rows * ImGui::GetTextLineHeightWithSpacing() + 6.0f))) {
-		if (m_things.empty() && m_markers.empty()) ImGui::TextDisabled("(this level has nothing to copy)");
-		for (int i = 0; i < (int)m_things.size(); ++i) {
-			CKHook* hook = m_things[i];
-			const char* type = hook->isSubclassOf<GameX2::CKHkPressionStone>() ? "Plate" : hook->isSubclassOf<GameOG::CKHkArLedge>() ? "Ledge"
-				: hook->isSubclassOf<GameOG::CKHkArPushStack>() ? "Push block" : hook->isSubclassOf<GameOG::CKHkArBar>() ? "Swing bar"
-				: hook->isSubclassOf<GameOG::CKHkArBridge>() ? "Bridge" : hook->isSubclassOf<GameX2::CKHkPlatform>() ? "Lift" : "Gate";
-			std::string size;
-			if (auto* lift = hook->dyncast<GameX2::CKHkPlatform>()) size = " " + liftSize(lift);
-			if (auto* bridge = hook->dyncast<GameOG::CKHkArBridge>()) size = fmt::format(" with {} drawers", bridge->bridgeDrawers.size());
-			if (ImGui::Selectable(fmt::format("{}{}: like \"{}\"##{}", type, size, names().of(hook), i).c_str(), i == m_chosen))
-				m_chosen = i;
+	ImGui::SetNextItemWidth(-1.0f);
+	ImGui::InputTextWithHint("##search", "Search", m_search, sizeof(m_search));
+	auto lower = [](std::string s) { for (char& c : s) c = (char)std::tolower((unsigned char)c); return s; };
+	const std::string wanted = lower(m_search);
+	const Row* chosen = nullptr;
+	auto canAdd = [](const Row& row) { return row.here || row.marker != -1 || row.zone != -1 || row.otherLevels; };
+	const float below = ImGui::GetTextLineHeightWithSpacing() * 7.5f + ImGui::GetFrameHeightWithSpacing();
+	if (ImGui::BeginTable("##things", 2, ImGuiTableFlags_ScrollY | ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerV, ImVec2(0.0f, std::max(120.0f, ImGui::GetContentRegionAvail().y - below)))) {
+		ImGui::TableSetupScrollFreeze(0, 1);
+		ImGui::TableSetupColumn("Thing", ImGuiTableColumnFlags_WidthStretch, 1.0f);
+		ImGui::TableSetupColumn("In levels", ImGuiTableColumnFlags_WidthStretch, 0.35f);
+		ImGui::TableHeadersRow();
+		for (size_t i = 0; i < m_rows.size();) {
+			size_t end = i;
+			std::vector<const Row*> shown;
+			for (; end < m_rows.size() && m_rows[end].kind == m_rows[i].kind; ++end) {
+				if (m_rows[end].id == m_chosen) chosen = &m_rows[end];
+				if (wanted.empty() || lower(m_rows[end].english + "\n" + m_rows[end].french + "\n" + m_rows[end].kind).find(wanted) != std::string::npos) shown.push_back(&m_rows[end]);
+			}
+			const std::string& kind = m_rows[i].kind;
+			i = end;
+			if (shown.empty()) continue;
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			if (!wanted.empty()) ImGui::SetNextItemOpen(true);
+			// Searching opens all of them, but not for good
+			const std::string title = fmt::format("{} ({})###{}{}", kind, shown.size(), kind, wanted.empty() ? "" : "search");
+			if (!ImGui::TreeNodeEx(title.c_str(), ImGuiTreeNodeFlags_SpanAllColumns)) continue;
+			for (const Row* row : shown) {
+				ImGui::PushID(row->id.c_str());
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+				ImGui::BeginDisabled(!canAdd(*row));
+				if (ImGui::Selectable((names().useFrench ? row->french : row->english).c_str(), row->id == m_chosen, ImGuiSelectableFlags_SpanAllColumns)) {
+					m_chosen = row->id;
+					chosen = row;
+				}
+				ImGui::EndDisabled();
+				if (!canAdd(*row) && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip("%s", row->whyNot.empty() ? "This can only be added in a level that already has one." : row->whyNot.c_str());
+				else if (row->marker != -1 && !m_markers[row->marker].name.empty()) ImGui::SetItemTooltip("%s", m_markers[row->marker].name.c_str());
+				ImGui::TableNextColumn();
+				ImGui::TextDisabled("%s", row->zone != -1 ? "" : row->marker != -1 || row->levels.empty() ? "this one" : levelRanges(row->levels).c_str());
+				ImGui::PopID();
+			}
+			ImGui::TreePop();
 		}
-		for (int i = 0; i < (int)m_markers.size(); ++i) {
-			const int number = (int)m_things.size() + i;
-			if (ImGui::Selectable(fmt::format("{}##marker{}", m_markers[i].word, i).c_str(), number == m_chosen))
-				m_chosen = number;
-			if (!m_markers[i].name.empty()) ImGui::SetItemTooltip("%s", m_markers[i].name.c_str());
-		}
-		ImGui::EndListBox();
+		ImGui::EndTable();
 	}
 	const bool visible = ui.isSectorShown(sector);
-	const int things = (int)m_things.size();
-	ImGui::BeginDisabled(m_chosen >= things + (int)m_markers.size() || !visible);
+	ImGui::BeginDisabled(!chosen || !canAdd(*chosen) || !visible);
 	if (ImGui::Button("Add in front of me")) {
-		if (m_chosen < things) add(ui, map, m_things[m_chosen]);
-		else addMarker(ui, m_markers[m_chosen - things]);
+		const Row row = *chosen;	// the list can change while adding
+		if (row.marker != -1) addMarker(ui, m_markers[row.marker]);
+		else if (row.zone != -1) addZone(ui, map, row.zone == 1);
+		else if (row.fight) addFight(ui, map, row.gate, row.brute);
+		else addRow(ui, map, row);
 	}
 	ImGui::EndDisabled();
 	if (!visible) {
@@ -153,19 +321,9 @@ void AddWindow::window(EditorInterface& ui, MapWindow& map)
 	}
 	if (!m_message.empty()) ImGui::TextWrapped("%s", m_message.c_str());
 	ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-	ImGui::TextWrapped("New things go into sector %d, the last one. To carry them: middle mouse button, then hold the white dot. They stick to the floor, except ledges. Push blocks also stand on squares of one metre. Hold Alt to place them freely. To turn: hold Ctrl and drag the ring. To remove: the Delete key.", sector);
+	ImGui::TextWrapped("New things go into sector %d, the last one. To carry them: middle mouse button, then hold the white dot. They stick to the floor, except ledges. Push blocks also stand on squares of one metre. Hold Alt to place them freely. To turn: hold Ctrl and drag the ring. To remove: the Delete key. To make them do something: the Triggers window.", sector);
 	ImGui::PopStyleColor();
 
-	ImGui::SeparatorText("New rule");
-	CKObject* selected = map.selected();
-	if (!selected || selected->isSubclassOf<CKTrigger>())
-		ImGui::TextWrapped("First select the thing that starts it, such as a plate.");
-	else if (eventSlots(ui, selected).empty())
-		ImGui::TextWrapped("%s cannot start a rule.", names().of(selected).c_str());
-	else {
-		ImGui::TextWrapped("WHEN %s:", names().of(selected).c_str());
-		newRuleButtons(ui, map, selected);
-	}
 	ImGui::End();
 }
 
@@ -181,12 +339,15 @@ void RemoveQuestion::ask(EditorInterface& ui, CKObject* object)
 		lines.push_back(plan.reason);
 		return;
 	}
+	if (!plan.gate && plan.start) lines.push_back("The zone that starts it is removed too.");
+	if (plan.gate) lines.push_back(plan.start ? "Its locked gate and the zone that starts it are removed too." : "Its locked gate is removed too.");
+	if (plan.cage) lines.push_back("Its cage is removed too.");
 	if (!plan.rules.empty()) {
-		lines.push_back("These rules wait for it and are removed too:");
+		lines.push_back("These triggers wait for it and are removed too:");
 		for (CKTrigger* rule : plan.rules) lines.push_back("  - " + names().of(rule));
 	}
 	if (!plan.commands.empty()) {
-		lines.push_back("These rules stay, but lose their commands for it:");
+		lines.push_back("These triggers stay, but lose their commands for it:");
 		for (auto& [rule, count] : plan.commands) lines.push_back("  - " + names().of(rule) + (count > 1 ? fmt::format(" ({} commands)", count) : ""));
 	}
 	lines.push_back("To get it back, load the level again without saving.");

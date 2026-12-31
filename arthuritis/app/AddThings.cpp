@@ -1,8 +1,11 @@
 #include "AddThings.h"
+#include "WalkingMap.h"
 #include "Logic.h"
 #include "Names.h"
 #include "Describe.h"
 #include "Lift.h"
+#include "Breakable.h"
+#include "Character.h"
 
 #include "EditorInterface.h"
 #include "File.h"
@@ -27,6 +30,7 @@
 #include <cstring>
 #include <map>
 #include <memory>
+#include <sstream>
 #include <set>
 
 using namespace arthuritis;
@@ -38,9 +42,30 @@ using GameOG::CKHkArPushStack;
 using GameOG::CKHkArBar;
 using GameOG::CKGrpArPushStack;
 using GameOG::CKHkArBridge;
+using GameOG::CKHkArFightDoor;
+using GameOG::CKHkArHeroCage;
+using GameOG::CKHkArSequenceMgr;
+using GameOG::CKHkArCameraBeacon;
+using GameOG::CKArFightDoorCpnt;
 using GameX2::CKHkPlatform;
+using GameX2::CKHkCrumblyZone;
+using GameX2::CKHkDynamicObject;
+using GameX2::CKHkMovableCharacter;
+using GameX2::CKCrumblyZoneCpnt;
+using GameOG::CKArLight;
+using GameOG::CKArLightCpnt;
+using GameOG::CKGrpArMeca;
+using GameOG::CKHkArFixedMirror;
+using GameOG::CKHkArTurningMirror;
+using GameOG::CKHkArLightRay;
+using GameOG::CKHkArReceptacle;
+using GameOG::CKHkArSoldier;
+using GameOG::CKArEnemyCpnt;
+using GameOG::CKGrpArEnemy;
+using GameX2::CKGrpFightZone;
 
 namespace {
+	const float LIGHT_ABOVE_FLOOR = 1.0f;	// rays leave and hit at this height, so that things on the same floor always fit together
 	const float PLATE_ABOVE_FLOOR = 0.11f;	// a pressed stone must stay above the floor. 0.11 was tried in the game by the user
 
 	struct BytesFile : File {
@@ -97,8 +122,51 @@ namespace {
 			for (CKObject* object : kenv.levelObjects.getClassType<CKHkArBar>().objects) hooks.push_back(object->cast<CKHkArBar>());
 			for (CKObject* object : kenv.levelObjects.getClassType<CKHkPlatform>().objects) hooks.push_back(object->cast<CKHkPlatform>());
 			for (CKObject* object : kenv.levelObjects.getClassType<CKHkArBridge>().objects) hooks.push_back(object->cast<CKHkArBridge>());
+			for (CKObject* object : kenv.levelObjects.getClassType<CKHkArLightRay>().objects) hooks.push_back(object->cast<CKHkArLightRay>());
+			for (CKObject* object : kenv.levelObjects.getClassType<CKHkArReceptacle>().objects) hooks.push_back(object->cast<CKHkArReceptacle>());
+			for (CKObject* object : kenv.levelObjects.getClassType<CKHkArFixedMirror>().objects) hooks.push_back(object->cast<CKHkArFixedMirror>());
+			for (CKObject* object : kenv.levelObjects.getClassType<CKHkArTurningMirror>().objects) hooks.push_back(object->cast<CKHkArTurningMirror>());
+			for (CKObject* object : kenv.levelObjects.getClassType<CKHkCrumblyZone>().objects) hooks.push_back(object->cast<CKHkCrumblyZone>());
+			for (CKObject* object : kenv.levelObjects.getClassType<CKHkDynamicObject>().objects) hooks.push_back(object->cast<CKHkDynamicObject>());
+			for (CKObject* object : kenv.levelObjects.getClassType<CKHkMovableCharacter>().objects) hooks.push_back(object->cast<CKHkMovableCharacter>());
 		}
 		return hooks;
+	}
+
+	CKArLight* lightOf(CKHook* hook)
+	{
+		if (CKHkArLightRay* ray = hook->dyncast<CKHkArLightRay>()) return ray;
+		if (CKHkArReceptacle* receptacle = hook->dyncast<CKHkArReceptacle>()) return receptacle;
+		if (CKHkArFixedMirror* mirror = hook->dyncast<CKHkArFixedMirror>()) return mirror;
+		if (CKHkArTurningMirror* mirror = hook->dyncast<CKHkArTurningMirror>()) return mirror;
+		return nullptr;
+	}
+
+	// The thing, and the rays or camera beacons that belong to it
+	std::vector<CKHook*> withRays(CKHook* hook)
+	{
+		std::vector<CKHook*> list = { hook };
+		if (CKHkArFixedMirror* mirror = hook->dyncast<CKHkArFixedMirror>())
+			for (auto& ray : mirror->mirrorRays)
+				if (ray) list.push_back(ray.get());
+		if (CKHkArTurningMirror* mirror = hook->dyncast<CKHkArTurningMirror>(); mirror && mirror->turnRay) list.push_back(mirror->turnRay.get());
+		if (CKHkArFightDoor* gate = hook->dyncast<CKHkArFightDoor>())
+			for (auto& look : gate->gateLooks)
+				if (look.camera) list.push_back(look.camera.get());
+		if (CKHkArHeroCage* cage = hook->dyncast<CKHkArHeroCage>(); cage && cage->cageCamera) list.push_back(cage->cageCamera.get());
+		return list;
+	}
+
+	CKObject* sphereOf(CKHook* hook)
+	{
+		if (CKHkArBar* bar = hook->dyncast<CKHkArBar>()) return bar->barSphere.get();
+		if (CKHkArReceptacle* receptacle = hook->dyncast<CKHkArReceptacle>()) return receptacle->receptacleSphere.get();
+		if (CKHkArFixedMirror* mirror = hook->dyncast<CKHkArFixedMirror>()) return mirror->mirrorSphere.get();
+		if (CKHkArTurningMirror* mirror = hook->dyncast<CKHkArTurningMirror>()) return mirror->turnSphere.get();
+		if (CKHkCrumblyZone* breakable = hook->dyncast<CKHkCrumblyZone>()) return boundTo(breakable->ckhczUnk4);	// a box
+		if (CKHkMovableCharacter* character = hook->dyncast<CKHkMovableCharacter>()) return character->ckhmcUnk27.get();
+		if (CKHkArHeroCage* cage = hook->dyncast<CKHkArHeroCage>()) return cage->cageBall.get();
+		return nullptr;
 	}
 
 	CKGroup* groupOf(CKHook* hook, CKGroup* group)
@@ -119,16 +187,44 @@ namespace {
 
 	// The parts are the simplest kinds only: a node with models, and children of the same kind
 	// Bars also have a weight that is moved by an animation
-	bool simpleNode(CKSceneNode* node, bool animated = false)
+	// What plays the animation of a model: one controller, or a blender with two of them inside
+	bool simplePlayer(CKObject* player, CAnimatedNode* node, CKObject* owner = nullptr, int depth = 0)
 	{
+		if (CKArAnimController* controller = player ? player->dyncast<CKArAnimController>() : nullptr) return controller->acNode.get() == node && controller->acNext.get() == owner;
+		CKArAnimBlender* blender = player && depth < 4 ? player->dyncast<CKArAnimBlender>() : nullptr;
+		if (!blender || blender->abNode.get() != node || blender->abNext.get() != owner) return false;
+		return std::all_of(blender->abInputs.begin(), blender->abInputs.end(), [&](auto& input) { return simplePlayer(input.get(), node, blender, depth + 1); });
+	}
+
+	void playerParts(CKObject* player, std::vector<CKObject*>& parts)
+	{
+		if (!player) return;
+		parts.push_back(player);
+		if (CKArAnimBlender* blender = player->dyncast<CKArAnimBlender>())
+			for (auto& input : blender->abInputs) playerParts(input.get(), parts);
+	}
+
+	bool simpleEffect(CKSceneNode* node);
+
+	// bones: parts can also hang on the bones of an animated model, and effects below it
+	bool simpleNode(CKSceneNode* node, bool animated = false, bool anchors = false, bool bones = false)
+	{
+		if (bones && node && node->isSubclassOf<CParticlesNodeFx>()) return simpleEffect(node);
+		if (anchors && node && node->isSubclassOf<CSGAnchor>()) return true;	// a place the camera looks at
 		if (node && node->getClassFullID() == CSGBranch::FULL_ID) {
 			for (CKSceneNode* child = node->cast<CSGBranch>()->child.get(); child; child = child->next.get())
-				if (!simpleNode(child, animated)) return false;
+				if (!simpleNode(child, animated, anchors, bones)) return false;
 			return true;
 		}
+		if (CGlowNodeFx* glow = node && animated ? node->dyncast<CGlowNodeFx>() : nullptr) {
+			for (CKAnyGeometry* geo = glow->geometry.get(); geo; geo = geo->nextGeo.get())
+				if (!geo->material || geo->ogUnkObj || geo->material->t78_kpbufferRef || geo->material->arPfxAnotherMaterial || geo->material->arPfxGeometry) return false;
+			return !glow->child;
+		}
 		if (CAnimatedNode* moved = node && animated ? node->dyncast<CAnimatedNode>() : nullptr) {
-			CKArAnimController* controller = moved->ogBlender ? moved->ogBlender->dyncast<CKArAnimController>() : nullptr;
-			if (moved->branchs || !controller || controller->acNode.get() != moved || controller->acNext) return false;
+			if ((moved->branchs && !bones) || !simplePlayer(moved->ogBlender.get(), moved)) return false;
+			for (CKSceneNode* part = moved->branchs.get(); part; part = part->next.get())
+				if (!simpleNode(part, animated, anchors, bones)) return false;
 		}
 		else if (!node || node->getClassFullID() != CNode::FULL_ID)
 			return false;
@@ -142,7 +238,7 @@ namespace {
 				return false;
 		}
 		for (CKSceneNode* child = n->child.get(); child; child = child->next.get())
-			if (!simpleNode(child, animated)) return false;
+			if (!simpleNode(child, animated, anchors, bones)) return false;
 		return true;
 	}
 
@@ -186,6 +282,18 @@ namespace {
 			for (auto& part : bridge->bridgeParts) grounds.push_back(boundTo(part.ground));
 			grounds.push_back(boundTo(bridge->bridgeWall));
 		}
+		else if (CKHkArFightDoor* gate = hook->dyncast<CKHkArFightDoor>())
+			for (auto& ground : gate->gateWalls) grounds.push_back(boundTo(ground));
+		else if (CKHkArHeroCage* cage = hook->dyncast<CKHkArHeroCage>())
+			for (auto& ground : cage->cageGrounds) grounds.push_back(boundTo(ground));
+		else if (CKHkCrumblyZone* breakable = hook->dyncast<CKHkCrumblyZone>()) {
+			grounds = { boundTo(breakable->ckhczUnk1), boundTo(breakable->ckhczUnk20) };
+			for (auto& ground : breakable->ckhczGroundList1) grounds.push_back(boundTo(ground));
+			for (auto& ground : breakable->ckhczGroundList2) grounds.push_back(boundTo(ground));
+		}
+		else if (CKHkDynamicObject* moving = hook->dyncast<CKHkDynamicObject>()) {
+			if (CKObject* ground = boundTo(moving->arUnkRef)) grounds = { ground->dyncast<CGround>() };
+		}
 		std::erase(grounds, nullptr);
 		return grounds;
 	}
@@ -199,6 +307,12 @@ namespace {
 		if (CKHkArBar* bar = hook->dyncast<CKHkArBar>()) return boundTo(bar->barSounds);
 		if (CKHkPlatform* lift = hook->dyncast<CKHkPlatform>()) return boundTo(lift->ckhpUnk6);
 		if (CKHkArBridge* bridge = hook->dyncast<CKHkArBridge>()) return boundTo(bridge->bridgeSounds);
+		if (CKHkArReceptacle* receptacle = hook->dyncast<CKHkArReceptacle>()) return boundTo(receptacle->receptacleSounds);
+		if (CKHkArFixedMirror* mirror = hook->dyncast<CKHkArFixedMirror>()) return boundTo(mirror->mirrorSounds);
+		if (CKHkArTurningMirror* mirror = hook->dyncast<CKHkArTurningMirror>()) return boundTo(mirror->turnSounds);
+		if (CKHkCrumblyZone* breakable = hook->dyncast<CKHkCrumblyZone>()) return boundTo(breakable->ckhczUnk0);
+		if (CKHkMovableCharacter* character = hook->dyncast<CKHkMovableCharacter>()) return boundTo(character->ckhmcUnk26);
+		if (CKHkArHeroCage* cage = hook->dyncast<CKHkArHeroCage>()) return boundTo(cage->cageSounds);
 		return nullptr;
 	}
 
@@ -210,6 +324,11 @@ namespace {
 				if (!(geo->flags & 0x1000)) models.insert(shortOriginal(kenv, geo));	// 0x1000: helper boxes that the game does not draw
 		if (CSGBranch* branch = node->dyncast<CSGBranch>())
 			for (CKSceneNode* child = branch->child.get(); child; child = child->next.get()) modelsOf(kenv, child, models);
+	}
+
+	Vector3 spotPlace(CSGHotSpot* spot)
+	{
+		return Vector3(spot->csghsUnk2[0], spot->csghsUnk2[1], spot->csghsUnk2[2]).transform(spot->csghsUnk0->getGlobalMatrix());
 	}
 
 	// Where a hero can step onto a thing, seen from the place of the thing. The highest part, or the low end of a slanted platform
@@ -240,6 +359,15 @@ namespace {
 		if (CKHkArPushStack* block = hook->dyncast<CKHkArPushStack>()) add(block->blockSpot);
 		if (CKHkArBar* bar = hook->dyncast<CKHkArBar>())
 			for (auto& ref : bar->barSpots) add(ref);
+		if (CKHkArTurningMirror* mirror = hook->dyncast<CKHkArTurningMirror>())
+			for (auto& ref : mirror->turnSpots) add(ref);
+		if (CKHkArFightDoor* gate = hook->dyncast<CKHkArFightDoor>())
+			for (auto& ref : gate->gateSpots) add(ref);
+		if (CKHkArHeroCage* cage = hook->dyncast<CKHkArHeroCage>())
+			for (auto& ref : cage->cageSpots) add(ref);
+		if (CKArLight* light = lightOf(hook))
+			for (auto* ref : { &light->lightTarget, &light->lightExit })
+				if (*ref) spots.push_back(ref->get());
 		return spots;
 	}
 
@@ -249,6 +377,29 @@ namespace {
 		auto add = [&](auto& ref) { list.push_back(boundTo(ref) ? boundTo(ref)->template dyncast<CAnimationDictionary>() : nullptr); };
 		for (auto& ref : bar->barHeroAnims) add(ref);
 		add(bar->barAnims);
+		return list;
+	}
+
+	std::vector<CAnimationDictionary*> animsOf(CKHkArHeroCage* cage)
+	{
+		std::vector<CAnimationDictionary*> list;
+		for (auto& ref : cage->cageHeroAnims) list.push_back(boundTo(ref));
+		for (auto& ref : cage->cageAnims) list.push_back(boundTo(ref));
+		list.push_back(boundTo(cage->cagePilotAnims));
+		return list;
+	}
+
+	std::vector<CAnimationDictionary*> animsOf(CKHkArTurningMirror* mirror)
+	{
+		std::vector<CAnimationDictionary*> list;
+		for (auto& ref : mirror->turnHeroAnims) list.push_back(boundTo(ref) ? boundTo(ref)->dyncast<CAnimationDictionary>() : nullptr);
+		return list;
+	}
+
+	std::vector<CAnimationDictionary*> animsOf(CKHkArLightRay* ray)
+	{
+		std::vector<CAnimationDictionary*> list;
+		for (auto& ref : ray->rayAnims) list.push_back(boundTo(ref) ? boundTo(ref)->dyncast<CAnimationDictionary>() : nullptr);
 		return list;
 	}
 
@@ -290,29 +441,75 @@ namespace {
 	struct Copier {
 		EditorInterface& ui;
 		KEnvironment& kenv;
+		KEnvironment& src;	// where the original is: the same, or another level
 		int from, to;	// index of the sector files, -1 is the level file
+		const bool foreign = &kenv != &src;
+		std::vector<CKObject*> made;
 		std::map<CKSceneNode*, CKSceneNode*> nodes;
+
+		// Types that a level does not have are switched off in its table of types
+		void knowType(uint32_t type)
+		{
+			if (auto& here = kenv.levelObjects.getClassType(type); foreign && here.instantiation == KInstantiation::Globally && here.objects.empty())
+				here.instantiation = src.levelObjects.getClassType(type).instantiation;
+		}
 
 		template <class T> T* clone(T* original, int sector, bool named = true)
 		{
+			knowType(original->getClassFullID());
 			T* copy = kenv.cloneObject<CKObject>(original, sector)->template cast<T>();
-			if (named) giveName(kenv, copy, shortOriginal(kenv, original));
+			made.push_back(copy);
+			if (named) giveName(kenv, copy, shortOriginal(src, original));
 			return copy;
 		}
 
 		void textures(CKAnyGeometry* geo)
 		{
-			if (from == to || from < 0) return;
+			if ((!foreign && (from == to || from < 0)) || !lender(geo)->clump) return;
 			BytesFile file;
 			lender(geo)->clump->serialize(&file);
-			auto& source = kenv.sectorObjects[from].getFirst<CTextureDictionary>()->piDict;
 			auto& target = kenv.sectorObjects[to].getFirst<CTextureDictionary>()->piDict;
-			for (auto& texture : source.textures) {
-				const std::string& name = texture.texture.name;
-				if (name.empty() || target.findTexture(name) != (size_t)-1) continue;
-				if (std::search(file.bytes.begin(), file.bytes.end(), name.c_str(), name.c_str() + name.size() + 1) != file.bytes.end())
-					target.textures.push_back(texture);
+			const CTextureDictionary* everywhere = kenv.levelObjects.getFirst<CTextureDictionary>();	// for all sectors
+			auto take = [&](const CTextureDictionary* source) {
+				if (!source) return;
+				for (auto& texture : source->piDict.textures) {
+					const std::string& name = texture.texture.name;
+					if (name.empty() || target.findTexture(name) != (size_t)-1) continue;
+					if (foreign && everywhere && everywhere->piDict.findTexture(name) != (size_t)-1) continue;
+					if (std::search(file.bytes.begin(), file.bytes.end(), name.c_str(), name.c_str() + name.size() + 1) != file.bytes.end())
+						target.textures.push_back(texture);
+				}
+			};
+			if (from >= 0) take(src.sectorObjects[from].getFirst<CTextureDictionary>());
+			if (foreign) take(src.levelObjects.getFirst<CTextureDictionary>());
+		}
+
+		std::map<CKObject*, CKObject*> players;	// that several models share
+		CKObject* player(CKObject* original, CKSceneNode* node, CKObject* owner)
+		{
+			if (const auto it = players.find(original); it != players.end()) return it->second;
+			if (CKArAnimController* old = original->dyncast<CKArAnimController>()) {
+				CKArAnimController* controller = clone(old, to);
+				controller->acNode = node;
+				controller->acNext = owner;
+				return controller;
 			}
+			CKArAnimBlender* old = original->cast<CKArAnimBlender>();
+			CKArAnimBlender* blender = clone(old, to);
+			blender->abNode = node;
+			blender->abNext = owner;
+			for (size_t i = 0; i < blender->abInputs.size(); ++i) blender->abInputs[i] = player(old->abInputs[i].get(), node, blender);
+			return blender;
+		}
+
+		CKSceneNode* anchor(CSGAnchor* original, CSGBranch* parent)
+		{
+			CSGAnchor* copy = clone(original, to);
+			nodes[original] = copy;
+			copy->parent = parent;
+			copy->next = nullptr;
+			copy->cameraBeacon = nullptr;	// the thing sets it
+			return copy;
 		}
 
 		CSGBranch* node(CKSceneNode* original, CSGBranch* parent)
@@ -324,14 +521,20 @@ namespace {
 			copy->next = nullptr;
 			copy->child = nullptr;
 			if (CNode* old = original->dyncast<CNode>()) models(old, copy->cast<CNode>());
+			effectTexture(original);
 			if (CAnimatedNode* moved = copy->dyncast<CAnimatedNode>()) {
-				CKArAnimController* controller = clone(moved->ogBlender->cast<CKArAnimController>(), to);
-				controller->acNode = moved;
-				moved->ogBlender = controller;
+				moved->ogBlender = player(moved->ogBlender.get(), moved, nullptr);
+				CKSceneNode* oldPart = moved->branchs.get();	// what hangs on the bones
+				moved->branchs = nullptr;
+				for (CKSceneNode* last = nullptr; oldPart; oldPart = oldPart->next.get()) {
+					CKSceneNode* part = node(oldPart, copy);
+					(last ? last->next : moved->branchs) = part;
+					last = part;
+				}
 			}
 			CKSceneNode* lastChild = nullptr;
 			for (CKSceneNode* child = branch->child.get(); child; child = child->next.get()) {
-				CKSceneNode* newChild = node(child, copy);
+				CKSceneNode* newChild = child->isSubclassOf<CSGAnchor>() ? anchor(child->cast<CSGAnchor>(), copy) : node(child, copy);
 				(lastChild ? lastChild->next : copy->child) = newChild;
 				lastChild = newChild;
 			}
@@ -351,18 +554,133 @@ namespace {
 			return copy;
 		}
 
+		// Fog or glow in the common part of the level, where the game has them too: a shared part cannot say in which sector something is.
+		// This changes the numbers of fogs, glows, particle models and materials in all sectors. No raw bytes link to those, see facts/light-puzzles-how.md
+		CKSceneNode* effect(CNode* original)
+		{
+			CSGBranch* root = nullptr;
+			CKSceneNode* oldRoot = original->parent.get();
+			for (CKObject* object : kenv.levelObjects.getClassType(oldRoot->getClassFullID()).objects)
+				if (!root && shortOriginal(kenv, object) == shortOriginal(src, oldRoot)) root = object->dyncast<CSGBranch>();
+			if (!root || !root->child) return nullptr;
+			CNode* copy = clone(original, -1);
+			nodes[original] = copy;
+			copy->child = nullptr;
+			copy->parent = root;
+			copy->next = root->child->next;
+			root->child->next = copy;
+			copy->geometry = nullptr;
+			CKAnyGeometry* last = nullptr;
+			for (CKAnyGeometry* geo = original->geometry.get(); geo; geo = geo->nextGeo.get()) {
+				CKAnyGeometry* newGeo = clone(geo, -1);
+				CMaterial* material = clone(geo->material.get(), -1);
+				material->geometry = newGeo;
+				newGeo->material = material;
+				newGeo->nextGeo = nullptr;
+				newGeo->lightSet = static_cast<CLightSet*>(lights(geo->lightSet.get()));
+				newGeo->duplicateGeo = nullptr;
+				(last ? last->nextGeo : copy->geometry) = newGeo;
+				last = newGeo;
+			}
+			effectTexture(original);
+			return copy;
+		}
+
+		// The box of a breakable thing and the ball of a character hang in the common part too. The game puts them below the model when the level starts
+		template <class T> T* box(T* original)
+		{
+			CSGBranch* root = nullptr;
+			CKSceneNode* oldRoot = original->parent.get();
+			if (!oldRoot) return nullptr;
+			for (CKObject* object : kenv.levelObjects.getClassType(oldRoot->getClassFullID()).objects)
+				if (!root && shortOriginal(kenv, object) == shortOriginal(src, oldRoot)) root = object->dyncast<CSGBranch>();
+			if (!root || !root->child) return nullptr;
+			T* copy = clone(original, -1);
+			copy->parent = root;
+			copy->next = root->child->next;
+			root->child->next = copy;
+			return copy;
+		}
+
+		// Fogs and glows know their texture by its name
+		void effectTexture(CKSceneNode* original)
+		{
+			std::string name;
+			if (CFogBoxNodeFx* fog = original->dyncast<CFogBoxNodeFx>()) name = fog->fogUnk02;
+			if (CGlowNodeFx* glow = original->dyncast<CGlowNodeFx>()) name = glow->cgnfUnk4;
+			CTextureDictionary *from = src.levelObjects.getFirst<CTextureDictionary>(), *here = kenv.levelObjects.getFirst<CTextureDictionary>();
+			if (foreign && from && here && !name.empty() && here->piDict.findTexture(name) == (size_t)-1)
+				for (auto& texture : from->piDict.textures)
+					if (texture.texture.name == name) {
+						here->piDict.textures.push_back(texture);
+						break;
+					}
+		}
+
+		// The pictures over the whole screen know their texture by its name, somewhere in their raw bytes
+		CKObject* screenEffect(CKObject* original)
+		{
+			CKObject* copy = original ? shared(original) : nullptr;
+			CKUnknown* raw = dynamic_cast<CKUnknown*>(copy);
+			CTextureDictionary *from = src.levelObjects.getFirst<CTextureDictionary>(), *here = kenv.levelObjects.getFirst<CTextureDictionary>();
+			if (foreign && raw && from && here)
+				for (auto& texture : from->piDict.textures) {
+					const std::string& name = texture.texture.name;
+					if (name.size() > 3 && here->piDict.findTexture(name) == (size_t)-1 && std::search(raw->mem.begin(), raw->mem.end(), name.begin(), name.end()) != raw->mem.end()) here->piDict.textures.push_back(texture);
+				}
+			return copy;
+		}
+
 		// Things the level file has: they do not belong to a sector
 		CKObject* shared(CKObject* original)
 		{
 			if (CKUnknown* old = dynamic_cast<CKUnknown*>(original)) {
+				knowType(original->getClassFullID());
 				CKUnknown* copy = static_cast<CKUnknown*>(kenv.createObject(original->getClassFullID(), -1));
+				made.push_back(copy);
 				copy->mem = old->mem;
-				giveName(kenv, copy, shortOriginal(kenv, original));
+				giveName(kenv, copy, shortOriginal(src, original));
 				return copy;
 			}
+			knowType(original->getClassFullID());
 			CKObject* copy = kenv.cloneObject<CKObject>(original, -1);
-			giveName(kenv, copy, shortOriginal(kenv, original));
+			made.push_back(copy);
+			if (GameOG::CKArQuake* shake = foreign ? copy->dyncast<GameOG::CKArQuake>() : nullptr; shake && shake->quake) {	// one that this level has
+				auto& all = kenv.levelObjects.getClassType(shake->quake->getClassFullID()).objects;
+				shake->quake = all.empty() ? nullptr : all[0];
+			}
+			giveName(kenv, copy, shortOriginal(src, original));
 			return copy;
+		}
+
+		// Settings of an effect, for a thing of another level: the effects have other numbers there. The new settings show none
+		CKObject* noEffect(CKObject* original)
+		{
+			if (!foreign || !original) return original;
+			CKObject* copy = shared(original);
+			CKUnknown* raw = dynamic_cast<CKUnknown*>(copy);
+			const uint32_t type = copy->getClassFullID();
+			if (raw && type == (12 | 131 << 6) && raw->mem.size() == 10) raw->mem[4] = 0xFF;	// particles. A gate of the game has this too
+			if (raw && type == (12 | 120 << 6) && raw->mem.size() == 4) std::fill(raw->mem.begin(), raw->mem.end(), 0xFF);	// flying pieces: an empty link
+			return copy;
+		}
+
+		// What a character says: nothing
+		CKObject* noTalk(CKObject* original)
+		{
+			CKObject* copy = shared(original);
+			if (CKUnknown* raw = dynamic_cast<CKUnknown*>(copy)) std::fill(raw->mem.begin() + 4, raw->mem.end(), 0xFF);
+			return copy;
+		}
+
+		// The lights that shine on a model: the ones with the same name, or the normal ones of the level
+		CKObject* lights(CKObject* original)
+		{
+			if (!foreign || !original) return original;
+			auto& all = kenv.levelObjects.getClassType(original->getClassFullID()).objects;
+			for (CKObject* here : all)
+				if (shortOriginal(kenv, here) == shortOriginal(src, original)) return here;
+			return all.empty() ? nullptr : all[0];
 		}
 
 		void models(CNode* old, CNode* copy)
@@ -375,6 +693,7 @@ namespace {
 				material->geometry = newGeo;
 				newGeo->material = material;
 				newGeo->nextGeo = nullptr;
+				newGeo->lightSet = static_cast<CLightSet*>(lights(geo->lightSet.get()));
 				newGeo->clump = lender(geo)->clump;	// a borrowed model becomes its own: the lender is in another sector
 				newGeo->duplicateGeo = nullptr;
 				(lastGeo ? lastGeo->nextGeo : copy->geometry) = newGeo;
@@ -408,6 +727,7 @@ namespace {
 			CAnimationDictionary* copy = clone(original, to);
 			copy->arSector = to + 1;
 			auto& packs = kenv.levelObjects.getFirst<CAnimationManager>()->arSectors;
+			auto& oldPacks = src.levelObjects.getFirst<CAnimationManager>()->arSectors;
 			auto bytes = [&](CSectorAnimation::Animation& anim) {
 				BytesFile file;
 				anim.rwAnim.serialize(&file);
@@ -419,8 +739,8 @@ namespace {
 			if (known.empty())
 				for (size_t i = 0; i < target.size(); ++i) known.insert({ bytes(target[i]), (uint32_t)i });
 			for (uint32_t& index : copy->animIndices) {
-				if (index == 0xFFFFFFFF || (index >> 24) == 0 || (int)(index >> 24) == to + 1) continue;	// empty, shared or already there
-				auto& anim = packs.at(index >> 24)->anims.at(index & 0xFFFFFF);
+				if (index == 0xFFFFFFFF || (!foreign && ((index >> 24) == 0 || (int)(index >> 24) == to + 1))) continue;	// empty, shared or already there
+				auto& anim = oldPacks.at(index >> 24)->anims.at(index & 0xFFFFFF);
 				const auto [it, added] = known.insert({ bytes(anim), (uint32_t)target.size() });
 				if (added) target.push_back(anim);
 				index = (uint32_t)(to + 1) << 24 | it->second;
@@ -432,16 +752,27 @@ namespace {
 		// The recording itself. Shared ones can be used from everywhere
 		CKObject* recording(CKObject* wave)
 		{
-			if (from == to || !wave || kenv.getObjectSector(wave) == -1) return wave;
-			auto* source = kenv.sectorObjects[kenv.getObjectSector(wave)].getFirst<CKSoundDictionary>();
+			if (!wave || (!foreign && (from == to || kenv.getObjectSector(wave) == -1))) return wave;
+			const int place = src.getObjectSector(wave);
+			if (place < -1) return wave;
+			auto* source = src.getObjectList(place).getFirst<CKSoundDictionary>();
 			auto* target = kenv.sectorObjects[to].getFirst<CKSoundDictionary>();
-			for (auto& sound : target->sounds)	// copied before
-				if (sound.waveObj && !strcmp(kenv.getObjectName(sound.waveObj.get()), kenv.getObjectName(wave))) return sound.waveObj.get();
+			if (!source) return nullptr;
+			auto known = [&](CKSoundDictionary* sounds) -> CKObject* {	// shared, or copied before
+				if (sounds)
+					for (auto& sound : sounds->sounds)
+						if (sound.waveObj && !strcmp(kenv.getObjectName(sound.waveObj.get()), src.getObjectName(wave))) return sound.waveObj.get();
+				return nullptr;
+			};
+			if (CKObject* same = known(target)) return same;
+			if (CKObject* same = foreign ? known(kenv.levelObjects.getFirst<CKSoundDictionary>()) : nullptr) return same;
 			for (size_t i = 0; i < source->sounds.size(); ++i)
 				if (source->sounds[i].waveObj.get() == wave) {
+					knowType(wave->getClassFullID());
 					CKObject* copy = kenv.createObject(wave->getClassFullID(), to);
+					made.push_back(copy);
 					static_cast<CKUnknown*>(copy)->mem = static_cast<CKUnknown*>(wave)->mem;
-					giveName(kenv, copy, kenv.getObjectName(wave));
+					giveName(kenv, copy, src.getObjectName(wave));
 					if (target->rwSoundDict.info.bytes.size() == 0) target->rwSoundDict.info = source->rwSoundDict.info;
 					target->sounds.push_back(source->sounds[i]);
 					target->sounds.back().waveObj = copy;
@@ -465,7 +796,41 @@ namespace {
 			}
 			return copy;
 		}
+
+		// Links that would still lead to the other level. There must be none
+		std::vector<CKObject*> strangers()
+		{
+			std::vector<CKObject*> list;
+			if (!foreign) return list;
+			kenv.prepareSavingMap();
+			kenv.missingRefs = &list;
+			for (CKObject* object : made) {
+				BytesFile file;
+				object->serialize(&kenv, &file);
+			}
+			kenv.missingRefs = nullptr;
+			kenv.saveMap.clear();
+			kenv.saveUuidMap.clear();
+			return list;
+		}
 	};
+
+	int sectorOf(const KEnvironment& kenv, CKSceneNode* node)	// index of the sector file, or -1
+	{
+		while (node && !node->isSubclassOf<CSGSectorRoot>()) node = node->parent.get();
+		for (int s = 0; node && s < (int)kenv.numSectors; ++s)
+			if (kenv.sectorObjects[s].getFirst<CSGSectorRoot>() == node) return s;
+		return -1;
+	}
+
+	// All mechanisms of a level are in one group. Its number is the same in all levels
+	CKGroup* groupLike(CKGroup* original, CKGroup* group)
+	{
+		if (group->getClassFullID() == original->getClassFullID()) return group;
+		for (CKGroup* child = group->childGroup.get(); child; child = child->nextGroup.get())
+			if (CKGroup* found = groupLike(original, child)) return found;
+		return nullptr;
+	}
 
 	// Slot names with their words, from Events_Arthur.json
 	const nlohmann::json* propertiesOf(EditorInterface& ui, CKObject* object)
@@ -547,31 +912,123 @@ namespace {
 		return group;
 	}
 
-	// Heroes and the bar notice each other through these pairs, always one for the way there with one more below it
-	void copyCollisions(KEnvironment& kenv, CKHkArBar* original, CKHkArBar* bar, CKObject* oldSphere, CKBoundingSphere* sphere)
+	void commonTextures(Copier& copier, CNode* node);
+
+	// What all locked gates of a level share. Most levels have none
+	CKArFightDoorCpnt* gatesOfLevel(Copier& copier, CKArFightDoorCpnt* original)
+	{
+		KEnvironment& kenv = copier.kenv;
+		if (CKArFightDoorCpnt* here = kenv.levelObjects.getFirst<CKArFightDoorCpnt>()) return here;
+		CKGrpArMeca* group = kenv.levelObjects.getFirst<CKGrpArMeca>();
+		if (!group) return nullptr;
+		CKArFightDoorCpnt* cpnt = copier.clone(original, -1, false);
+		giveName(kenv, cpnt, "new_locked_gates");
+		for (size_t i = 0; i < cpnt->gateEffects.size(); ++i) {
+			cpnt->gateEffects[i] = copier.effect(original->gateEffects[i]->cast<CNode>());
+			commonTextures(copier, original->gateEffects[i]->cast<CNode>());
+		}
+		cpnt->gateShake = copier.shared(original->gateShake.get());
+		group->mecaCpnts.emplace_back(cpnt);
+		return cpnt;
+	}
+
+	bool drawsRays(CKArLightCpnt* cpnt)
+	{
+		return cpnt && cpnt->lightGlow && cpnt->lightGlow->isSubclassOf<CGlowNodeFx>()
+			&& std::all_of(cpnt->lightFogs.begin(), cpnt->lightFogs.end(), [](auto& fog) { return fog && fog->template isSubclassOf<CFogBoxNodeFx>(); });
+	}
+
+	// What all light things of a level share. Most levels have none
+	CKArLightCpnt* lightsOfLevel(Copier& copier, CKArLightCpnt* original)
+	{
+		KEnvironment& kenv = copier.kenv;
+		if (CKArLightCpnt* here = kenv.levelObjects.getFirst<CKArLightCpnt>()) return here;
+		CKGrpArMeca* group = kenv.levelObjects.getFirst<CKGrpArMeca>();
+		if (!group) return nullptr;
+		CKArLightCpnt* cpnt = copier.clone(original, -1, false);
+		giveName(kenv, cpnt, "new_lights");
+		for (size_t i = 0; i < cpnt->lightFogs.size(); ++i) cpnt->lightFogs[i] = copier.effect(original->lightFogs[i]->cast<CNode>());
+		cpnt->lightGlow = copier.effect(original->lightGlow->cast<CNode>());
+		group->mecaCpnts.emplace_back(cpnt);
+		return cpnt;
+	}
+
+	// Shots only hit what is in a list of targets: breakable things with their box, small enemies with their first three
+	// hit shapes, brutes with four. Every one in the game has exactly one list. See facts/projectile-targets.md
+	bool giveTarget(KEnvironment& kenv, CKObject* thing)
 	{
 		CKSrvCollision* service = kenv.levelObjects.getFirst<CKSrvCollision>();
+		if (!service) return false;
+		std::vector<CKObject*> shapes;
+		if (CKHkCrumblyZone* breakable = thing->dyncast<CKHkCrumblyZone>()) {
+			if (CKObject* box = boundTo(breakable->ckhczUnk4)) shapes.push_back(box);
+		}
+		else if (CKHkArSoldier* soldier = thing->dyncast<CKHkArSoldier>())
+			for (size_t i = 0; i < soldier->shapes.size() && i < (soldier->kind == 2 ? 4u : 3u); ++i)
+				if (CKObject* shape = soldier->shapes[i].get()) shapes.push_back(shape);
+		if (shapes.empty()) return false;
+		for (auto& list : service->projectileTargets)
+			for (auto& ref : list)
+				if (ref.get() == shapes[0]) return false;	// it has one
+		auto& list = service->projectileTargets.emplace_back();
+		for (CKObject* shape : shapes) list.emplace_back(shape);
+		return true;
+	}
+
+	// Heroes and the thing notice each other through these pairs, always one for the way there with one more below it
+	void copyCollisions(Copier& copier, CKHook* original, CKHook* thing, const std::map<CKObject*, CKBoundingShape*>& shapes)
+	{
+		KEnvironment& kenv = copier.kenv;
+		CKSrvCollision* service = kenv.levelObjects.getFirst<CKSrvCollision>();
+		CKSrvCollision* source = copier.src.levelObjects.getFirst<CKSrvCollision>();
+		// Another level has the same heroes, but as other objects
+		auto here = [&](CKObject* object) -> CKObject* {
+			if (!copier.foreign || !object) return object;
+			for (CKObject* other : kenv.levelObjects.getClassType(object->getClassFullID()).objects)
+				if (shortOriginal(kenv, other) == shortOriginal(copier.src, object)) return other;
+			return nullptr;
+		};
 		std::map<int, int> added;
-		const int count = (int)service->collisionTests.size();
+		const int count = (int)source->collisionTests.size();
 		for (int i = 0; i < count; ++i) {
-			const CKSrvCollision::CollisionTest test = service->collisionTests[i];
-			if (test.shapeNode1.get() != oldSphere && test.shapeNode2.get() != oldSphere) continue;
+			const CKSrvCollision::CollisionTest test = source->collisionTests[i];
+			if (!shapes.count(test.shapeNode1.get()) && !shapes.count(test.shapeNode2.get())) continue;
+			if (test.aa[2] != 0xFFFF && copier.foreign && !added.count(test.aa[2])) continue;
+			bool known = true;
 			auto handler = [&](uint16_t number) -> CKObject* {
-				CKObject* object = number == 0xFFFF ? nullptr : service->collidingLifes.at(number).get();
-				return object == original ? bar : object;
+				CKObject* object = number == 0xFFFF ? nullptr : source->collidingLifes.at(number).get();
+				CKObject* same = object == original ? thing : here(object);
+				if (object && !same) known = false;
+				return same;
 			};
-			auto shape = [&](const kobjref<CKObject>& ref) { return ref.get() == oldSphere ? (CKBoundingShape*)sphere : ref->cast<CKBoundingShape>(); };
-			const int index = service->addCollision(handler(test.lifeIndex1), shape(test.shapeNode1), handler(test.lifeIndex2), shape(test.shapeNode2));
+			auto shape = [&](const kobjref<CKObject>& ref) {
+				const auto own = shapes.find(ref.get());
+				CKObject* same = own != shapes.end() ? nullptr : here(ref.get());
+				CKBoundingShape* result = own != shapes.end() ? own->second : same ? same->dyncast<CKBoundingShape>() : nullptr;
+				if (!result) known = false;
+				return result;
+			};
+			CKObject *handler1 = handler(test.lifeIndex1), *handler2 = handler(test.lifeIndex2);
+			CKBoundingShape *shape1 = shape(test.shapeNode1), *shape2 = shape(test.shapeNode2);
+			if (!known) continue;	// this level does not have that hero
+			const int index = service->addCollision(handler1, shape1, handler2, shape2);
 			service->collisionTests[index].priority = test.priority;
 			added[i] = index;
 			if (test.aa[2] != 0xFFFF && added.count(test.aa[2])) service->setParent(index, added.at(test.aa[2]));
 		}
+		giveTarget(kenv, thing);
+	}
+
+	void copyCollisions(Copier& copier, CKHook* original, CKHook* thing, CKObject* oldSphere, CKBoundingShape* sphere)
+	{
+		copyCollisions(copier, original, thing, { { oldSphere, sphere } });
 	}
 
 	void removeCollisions(KEnvironment& kenv, const std::set<CKObject*>& parts)
 	{
 		CKSrvCollision* service = kenv.levelObjects.getFirst<CKSrvCollision>();
 		if (!service) return;
+		std::erase_if(service->projectileTargets, [&](auto& list) { return std::any_of(list.begin(), list.end(), [&](auto& ref) { return parts.count(ref.get()) != 0; }); });
 		auto& tests = service->collisionTests;
 		std::vector<uint16_t> number(tests.size(), 0xFFFF);
 		uint16_t kept = 0;
@@ -614,17 +1071,41 @@ int arthuritis::sectorForNewThings(const KEnvironment& kenv)
 	return kenv.version == KEnvironment::KVERSION_ARTHUR && kenv.levelLoaded ? (int)kenv.numSectors : 0;
 }
 
-std::string arthuritis::whyNotCopied(EditorInterface& ui, CKHook* hook)
+std::string arthuritis::whyNotCopied(KEnvironment& kenv, CKHook* hook)
 {
 	CKSceneNode* node = hook->node.bound ? hook->node.get() : nullptr;
 	CKHkArBar* bar = hook->dyncast<CKHkArBar>();
-	if (!simpleNode(node, bar != nullptr)) return "special model";
+	CKArLight* light = lightOf(hook);
+	if (light && light->lightOwner) return "belongs to a mirror";
+	CKHkCrumblyZone* breakable = hook->dyncast<CKHkCrumblyZone>();
+	CKHkArFightDoor* gate = hook->dyncast<CKHkArFightDoor>();
+	CKHkArHeroCage* cage = hook->dyncast<CKHkArHeroCage>();
+	if (!simpleNode(node, bar || light || breakable || cage || hook->isSubclassOf<CKHkMovableCharacter>(), gate || cage, cage)) return "special model";
 	std::vector<CKSceneNode*> nodes = { node };
+	if (cage)
+		for (CKSceneNode* loose : cage->looseNodes()) {
+			if (!simpleNode(loose, true, true, true) || !loose->parent || !loose->parent->isSubclassOf<CSGSectorRoot>()) return "special mosquito";
+			nodes.push_back(loose);
+		}
+	if (gate) {
+		if (!gate->key() || !simpleNode(gate->key(), false, true) || isPartOf(gate->key(), node)) return "special key";
+		nodes.push_back(gate->key());
+	}
 	if (bar) {
 		for (CKSceneNode* loose : bar->looseNodes()) {
 			if (!simpleNode(loose, true) || !loose->parent || !loose->parent->isSubclassOf<CSGSectorRoot>()) return "special bar";
 			nodes.push_back(loose);
 		}
+	}
+	for (CKHook* part : withRays(hook))
+		if (CKHkArLightRay* ray = part->dyncast<CKHkArLightRay>())
+			for (CKSceneNode* loose : ray->looseNodes()) {
+				if (!simpleNode(loose, true)) return "special ray";
+				nodes.push_back(loose);
+			}
+	if (CKSceneNode* broken = breakable ? boundTo(breakable->ckhczUnk3) : nullptr) {
+		if (!simpleNode(broken, true) || (!isPartOf(broken, node) && !(broken->parent && broken->parent->isSubclassOf<CSGSectorRoot>()))) return "special broken model";
+		nodes.push_back(broken);
 	}
 	auto inside = [&](CKSceneNode* part) { return part && std::any_of(nodes.begin(), nodes.end(), [&](CKSceneNode* root) { return isPartOf(part, root); }); };
 	for (CGround* ground : groundsOf(hook))
@@ -645,7 +1126,7 @@ std::string arthuritis::whyNotCopied(EditorInterface& ui, CKHook* hook)
 		for (auto& ref : block->blockEffects)
 			if (!simpleEffect(boundTo(ref))) return "special effect";
 		// Some blocks of the game stand on another one from the beginning, as a part of it
-		for (CKObject* object : ui.kenv.levelObjects.getClassType<CKHkArPushStack>().objects)
+		for (CKObject* object : kenv.levelObjects.getClassType<CKHkArPushStack>().objects)
 			if (CKHkArPushStack* other = object->cast<CKHkArPushStack>(); other != block && other->node.bound && isPartOf(other->node.get(), node)) return "holds another block";
 		CKGrpArPushStack* group = block->blockGroup.get();
 		for (CAnimationDictionary* list : animsOf(group))
@@ -663,9 +1144,9 @@ std::string arthuritis::whyNotCopied(EditorInterface& ui, CKHook* hook)
 	else if (hook->isSubclassOf<CKHkPlatform>() || hook->isSubclassOf<CKHkArBridge>()) {
 		if (groundsOf(hook).empty()) return "special platform";
 		std::set<std::string> models;
-		modelsOf(ui.kenv, node, models);
+		modelsOf(kenv, node, models);
 		if (models.empty()) return "invisible";
-		for (auto& type : ui.kenv.levelObjects.categories[2].type)
+		for (auto& type : kenv.levelObjects.categories[2].type)
 			for (CKObject* object : type.objects)
 				if (CKHook* other = object->dyncast<CKHook>(); other && other != hook && other->node.bound && other->node.get() && isPartOf(other->node.get(), node)) return "carries something else";
 		if (CKHkArBridge* bridge = hook->dyncast<CKHkArBridge>()) {
@@ -674,6 +1155,90 @@ std::string arthuritis::whyNotCopied(EditorInterface& ui, CKHook* hook)
 			for (auto& part : bridge->bridgeParts) whole &= boundTo(part.ground) && inside(boundTo(part.model));
 			if (!whole) return "special bridge";
 		}
+	}
+	else if (light) {
+		if (!drawsRays(light->lightCpnt.get())) return "special light";
+		for (CKHook* part : withRays(hook))
+			if (CKHkArLightRay* ray = part->dyncast<CKHkArLightRay>()) {
+				if (!ray->node.bound || !inside(ray->node.get()) || !inside(boundTo(ray->raySecond)) || !spotsOf(ray).empty()) return "special ray";
+				for (CAnimationDictionary* list : animsOf(ray))
+					if (!list) return "special animations";
+			}
+		if (CKHkArReceptacle* receptacle = hook->dyncast<CKHkArReceptacle>()) {
+			if (!light->lightTarget || !inside(boundTo(receptacle->receptacleEffect))) return "special receptacle";
+			if (std::abs(light->lightTarget->csghsUnk2[0]) + std::abs(light->lightTarget->csghsUnk2[2]) > 0.5f) return "belongs to the treasure";	// not a thing, but a part of the big puzzle of level 13
+			for (auto& ring : receptacle->receptacleRings)
+				if (!inside(boundTo(ring.node))) return "special receptacle";
+		}
+		if (CKHkArFixedMirror* mirror = hook->dyncast<CKHkArFixedMirror>())
+			if (!light->lightTarget || !light->lightExit || withRays(hook).size() != 3 || !inside(boundTo(mirror->mirrorNodes[0])) || !inside(boundTo(mirror->mirrorNodes[1]))) return "special mirror";
+		if (CKHkArTurningMirror* mirror = hook->dyncast<CKHkArTurningMirror>()) {
+			if (!light->lightTarget || !light->lightExit || withRays(hook).size() != 2 || !inside(boundTo(mirror->turnGlow))) return "special mirror";
+			for (auto& ref : mirror->turnNodes)
+				if (!inside(boundTo(ref))) return "special mirror";
+			for (auto& ref : mirror->turnEffects)
+				if (!ref) return "special effect";
+			for (CAnimationDictionary* list : animsOf(mirror))
+				if (!list) return "special animations";
+		}
+		if (!hook->isSubclassOf<CKHkArLightRay>() && (!sphereOf(hook) || !sphereOf(hook)->isSubclassOf<CKBoundingSphere>())) return "special light";
+	}
+	else if (breakable) {
+		std::set<std::string> models;
+		modelsOf(kenv, node, models);
+		if (models.empty()) return "invisible";
+		if (boundTo(breakable->ckhczUnk2) != node || !sphereOf(hook) || !sphereOf(hook)->isSubclassOf<CKOBB>() || !sphereOf(hook)->cast<CKOBB>()->parent || !breakable->ckhczUnk28 || !breakable->ogProjectileAcc) return "special breakable thing";
+		if (boundTo(breakable->ckhczUnk6) || boundTo(breakable->ckhczUnk7)) return "special effect";
+		if (CKObject* list = boundTo(breakable->ckhczUnk37); list && !list->isSubclassOf<CAnimationDictionary>()) return "special animations";
+		if (!breakable->ogHotSpots.empty()) return "special place for the hero";
+		if (boundTo(breakable->ckhczUnk20) || !breakable->ckhczGroundList2.empty()) return "special ground";
+		for (auto& type : kenv.levelObjects.categories[2].type)
+			for (CKObject* object : type.objects)
+				if (CKHook* other = object->dyncast<CKHook>(); other && other != hook && other->node.bound && other->node.get() && isPartOf(other->node.get(), node)) return "carries something else";
+	}
+	else if (CKHkDynamicObject* moving = hook->dyncast<CKHkDynamicObject>()) {
+		std::set<std::string> models;
+		modelsOf(kenv, node, models);
+		if (models.empty()) return "invisible";
+		if (CKObject* ground = boundTo(moving->arUnkRef); ground && !ground->isSubclassOf<CDynamicGround>()) return "special ground";
+		if (hook->life) return "special moving object";
+	}
+	else if (CKHkMovableCharacter* character = hook->dyncast<CKHkMovableCharacter>()) {
+		std::set<std::string> models;
+		modelsOf(kenv, node, models);
+		if (models.empty()) return "invisible";
+		if (character->ogUnk1 == 2 || character->ogObj1) return "follows a path";
+		CKBoundingSphere* sphere = character->ckhmcUnk27.get();
+		CKUnknown* talk = dynamic_cast<CKUnknown*>(character->ogObj3.get());
+		if (!sphere || !sphere->parent || !character->ckhmcUnk28 || !character->ogObj2 || !talk || talk->mem.size() < 4 || !character->ogNodes.empty()) return "special character";
+		for (auto& type : kenv.levelObjects.categories[2].type)
+			for (CKObject* object : type.objects)
+				if (CKHook* other = object->dyncast<CKHook>(); other && other != hook && other->node.bound && other->node.get() && isPartOf(other->node.get(), node)) return "carries something else";
+	}
+	else if (gate) {
+		if (gate->gateWings.size() != 1 || boundTo(gate->gateWings[0]) != node || groundsOf(hook).size() != 1) return "special gate";	// with more wings it is a whole room
+		for (auto& ref : gate->gateNodes)
+			if (!inside(boundTo(ref))) return "special gate";
+		for (auto& ref : gate->gateHeroAnims)
+			if (!boundTo(ref)) return "special animations";
+		for (auto& ref : gate->gateSounds)
+			if (!boundTo(ref)) return "special sounds";
+		for (auto& look : gate->gateLooks)
+			if (!look.camera || !look.camera->node.bound || !inside(look.camera->node.get())) return "special camera";
+		if (!gate->gateCpnt || !gate->gateRumble || !gate->gateUnk2 || !dynamic_cast<CKUnknown*>(gate->gateTalk.get())) return "special gate";
+	}
+	else if (cage) {
+		if (nodes.size() != 2 || groundsOf(hook).size() != 3 || !soundsOf(hook)) return "special cage";
+		for (auto& ref : cage->cageNodes)
+			if (!inside(boundTo(ref))) return "special cage";
+		for (auto& ref : cage->cageParticles)
+			if (!inside(boundTo(ref))) return "special cage";
+		for (CAnimationDictionary* list : animsOf(cage))
+			if (!list) return "special animations";
+		for (auto& ref : cage->cageShadows)
+			if (!ref) return "special cage";
+		if (!cage->cageShake || !dynamic_cast<CKUnknown*>(cage->cageTalk.get()) || !cage->cageUnk1 || !cage->cageBall || !cage->cageBall->isSubclassOf<CKBoundingSphere>()) return "special cage";
+		if (!cage->cageCamera || !cage->cageCamera->node.bound || !inside(cage->cageCamera->node.get())) return "special camera";
 	}
 	else return "unknown type";
 	for (CSGHotSpot* spot : spotsOf(hook))
@@ -690,35 +1255,57 @@ std::string arthuritis::whyNotCopied(EditorInterface& ui, CKHook* hook)
 	return "";
 }
 
-std::vector<CKHook*> arthuritis::thingsToCopy(EditorInterface& ui)
+std::string arthuritis::lookOf(const KEnvironment& kenv, CKHook* hook)
+{
+	CNode* node = hook->node->dyncast<CNode>();
+	std::string key = std::to_string(hook->getClassFullID());
+	if (CKHkArLedge* ledge = hook->dyncast<CKHkArLedge>()) {
+		node = ledge->ledgeModel->dyncast<CNode>();
+		for (int i = 0; i < 4; ++i) key += fmt::format("|{}", ledge->ledgeNumbers[i]);
+	}
+	if (CKHkArBar* bar = hook->dyncast<CKHkArBar>())
+		for (float number : bar->barNumbers) key += fmt::format("|{}", number);
+	if (!node) return "";
+	std::set<std::string> models;	// their order is not always the same
+	if (hook->isSubclassOf<CKHkPlatform>() || hook->isSubclassOf<CKHkArTurningMirror>() || hook->isSubclassOf<CKHkCrumblyZone>() || hook->isSubclassOf<CKHkDynamicObject>() || hook->isSubclassOf<CKHkMovableCharacter>()) modelsOf(kenv, node, models);
+	if (CKHkMovableCharacter* character = hook->dyncast<CKHkMovableCharacter>()) key += fmt::format("|{}", (int)character->ogUnk1);	// stands, walks or flies
+	if (CKHkArBridge* bridge = hook->dyncast<CKHkArBridge>()) key += fmt::format("|{}", bridge->bridgeDrawers.size());
+	for (CKAnyGeometry* geo = node->geometry.get(); geo; geo = geo->nextGeo.get()) models.insert(shortOriginal(kenv, geo));
+	if (CKHkArBar* bar = hook->dyncast<CKHkArBar>())
+		for (CKAnyGeometry* geo = bar->barWeight->cast<CNode>()->geometry.get(); geo; geo = geo->nextGeo.get()) models.insert(shortOriginal(kenv, geo));
+	if (hook->isSubclassOf<CKHkMovableCharacter>()) {	// some levels write the same names in small letters
+		std::set<std::string> small;
+		for (std::string model : models) {
+			std::transform(model.begin(), model.end(), model.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+			if (const size_t tex = model.find(" - tex"); tex != std::string::npos) model[tex + 3] = 'T';
+			small.insert(model);
+		}
+		models = std::move(small);
+	}
+	for (auto& model : models) key += "|" + model;
+	return key;
+}
+
+std::vector<CKHook*> arthuritis::thingsToCopy(KEnvironment& kenv, bool forOtherLevel)
 {
 	std::vector<CKHook*> list;
 	std::set<std::string> seen;
-	auto hooks = hooksOfGame(ui.kenv);
-	std::stable_partition(hooks.begin(), hooks.end(), [&](CKHook* hook) { return !isAdded(ui.kenv, hook); });
+	auto hooks = hooksOfGame(kenv);
+	std::stable_partition(hooks.begin(), hooks.end(), [&](CKHook* hook) { return !isAdded(kenv, hook); });
 	for (CKHook* hook : hooks) {
-		if (!whyNotCopied(ui, hook).empty()) continue;
-		// Same type and same model: one is enough
-		CNode* node = hook->node->dyncast<CNode>();
-		std::string key = std::to_string(hook->getClassFullID());
-		if (CKHkArLedge* ledge = hook->dyncast<CKHkArLedge>()) {
-			node = ledge->ledgeModel->dyncast<CNode>();
-			for (int i = 0; i < 4; ++i) key += fmt::format("|{}", ledge->ledgeNumbers[i]);
-		}
-		if (CKHkArBar* bar = hook->dyncast<CKHkArBar>())
-			for (float number : bar->barNumbers) key += fmt::format("|{}", number);
-		if (!node) continue;
-		std::set<std::string> models;	// their order is not always the same
-		if (hook->isSubclassOf<CKHkPlatform>()) modelsOf(ui.kenv, node, models);
-		if (CKHkArBridge* bridge = hook->dyncast<CKHkArBridge>()) key += fmt::format("|{}", bridge->bridgeDrawers.size());
-		for (CKAnyGeometry* geo = node->geometry.get(); geo; geo = geo->nextGeo.get()) models.insert(shortOriginal(ui.kenv, geo));
-		if (CKHkArBar* bar = hook->dyncast<CKHkArBar>())
-			for (CKAnyGeometry* geo = bar->barWeight->cast<CNode>()->geometry.get(); geo; geo = geo->nextGeo.get()) models.insert(shortOriginal(ui.kenv, geo));
-		for (auto& model : models) key += "|" + model;
+		if (!whyNotCopied(kenv, hook).empty() || (forOtherLevel && !canComeFromOtherLevels(hook))) continue;
+		const std::string key = lookOf(kenv, hook);	// same type and same model: one is enough
+		if (key.empty()) continue;
 		if (seen.insert(key).second) list.push_back(hook);
 	}
 	std::stable_partition(list.begin(), list.end(), [](CKHook* hook) { return hook->isSubclassOf<CKHkPressionStone>(); });
 	return list;
+}
+
+// Blocks and bars also need groups, animations and collisions of the heroes. That works only inside a level so far
+bool arthuritis::canComeFromOtherLevels(CKHook* hook)
+{
+	return !hook->isSubclassOf<CKHkArPushStack>() && !hook->isSubclassOf<CKHkArBar>();
 }
 
 bool arthuritis::isAdded(const KEnvironment& kenv, CKObject* object)
@@ -727,20 +1314,23 @@ bool arthuritis::isAdded(const KEnvironment& kenv, CKObject* object)
 	return !strncmp(name, "new_", 4) || !strncmp(name, "test_", 5);
 }
 
-CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vector3& place)
+CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vector3& place, KEnvironment* source)
 {
 	auto& kenv = ui.kenv;
 	const int to = sectorForNewThings(kenv) - 1;
-	if (to < 0 || !whyNotCopied(ui, original).empty())
+	auto& src = source ? *source : kenv;
+	const bool foreign = &src != &kenv;
+	if (to < 0 || !whyNotCopied(src, original).empty() || (foreign && !canComeFromOtherLevels(original)))
 		return nullptr;
-	CKGroup* group = groupOf(original, kenv.levelObjects.getFirst<CKGroupRoot>());
+	CKGroup* group = groupOf(original, src.levelObjects.getFirst<CKGroupRoot>());
+	if (group && foreign) group = groupLike(group, kenv.levelObjects.getFirst<CKGroupRoot>());
 	auto& sector = kenv.sectorObjects[to];
 	CSGSectorRoot* root = sector.getFirst<CSGSectorRoot>();
 	if (!group || !root || !root->child || !sector.getFirst<CKMeshKluster>() || !sector.getFirst<CTextureDictionary>() || !sector.getFirst<CKSoundDictionary>())
 		return nullptr;
 
 	CKSceneNode* oldNode = original->node.get();
-	Copier copier{ ui, kenv, ui.sectorOfNode(oldNode) - 1, to };
+	Copier copier{ ui, kenv, src, sectorOf(src, oldNode), to };
 	const Matrix before = oldNode->getGlobalMatrix();
 	CKSceneNode* node = copier.loose(oldNode, root);
 
@@ -756,7 +1346,108 @@ CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vecto
 		return copy;
 	};
 	std::string name;
-	if (CKHkPressionStone* old = original->dyncast<CKHkPressionStone>()) {
+	CKArLightCpnt* lights = nullptr;
+	if (CKArLight* light = lightOf(original)) {
+		lights = lightsOfLevel(copier, light->lightCpnt.get());
+		if (!drawsRays(lights)) return nullptr;
+	}
+	auto startLight = [&](CKArLight* light, CKArLight* old) {
+		light->lightCpnt = lights;
+		light->lightTarget = old->lightTarget ? copier.spot(old->lightTarget.get()) : nullptr;
+		light->lightExit = old->lightExit ? copier.spot(old->lightExit.get()) : nullptr;
+		light->lightOwner = nullptr;
+	};
+	auto startRay = [&](CKHkArLightRay* ray, CKHkArLightRay* old) {
+		startLight(ray, old);
+		for (size_t i = 0; i < ray->rayAnims.size(); ++i) ray->rayAnims[i] = copier.animations(old->rayAnims[i]->cast<CAnimationDictionary>());
+		CKSceneNode* second = old->raySecond.get();
+		ray->raySecond = copier.nodes.count(second) ? copier.nodes.at(second) : copier.loose(second, root);
+	};
+	auto newSphere = [&](CKHook* old, CKHook* thing) {
+		CKBoundingSphere* sphere = copier.clone(sphereOf(old)->cast<CKBoundingSphere>(), -1);
+		sphere->object = thing;
+		copyCollisions(copier, old, thing, sphereOf(old), sphere);
+		return sphere;
+	};
+	auto copyCamera = [&](CKHkArCameraBeacon* old, CKGroup* cameras, const char* start) {
+		CKHkArCameraBeacon* camera = copier.clone(old, -1, false);
+		EventClearer clearer;
+		camera->virtualReflectMembers(clearer, &kenv);
+		camera->x2Sector = to + 1;
+		camera->life = nullptr;
+		camera->next = nullptr;
+		camera->x2nextLife = nullptr;
+		camera->node = copier.nodes.at(old->node.get());
+		camera->node->cast<CSGAnchor>()->cameraBeacon = camera;
+		camera->beaconArea = copier.shared(old->beaconArea.get());
+		giveName(kenv, camera, freeName<CKHkArCameraBeacon>(kenv, start));
+		cameras->addHook(camera);
+		return camera;
+	};
+	if (CKHkArLightRay* old = original->dyncast<CKHkArLightRay>()) {
+		name = freeName<CKHkArLightRay>(kenv, "new_ray_");
+		CKHkArLightRay* ray = start(old);
+		startRay(ray, old);
+		ray->lightFlags = 1;
+		ray->rayStart = 3;	// shines from the beginning
+	}
+	else if (CKHkArReceptacle* old = original->dyncast<CKHkArReceptacle>()) {
+		name = freeName<CKHkArReceptacle>(kenv, "new_receptacle_");
+		CKHkArReceptacle* receptacle = start(old);
+		startLight(receptacle, old);
+		receptacle->receptacleEffect = copier.nodes.at(old->receptacleEffect.get());
+		for (size_t i = 0; i < receptacle->receptacleRings.size(); ++i) receptacle->receptacleRings[i].node = copier.nodes.at(old->receptacleRings[i].node.get());
+		receptacle->receptacleStart = 0;
+		receptacle->receptacleSphere = newSphere(old, receptacle);
+		if (CKSoundDictionaryID* sounds = soundsOf(old)) receptacle->receptacleSounds = copier.sounds(sounds);
+	}
+	else if (CKHkArFixedMirror* old = original->dyncast<CKHkArFixedMirror>()) {
+		name = freeName<CKHkArFixedMirror>(kenv, "new_mirror_");
+		CKHkArFixedMirror* mirror = start(old);
+		startLight(mirror, old);
+		for (int i = 0; i < 2; ++i) {
+			CKHkArLightRay* oldRay = old->mirrorRays[i].get();
+			CKHkArLightRay* ray = start(oldRay);
+			startRay(ray, oldRay);
+			ray->node = copier.nodes.at(oldRay->node.get());
+			ray->lightOwner = mirror;
+			mirror->mirrorRays[i] = ray;
+			mirror->mirrorNodes[i] = copier.nodes.at(old->mirrorNodes[i].get());
+			giveName(kenv, ray, fmt::format("{}_ray_{}", name, i + 1));
+			group->addHook(ray);
+		}
+		hook = mirror;
+		mirror->mirrorAngle = 90.0f;
+		mirror->mirrorAim = nullptr;	// like a real mirror
+		mirror->mirrorSphere = newSphere(old, mirror);
+		if (CKSoundDictionaryID* sounds = soundsOf(old)) mirror->mirrorSounds = copier.sounds(sounds);
+	}
+	else if (CKHkArTurningMirror* old = original->dyncast<CKHkArTurningMirror>()) {
+		name = freeName<CKHkArTurningMirror>(kenv, "new_turning_mirror_");
+		CKHkArLightRay* oldRay = old->turnRay.get();
+		CKHkArLightRay* ray = start(oldRay);
+		startRay(ray, oldRay);
+		ray->node = copier.nodes.at(oldRay->node.get());
+		giveName(kenv, ray, name + "_ray_1");
+		group->addHook(ray);
+		CKHkArTurningMirror* mirror = start(old);
+		startLight(mirror, old);
+		mirror->lightFlags &= ~CKArLight::IS_ON;
+		mirror->turnRay = ray;
+		ray->lightOwner = mirror;
+		for (size_t i = 0; i < mirror->turnNodes.size(); ++i) mirror->turnNodes[i] = copier.nodes.at(old->turnNodes[i].get());
+		for (size_t i = 0; i < mirror->turnSpots.size(); ++i) mirror->turnSpots[i] = copier.spot(old->turnSpots[i].get());
+		mirror->turnGlow = copier.nodes.at(old->turnGlow.get());
+		mirror->turnSphere = newSphere(old, mirror);
+		mirror->turnCamera = nullptr;	// one of the game has none either. The normal camera stays
+		mirror->turnSpeed = 80.0f;	// as most of the game
+		mirror->turnUpDown = 80.0f;
+		mirror->turnSides = 140.0f;
+		for (size_t i = 0; i < mirror->turnHeroAnims.size(); ++i) mirror->turnHeroAnims[i] = copier.animations(old->turnHeroAnims[i]->cast<CAnimationDictionary>());
+		for (auto& ref : mirror->turnEffects) ref = copier.noEffect(ref.get());
+		if (CKSoundDictionaryID* sounds = soundsOf(old)) mirror->turnSounds = copier.sounds(sounds);
+	}
+	else if (CKHkPressionStone* old = original->dyncast<CKHkPressionStone>()) {
 		name = freeName<CKHkPressionStone>(kenv, "new_plate_");
 		CKHkPressionStone* plate = start(old);
 		plate->ckhpsUnk6 = copier.nodes.at(old->ckhpsUnk6.get())->cast<CNode>();
@@ -770,6 +1461,7 @@ CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vecto
 		ledge->ledgeModel = copier.nodes.at(old->ledgeModel.get());
 		ledge->ledgeGround = copier.ground(old->ledgeGround.get());
 		if (CKSoundDictionaryID* sounds = soundsOf(old)) ledge->ledgeSounds = copier.sounds(sounds);
+		for (auto& ref : ledge->ledgeEffects) ref = copier.noEffect(ref.get());
 	}
 	else if (CKHkArPushStack* old = original->dyncast<CKHkArPushStack>()) {
 		name = freeName<CKHkArPushStack>(kenv, "new_block_");
@@ -804,7 +1496,7 @@ CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vecto
 		for (size_t i = 0; i < spots.size(); ++i) bar->barSpots[i] = copier.spot(spots[i]);
 		bar->barCamera = nullptr;	// it looks at the old place
 		for (size_t i = 0; i < bar->barTalk.size(); ++i) bar->barTalk[i] = copier.shared(old->barTalk[i].get());
-		copyCollisions(kenv, old, bar, old->barSphere.get(), sphere);
+		copyCollisions(copier, old, bar, old->barSphere.get(), sphere);
 	}
 	else if (CKHkPlatform* old = original->dyncast<CKHkPlatform>()) {
 		name = freeName<CKHkPlatform>(kenv, "new_lift_");
@@ -832,6 +1524,103 @@ CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vecto
 		for (auto& way : bridge->bridgeWays) way = nullptr;	// they belong to the old place
 		bridge->bridgeWall = copier.ground(old->bridgeWall.get());
 	}
+	else if (CKHkCrumblyZone* old = original->dyncast<CKHkCrumblyZone>()) {
+		name = freeName<CKHkCrumblyZone>(kenv, "new_breakable_");
+		CKHkCrumblyZone* breakable = start(old);
+		if (CKSoundDictionaryID* sounds = soundsOf(old)) breakable->ckhczUnk0 = copier.sounds(sounds);
+		breakable->ckhczUnk2 = node->cast<CNode>();
+		if (CKSceneNode* broken = boundTo(old->ckhczUnk3))
+			breakable->ckhczUnk3 = (copier.nodes.count(broken) ? copier.nodes.at(broken) : copier.loose(broken, root))->cast<CNode>();
+		if (CGround* ground = boundTo(old->ckhczUnk1)) breakable->ckhczUnk1 = copier.ground(ground);
+		for (size_t i = 0; i < breakable->ckhczGroundList1.size(); ++i)
+			breakable->ckhczGroundList1[i] = copier.ground(old->ckhczGroundList1[i].get());
+		CKOBB* box = copier.box(boundTo(old->ckhczUnk4));
+		if (!box) return nullptr;
+		box->object = breakable;
+		breakable->ckhczUnk4 = box;
+		copyCollisions(copier, old, breakable, boundTo(old->ckhczUnk4), box);
+		breakable->ogProjectileAcc = copier.noEffect(old->ogProjectileAcc.get());
+		if (CKObject* list = boundTo(old->ckhczUnk37)) breakable->ckhczUnk37 = copier.animations(list->cast<CAnimationDictionary>());
+		breakable->ckhczUnk28 = kenv.levelObjects.getFirst<CKCrumblyZoneCpnt>();	// every level has one
+		breakable->ckhczUnk11 = 0xFFFF;	// the map for finding ways is the one of the old place
+		newBreakable(breakable);
+	}
+	else if (CKHkDynamicObject* old = original->dyncast<CKHkDynamicObject>()) {
+		name = freeName<CKHkDynamicObject>(kenv, "new_moving_");
+		CKHkDynamicObject* moving = start(old);
+		if (CKObject* ground = boundTo(old->arUnkRef)) moving->arUnkRef = copier.ground(ground->cast<CDynamicGround>());
+	}
+	else if (CKHkMovableCharacter* old = original->dyncast<CKHkMovableCharacter>()) {
+		name = freeName<CKHkMovableCharacter>(kenv, "new_character_");
+		CKHkMovableCharacter* character = start(old);
+		if (CKObject* list = boundTo(old->ckhmcUnk25)) character->ckhmcUnk25 = copier.animations(list->cast<CAnimationDictionary>());
+		if (CKSoundDictionaryID* sounds = soundsOf(old)) character->ckhmcUnk26 = copier.sounds(sounds);
+		CKBoundingSphere* sphere = copier.box(old->ckhmcUnk27.get());
+		if (!sphere) return nullptr;
+		sphere->object = character;
+		character->ckhmcUnk27 = sphere;
+		copyCollisions(copier, old, character, old->ckhmcUnk27.get(), sphere);
+		character->ckhmcUnk28 = copier.clone(old->ckhmcUnk28.get(), -1);
+		character->ogObj2 = copier.shared(old->ogObj2.get());
+		character->ogObj3 = copier.noTalk(old->ogObj3.get());
+		newCharacter(character);
+	}
+	else if (CKHkArFightDoor* old = original->dyncast<CKHkArFightDoor>()) {
+		name = freeName<CKHkArFightDoor>(kenv, "new_locked_gate_");
+		CKArFightDoorCpnt* cpnt = gatesOfLevel(copier, old->gateCpnt.get());
+		CKGroup* cameras = groupOf(old->gateLooks[0].camera.get(), src.levelObjects.getFirst<CKGroupRoot>());
+		if (cameras && foreign) cameras = groupLike(cameras, kenv.levelObjects.getFirst<CKGroupRoot>());
+		if (!cpnt || !cameras) return nullptr;
+		CKHkArFightDoor* gate = start(old);
+		copier.loose(old->key(), root);
+		for (size_t i = 0; i < gate->gateWings.size(); ++i) gate->gateWings[i] = copier.nodes.at(boundTo(old->gateWings[i]));
+		for (size_t i = 0; i < gate->gateWalls.size(); ++i) gate->gateWalls[i] = copier.ground(boundTo(old->gateWalls[i]));
+		for (size_t i = 0; i < gate->gateNodes.size(); ++i) gate->gateNodes[i] = copier.nodes.at(boundTo(old->gateNodes[i]));
+		for (size_t i = 0; i < gate->gateHeroAnims.size(); ++i) gate->gateHeroAnims[i] = copier.animations(boundTo(old->gateHeroAnims[i]));
+		for (size_t i = 0; i < gate->gateSounds.size(); ++i) gate->gateSounds[i] = copier.sounds(boundTo(old->gateSounds[i]));
+		for (size_t i = 0; i < gate->gateSpots.size(); ++i) gate->gateSpots[i] = copier.spot(old->gateSpots[i].get());
+		for (auto& way : gate->gateWays) way = nullptr;	// ways through the gate for enemies
+		gate->gateCpnt = cpnt;
+		gate->gateRumble = copier.shared(old->gateRumble.get());
+		gate->gateUnk2 = copier.shared(old->gateUnk2.get());
+		gate->gateTalk = copier.noTalk(old->gateTalk.get());
+		for (size_t i = 0; i < gate->gateLooks.size(); ++i) {
+			gate->gateLooks[i].camera = copyCamera(old->gateLooks[i].camera.get(), cameras, "new_gate_camera_");
+		}
+		// Like the gate of level 7. The one of level 2 belongs to the lesson with Pinpin
+		gate->x2UnkA = 0x200020C;
+		gate->gateStart1 = 0;
+		gate->gateStart2 = 1;
+	}
+	else if (CKHkArHeroCage* old = original->dyncast<CKHkArHeroCage>()) {
+		name = freeName<CKHkArHeroCage>(kenv, "new_cage_");
+		CKHkArCameraBeacon* oldCamera = old->cageCamera.get();
+		CKGroup* cameras = groupOf(oldCamera, src.levelObjects.getFirst<CKGroupRoot>());
+		if (cameras && foreign) cameras = groupLike(cameras, kenv.levelObjects.getFirst<CKGroupRoot>());
+		if (!cameras) return nullptr;
+		CKHkArHeroCage* cage = start(old);
+		for (CKSceneNode* mosquito : old->looseNodes()) copier.loose(mosquito, root);
+		for (size_t i = 0; i < cage->cageHeroAnims.size(); ++i) cage->cageHeroAnims[i] = copier.animations(boundTo(old->cageHeroAnims[i]));
+		for (size_t i = 0; i < cage->cageAnims.size(); ++i) cage->cageAnims[i] = copier.animations(boundTo(old->cageAnims[i]));
+		cage->cagePilotAnims = copier.animations(boundTo(old->cagePilotAnims));
+		cage->cageSounds = copier.sounds(boundTo(old->cageSounds));
+		for (size_t i = 0; i < cage->cageGrounds.size(); ++i) cage->cageGrounds[i] = copier.ground(boundTo(old->cageGrounds[i]));
+		for (size_t i = 0; i < cage->cageNodes.size(); ++i) cage->cageNodes[i] = copier.nodes.at(boundTo(old->cageNodes[i]));
+		for (size_t i = 0; i < cage->cageParticles.size(); ++i) cage->cageParticles[i] = copier.nodes.at(boundTo(old->cageParticles[i]));
+		for (size_t i = 0; i < cage->cageSpots.size(); ++i) cage->cageSpots[i] = copier.spot(old->cageSpots[i].get());
+		for (auto& ref : cage->cageShadows) ref = copier.shared(ref.get());
+		cage->cageShake = copier.shared(old->cageShake.get());
+		cage->cageTalk = copier.noTalk(old->cageTalk.get());
+		cage->cageUnk1 = copier.shared(old->cageUnk1.get());
+		cage->cageBall = newSphere(old, cage);
+		cage->cageCamera = copyCamera(oldCamera, cameras, "new_cage_camera_");
+		// The original cameras stand at fixed places. The game works without them, level 12 has a fight like that
+		for (auto& ref : cage->cageLooks1) ref = nullptr;
+		for (auto& ref : cage->cageLooks2) ref = nullptr;
+		for (auto& ref : cage->cageScreen) ref = copier.screenEffect(ref.get());
+		// Waits high above, invisible, until a trigger sends it down
+		cage->cageFlags = CKHkArHeroCage::START_UP | CKHkArHeroCage::AGAIN_UP | CKHkArHeroCage::AGAIN_VISIBLE;
+	}
 	else {
 		CKHkDoor* oldDoor = original->cast<CKHkDoor>();
 		name = freeName<CKHkDoor>(kenv, "new_gate_");
@@ -842,10 +1631,11 @@ CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vecto
 		door->ckhdUnk8 = nullptr;
 		if (CGround* barrier = boundTo(oldDoor->ckhdGround)) door->ckhdGround = copier.ground(barrier);
 		if (CKSoundDictionaryID* sounds = soundsOf(oldDoor)) door->ckhdUnk3 = copier.sounds(sounds);
+		door->pfxData = copier.noEffect(oldDoor->pfxData.get());
 	}
 	giveName(kenv, hook, name);
 	group->addHook(hook);
-	if (copier.from != to)
+	if (foreign || copier.from != to)
 		ui.str_protexdicts.at(to).reset(sector.getFirst<CTextureDictionary>());
 
 	Matrix after = before;
@@ -857,7 +1647,32 @@ CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vecto
 		if (thinInX != (std::abs(ui.camera.direction.x) > std::abs(ui.camera.direction.z)))
 			after = after * Matrix::getRotationYMatrix(1.5707963f);
 	}
+	if (CKHkArFightDoor* gate = original->dyncast<CKHkArFightDoor>()) {
+		// The heroes open it from the side where the bar is: that side faces the camera, in steps of 90 degrees
+		const auto wallMiddle = (boundTo(gate->gateWalls[0])->aabb.lowCorner + boundTo(gate->gateWalls[0])->aabb.highCorner) * 0.5f;
+		const Vector3 side = spotPlace(gate->gateSpots[0].get()) - wallMiddle;
+		const auto& box = boundTo(gate->gateWalls[0])->aabb;
+		const bool thinInX = box.highCorner.x - box.lowCorner.x < box.highCorner.z - box.lowCorner.z;
+		const Vector3 front = thinInX ? Vector3(side.x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f) : Vector3(0.0f, 0.0f, side.z < 0.0f ? -1.0f : 1.0f);
+		const bool alongX = std::abs(ui.camera.direction.x) > std::abs(ui.camera.direction.z);
+		const Vector3 wanted = alongX ? Vector3(ui.camera.direction.x < 0.0f ? 1.0f : -1.0f, 0.0f, 0.0f) : Vector3(0.0f, 0.0f, ui.camera.direction.z < 0.0f ? 1.0f : -1.0f);
+		for (int i = 0; i < 4; ++i) {
+			const Matrix turned = Matrix::getRotationYMatrix(1.5707963f * i);
+			if (front.transform(turned).dot(wanted) > 0.9f) {
+				after = after * turned;
+				break;
+			}
+		}
+	}
 	if (hook->isSubclassOf<CKHkArPushStack>()) after = Matrix::getIdentity();
+	if (hook->isSubclassOf<CKHkMovableCharacter>()) {	// looks at the camera
+		const Vector3 up(0.0f, 1.0f, 0.0f), at = Vector3(-ui.camera.direction.x, 0.0f, -ui.camera.direction.z).normal(), right = up.cross(at);
+		const Vector3* rows[3] = { &right, &up, &at };
+		for (int i = 0; i < 3 && std::abs(at.len3() - 1.0f) < 0.01f; ++i) {
+			const float size = Vector3(before.m[i][0], before.m[i][1], before.m[i][2]).len3();
+			after.m[i][0] = rows[i]->x * size, after.m[i][1] = rows[i]->y * size, after.m[i][2] = rows[i]->z * size;
+		}
+	}
 	if (CKHkPlatform* old = original->dyncast<CKHkPlatform>()) {
 		// The turn it has when it stands still. The model of the original can be in the middle of a movement
 		const float x = old->ckhpUnk5[0], y = old->ckhpUnk5[1], z = old->ckhpUnk5[2], w = old->ckhpUnk5[3];
@@ -866,8 +1681,28 @@ CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vecto
 		for (int i = 0; i < 3; ++i)
 			for (int j = 0; j < 3; ++j) after.m[i][j] = turn[i][j];
 	}
+	if (lights) {
+		// A ray shines the way the camera looks, a mirror sends that light to the right, a receptacle stands upright
+		const bool alongX = std::abs(ui.camera.direction.x) > std::abs(ui.camera.direction.z);
+		const Vector3 way = alongX ? Vector3(ui.camera.direction.x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f) : Vector3(0.0f, 0.0f, ui.camera.direction.z < 0.0f ? -1.0f : 1.0f);
+		const Vector3 above(0.0f, 1.0f, 0.0f);
+		auto axes = [&](const Vector3& up, const Vector3& at) {
+			const Vector3 right = up.cross(at);
+			const Vector3* rows[3] = { &right, &up, &at };
+			for (int i = 0; i < 3; ++i) after.m[i][0] = rows[i]->x, after.m[i][1] = rows[i]->y, after.m[i][2] = rows[i]->z;
+		};
+		after = Matrix::getIdentity();
+		if (hook->isSubclassOf<CKHkArLightRay>()) axes(way, above);
+		if (hook->isSubclassOf<CKHkArTurningMirror>()) axes(above, way);	// it shines away from the camera, and the hero gets on from this side
+		if (hook->isSubclassOf<CKHkArFixedMirror>()) axes(above, (way.cross(above) - way).normal());
+	}
 	after.setTranslation(place);
 	ui.moveHook(hook, after);
+	if (const auto strangers = copier.strangers(); !strangers.empty()) {
+		for (CKObject* object : strangers) printf("Copy of %s: link to %s (%d,%d) of the other level\n", src.getObjectName(original), src.getObjectName(object), object->getClassCategory(), object->getClassID());
+		removeThing(ui, hook);
+		return nullptr;
+	}
 	return hook;
 }
 
@@ -939,6 +1774,13 @@ void arthuritis::stickToFloor(EditorInterface& ui, CKSceneNode* node, Matrix& pl
 	if (hook->isSubclassOf<CKHkArPushStack>()) snapBlock(place);
 	const Vector3 position = place.getTranslationVector();
 	float height;
+	if (CKArLight* light = hook->isSubclassOf<CKHkArTurningMirror>() ? nullptr : lightOf(hook)) {	// that one stands on the floor
+		float target = 0.0f;	// how far the light meets it above its own place, as it is turned now
+		if (CSGHotSpot* spot = light->lightTarget.get())
+			target = spotPlace(spot).transform(hook->node->getGlobalMatrix().getInverse4x3() * place).y - place._42;
+		if (floorAt(ui, position, hook, height) && position.y - height < 4.0f) place._42 = height + LIGHT_ABOVE_FLOOR - target;
+		return;
+	}
 	if (floorAt(ui, position, hook, height) && position.y - height < 4.0f)
 		place._42 = height + (hook->isSubclassOf<CKHkPressionStone>() ? PLATE_ABOVE_FLOOR
 			: hook->isSubclassOf<CKHkPlatform>() || hook->isSubclassOf<CKHkArBridge>() ? PLATE_ABOVE_FLOOR - topOf(hook) : 0.0f);	// a hero can walk onto it
@@ -981,7 +1823,7 @@ CKTrigger* arthuritis::newRule(EditorInterface& ui, CKObject* sender, const std:
 	is->rightCmpData = yes;
 	rule->condition = is;
 	event->enx2.datas.emplace_back(left);
-	const std::string name = freeName<CKTrigger>(kenv, "new_rule_");
+	const std::string name = freeName<CKTrigger>(kenv, "new_trigger_");
 	groupForRules(kenv, sector)->triggers.emplace_back(rule);
 	giveName(kenv, left, eventName(ui, sender, slot));
 	giveName(kenv, yes, "Vrai");
@@ -1131,8 +1973,9 @@ std::string arthuritis::nameOfAdded(const KEnvironment& kenv, CKObject* object)
 namespace {
 	bool isAddedRule(const KEnvironment& kenv, CKObject* object)
 	{
+		// All triggers of the game have their group in the name: "S01_Ouverture (/S00_Domaine racine/...)". So a new name does not matter
 		const char* name = kenv.getObjectName(object);
-		return object->isSubclassOf<CKTrigger>() && (!strncmp(name, "new_rule_", 9) || !strncmp(name, "Test plate ", 11));
+		return object->isSubclassOf<CKTrigger>() && (!strstr(name, " (/") || !strncmp(name, "new_trigger_", 12) || !strncmp(name, "new_rule_", 9) || !strncmp(name, "Test plate ", 11));
 	}
 
 	void nodeParts(CKSceneNode* node, std::vector<CKObject*>& parts)
@@ -1147,7 +1990,10 @@ namespace {
 		if (!branch) return;
 		for (CKSceneNode* child = branch->child.get(); child; child = child->next.get())
 			nodeParts(child, parts);
-		if (CAnimatedNode* moved = node->dyncast<CAnimatedNode>(); moved && moved->ogBlender) parts.push_back(moved->ogBlender.get());
+		if (CAnimatedNode* moved = node->dyncast<CAnimatedNode>()) {
+			if (moved->ogBlender) playerParts(moved->ogBlender.get(), parts);
+			for (CKSceneNode* part = moved->branchs.get(); part; part = part->next.get()) nodeParts(part, parts);
+		}
 	}
 
 	void soundParts(CKSoundDictionaryID* sounds, std::vector<CKObject*>& parts)
@@ -1165,9 +2011,17 @@ namespace {
 		if (hook->node.bound && hook->node.get()) nodes.push_back(hook->node.get());
 		if (CKHkArBar* bar = hook->dyncast<CKHkArBar>())
 			for (CKSceneNode* node : bar->looseNodes()) nodes.push_back(node);
+		for (CKHook* part : withRays(hook))
+			if (CKHkArLightRay* ray = part->dyncast<CKHkArLightRay>())
+				for (CKSceneNode* node : ray->looseNodes()) nodes.push_back(node);
 		if (CKHkArPushStack* block = hook->dyncast<CKHkArPushStack>())
 			for (auto& ref : block->blockEffects)
 				if (boundTo(ref)) nodes.push_back(boundTo(ref));
+		if (CKHkCrumblyZone* breakable = hook->dyncast<CKHkCrumblyZone>())
+			if (CKSceneNode* broken = boundTo(breakable->ckhczUnk3); broken && !isPartOf(broken, hook->node.get())) nodes.push_back(broken);
+		if (CKHkArFightDoor* gate = hook->dyncast<CKHkArFightDoor>(); gate && gate->key()) nodes.push_back(gate->key());
+		if (CKHkArHeroCage* cage = hook->dyncast<CKHkArHeroCage>())
+			for (CKSceneNode* node : cage->looseNodes()) nodes.push_back(node);
 		return nodes;
 	}
 
@@ -1193,6 +2047,45 @@ namespace {
 			for (CAnimationDictionary* list : animsOf(bar)) add(list);
 			add(bar->barSphere.get());
 			for (auto& ref : bar->barTalk) add(ref.get());
+		}
+		if (CKHkCrumblyZone* breakable = hook->dyncast<CKHkCrumblyZone>()) {
+			add(sphereOf(hook));
+			add(boundTo(breakable->ckhczUnk37));
+		}
+		if (CKHkArFightDoor* gate = hook->dyncast<CKHkArFightDoor>()) {
+			for (auto& ref : gate->gateHeroAnims) add(boundTo(ref));
+			for (auto& ref : gate->gateSounds) soundParts(boundTo(ref), parts);
+			add(gate->gateRumble.get());
+			add(gate->gateUnk2.get());
+			add(gate->gateTalk.get());
+			for (auto& look : gate->gateLooks) {
+				add(look.camera.get());
+				if (look.camera) add(look.camera->beaconArea.get());
+			}
+		}
+		if (CKHkArHeroCage* cage = hook->dyncast<CKHkArHeroCage>()) {
+			for (CAnimationDictionary* list : animsOf(cage)) add(list);
+			for (auto& ref : cage->cageShadows) add(ref.get());
+			for (auto& ref : cage->cageScreen) add(ref.get());
+			for (CKObject* part : { cage->cageShake.get(), cage->cageTalk.get(), cage->cageUnk1.get(), sphereOf(cage), (CKObject*)cage->cageCamera.get() }) add(part);
+			if (cage->cageCamera) add(cage->cageCamera->beaconArea.get());
+		}
+		if (CKHkMovableCharacter* character = hook->dyncast<CKHkMovableCharacter>()) {
+			add(sphereOf(hook));
+			add(boundTo(character->ckhmcUnk25));
+			add(character->ckhmcUnk28.get());
+			add(character->ogObj2.get());
+			add(character->ogObj3.get());
+		}
+		if (lightOf(hook)) {
+			add(sphereOf(hook));
+			for (CKHook* part : withRays(hook)) {
+				if (part != hook) add(part);
+				if (CKHkArLightRay* ray = part->dyncast<CKHkArLightRay>())
+					for (CAnimationDictionary* list : animsOf(ray)) add(list);
+			}
+			if (CKHkArTurningMirror* mirror = hook->dyncast<CKHkArTurningMirror>())
+				for (CAnimationDictionary* list : animsOf(mirror)) add(list);
 		}
 		return parts;
 	}
@@ -1225,7 +2118,7 @@ namespace {
 		void reflect(EventNode&, const char*, CKObject*) override {}
 		void reflectAnyRef(kanyobjref& ref, int, const char* name) override
 		{
-			for (const char* chain : { "next", "x2nextLife", "childHook" })
+			for (const char* chain : { "next", "x2nextLife", "childHook", "nextGroup", "childGroup" })
 				if (name && !strcmp(name, chain)) return;
 			if (ref.get() && parts.count(ref.get())) found = true;
 		}
@@ -1257,9 +2150,18 @@ namespace {
 			kenv.factories.at(object->getClassFullID()).copy(blank.get(), object);
 		}
 		int left = 0;
+		std::set<uint32_t> types;
+		for (CKObject* object : all) types.insert(object->getClassFullID());
 		for (CKObject* object : all) {
 			if (object->getRefCount() == 0) kenv.removeObject(object);
 			else ++left;
+		}
+		// In the levels of the game, types without objects are always switched off
+		for (uint32_t type : types) {
+			auto& list = kenv.levelObjects.getClassType(type);
+			if (list.objects.empty() && list.globUuids.empty() && !list.globByte
+				&& std::all_of(kenv.sectorObjects.begin(), kenv.sectorObjects.end(), [&](const KObjectList& sector) { return sector.getClassType(type).objects.empty(); }))
+				list.instantiation = KInstantiation::Globally;
 		}
 		return left;
 	}
@@ -1298,6 +2200,38 @@ namespace {
 		return destroy(kenv, parts);
 	}
 
+	// The shared part goes with the last locked gate
+	int removeUnusedGates(KEnvironment& kenv)
+	{
+		CKArFightDoorCpnt* cpnt = kenv.levelObjects.getFirst<CKArFightDoorCpnt>();
+		if (!cpnt || !isAdded(kenv, cpnt) || !kenv.levelObjects.getClassType<CKHkArFightDoor>().objects.empty()) return 0;
+		std::vector<CKObject*> parts = { cpnt, cpnt->gateShake.get() };
+		for (auto& effect : cpnt->gateEffects) {
+			nodeParts(effect.get(), parts);
+			takeOut(effect.get());
+		}
+		if (CKGrpArMeca* group = kenv.levelObjects.getFirst<CKGrpArMeca>()) std::erase_if(group->mecaCpnts, [&](auto& ref) { return ref.get() == cpnt; });
+		return destroy(kenv, parts);
+	}
+
+	// The shared part goes with the last light thing
+	int removeUnusedLights(KEnvironment& kenv)
+	{
+		CKArLightCpnt* cpnt = kenv.levelObjects.getFirst<CKArLightCpnt>();
+		if (!cpnt || !isAdded(kenv, cpnt)) return 0;
+		for (int type : { 3, 4, 5, 8 })
+			if (!kenv.levelObjects.getClassType(2, type).objects.empty()) return 0;
+		std::vector<CKObject*> parts = { cpnt };
+		auto add = [&](CKSceneNode* node) {
+			nodeParts(node, parts);
+			takeOut(node);
+		};
+		for (auto& fog : cpnt->lightFogs) add(fog.get());
+		add(cpnt->lightGlow.get());
+		if (CKGrpArMeca* group = kenv.levelObjects.getFirst<CKGrpArMeca>()) std::erase_if(group->mecaCpnts, [&](auto& ref) { return ref.get() == cpnt; });
+		return destroy(kenv, parts);
+	}
+
 	CGround* testFloor(KEnvironment& kenv, const Vector3*& hole)
 	{
 		// 9 x 9 points and the four corners of the hole, 8 triangles around it
@@ -1312,9 +2246,1548 @@ namespace {
 	}
 }
 
+// ---- Fights. See facts/how-to-add-a-fight.md ----
+
+namespace {
+	const char* const FIGHT_PATTERN = "S03_ZC_pont_tiroir";	// level 2: two small enemies, no cage, no gate
+	const int FIGHT_SETTINGS = 0;	// of the pool. This one has a sword, 5 and 6 need arrows
+	const int FIGHT_SOLDIERS = 2;
+
+	CKGrpFightZone* fightPattern(KEnvironment& src)
+	{
+		for (CKObject* object : src.levelObjects.getClassType<CKGrpFightZone>().objects)
+			if (shortOriginal(src, object) == FIGHT_PATTERN) return object->cast<CKGrpFightZone>();
+		return nullptr;
+	}
+
+	const char *const SMALL_ENEMIES = "new_enemies_", *const BRUTES = "new_brutes_";
+	const size_t ABILITIES = 59;	// place of the number in settings2 of an enemy
+	const uint8_t CARRY = 4;		// carries heroes to the cage
+	const int SMALL = 0, BRUTE = 1;	// the pools of a new fight, the second one is not always there
+	const int BRUTE_SEQUENCE = 1;	// of moreLinks. 0 is the one for flying enemies
+	const char* const SEQUENCE_NAME = "new_brute_sequence_";
+	const int CAGE = 0, GATE = 1, MAIN_SQUAD = 2;	// links of a fight
+	const uint8_t KEY_CARRIER = 4;	// flag of a place where an enemy appears
+	const uint16_t NO_LIMIT = 0xFFFF;
+
+	CKGrpPoolSquad* addedSoldiers(KEnvironment& kenv, const char* kind = SMALL_ENEMIES)
+	{
+		for (CKObject* object : kenv.levelObjects.getClassType<CKGrpPoolSquad>().objects)
+			if (std::string_view(kenv.getObjectName(object)).starts_with(kind)) return object->cast<CKGrpPoolSquad>();
+		return nullptr;
+	}
+
+	// The brute that the level has from the start, and the number of the only sector it has a body for
+	CKHkArSoldier* originalBrute(KEnvironment& kenv, CKGrpPoolSquad*& pool, int& sector)
+	{
+		for (CKObject* object : kenv.levelObjects.getClassType<CKGrpPoolSquad>().objects) {
+			pool = object->cast<CKGrpPoolSquad>();
+			CKHkArSoldier* brute = !isAdded(kenv, pool) && pool->childHook ? pool->childHook->dyncast<CKHkArSoldier>() : nullptr;
+			if (!brute || brute->kind != 2 || pool->components.empty() || !pool->components[0]->isSubclassOf<CKArEnemyCpnt>()) continue;
+			for (sector = 1; sector < (int)brute->looks.size(); ++sector)
+				if (brute->looks[sector].get()) return brute;
+		}
+		return nullptr;
+	}
+
+	CKHkArSoldier* anySoldier(KEnvironment& kenv)
+	{
+		auto& all = kenv.levelObjects.getClassType<CKHkArSoldier>().objects;
+		return all.empty() ? nullptr : all[0]->cast<CKHkArSoldier>();
+	}
+
+	// Models in the common part of the level need their textures there too
+	void commonTextures(Copier& copier, const BytesFile& file)
+	{
+		auto &from = copier.src.levelObjects.getFirst<CTextureDictionary>()->piDict, &here = copier.kenv.levelObjects.getFirst<CTextureDictionary>()->piDict;
+		for (auto& texture : from.textures) {
+			const std::string& name = texture.texture.name;
+			if (name.empty() || here.findTexture(name) != (size_t)-1) continue;
+			if (std::search(file.bytes.begin(), file.bytes.end(), name.c_str(), name.c_str() + name.size() + 1) != file.bytes.end())
+				here.textures.push_back(texture);
+		}
+	}
+
+	void commonTextures(Copier& copier, CNode* node)
+	{
+		for (CKAnyGeometry* geo = node->geometry.get(); geo; geo = geo->nextGeo.get()) {
+			if (!lender(geo)->clump) continue;
+			BytesFile file;
+			lender(geo)->clump->serialize(&file);
+			commonTextures(copier, file);
+		}
+	}
+
+	// The body: the level has one model for all, and a list of who uses it
+	CAnimatedClone* copyBody(Copier& copier, CAnimatedClone* original, CSGBranch* root)
+	{
+		CCloneManager *from = copier.src.levelObjects.getFirst<CCloneManager>(), *here = copier.kenv.levelObjects.getFirst<CCloneManager>();
+		size_t index = 0;
+		while (index < from->_clones.size() && (CKObject*)from->_clones[index].get() != original) ++index;
+		if (index == from->_clones.size()) return nullptr;
+		CAnimatedClone* copy = copier.clone(original, -1);
+		copier.nodes[original] = copy;
+		copy->parent = root;
+		copy->child = nullptr;
+		copy->next = root->child;
+		root->child = copy;
+		RwTeam::Dong entry = from->_team.dongs[index];
+		auto bytes = [](RwTeamDictionary::Bing& model) {
+			BytesFile file;
+			model._clump.serialize(&file);
+			return file;
+		};
+		auto& models = here->_teamDict._bings;
+		for (uint32_t& number : entry.bongs) {
+			auto& model = from->_teamDict._bings.at(number);
+			const BytesFile wanted = bytes(model);
+			size_t same = 0;
+			while (same < models.size() && bytes(models[same]).bytes != wanted.bytes) ++same;
+			if (same == models.size()) {
+				models.push_back(model);
+				commonTextures(copier, wanted);
+			}
+			number = (uint32_t)same;
+		}
+		here->_clones.emplace_back(copy);
+		here->_team.dongs.push_back(std::move(entry));
+		here->flinfos.push_back(from->flinfos[index]);
+		here->_numClones = (uint32_t)here->_clones.size();
+		const int to = copier.to;
+		copier.to = -1;
+		CKObject* old = original->ogBlender.get();
+		if (old) copy->ogBlender = copier.players[old] = copier.player(old, copy, nullptr);
+		copier.to = to;
+		return copy;
+	}
+
+	GameOG::CKEnemySectorCpnt* copyLook(Copier& copier, GameOG::CKEnemySectorCpnt* original, CKGrpArEnemy* group)
+	{
+		CSGBranch *common = group->branches.at(0).get(), *root = group->branches.at(copier.to + 1).get();
+		CAnimatedClone* oldBody = original->ckescSceneNodes[0].get()->dyncast<CAnimatedClone>();
+		CAnimatedClone* body = oldBody ? copyBody(copier, oldBody, common) : nullptr;
+		if (oldBody && !body) return nullptr;
+		auto* look = copier.clone(original, -1);
+		auto under = [&](CKSceneNode* old) {
+			CSGBranch* copy = copier.node(old, root);
+			copy->next = root->child;
+			root->child = copy;
+			return copy;
+		};
+		if (body) look->ckescSceneNodes[0] = body;
+		else {	// the brute has its own body, not a clone. All its parts share one player
+			CAnimatedNode* old = original->ckescSceneNodes[0].get()->cast<CAnimatedNode>();
+			CAnimatedNode* own = under(old)->cast<CAnimatedNode>();
+			look->ckescSceneNodes[0] = own;
+			copier.players[old->ogBlender.get()] = own->ogBlender.get();
+		}
+		for (size_t i = 1; i < look->ckescSceneNodes.size(); ++i)
+			if (CKSceneNode* old = original->ckescSceneNodes[i].get()) look->ckescSceneNodes[i] = under(old);
+		for (size_t i = 0; i < look->ckescUnk5.size(); ++i)
+			if (CNode* old = original->ckescUnk5[i].get()) look->ckescUnk5[i] = under(old)->cast<CNode>();
+		for (size_t i = 0; i < look->ckescBlenderControllers.size(); ++i)
+			if (CKObject* old = original->ckescBlenderControllers[i].get()) look->ckescBlenderControllers[i] = copier.players.at(old);
+		for (size_t i = 0; i < look->ckescUnk13.size(); ++i)
+			if (CSGHotSpot* old = original->ckescUnk13[i].get()) look->ckescUnk13[i] = copier.spot(old);
+		for (size_t i = 0; i < look->ckescAnimDicts.size(); ++i)
+			if (CAnimationDictionary* old = original->ckescAnimDicts[i].get()) look->ckescAnimDicts[i] = copier.animations(old);
+		for (size_t i = 0; i < look->ckescUnused2.size(); ++i)
+			if (CKObject* old = original->ckescUnused2[i].get()) look->ckescUnused2[i] = copier.animations(old->cast<CAnimationDictionary>());
+		if (CKSoundDictionaryID* old = original->ckescSoundDict.get()) look->ckescSoundDict = copier.sounds(old);
+		return look;
+	}
+
+	CKHkArSoldier* copySoldier(Copier& copier, CKHkArSoldier* original, CKGrpArEnemy* group, CKHkArSoldier* like, const Vector3& place)
+	{
+		const int number = original->looks.at(copier.from + 1).get() ? copier.from + 1 : 0;
+		if (!number) return nullptr;
+		CSGBranch* node = copier.box(original->node->cast<CSGBranch>());
+		if (!node) return nullptr;
+		node->child = nullptr;
+		copier.nodes[original->node.get()] = node;
+		auto* look = copyLook(copier, original->looks[number].get(), group);
+		if (!look) return nullptr;
+		CKHkArSoldier* soldier = copier.clone(original, -1, false);
+		EventClearer clearer;
+		soldier->virtualReflectMembers(clearer, &copier.kenv);
+		giveName(copier.kenv, soldier, freeName<CKHkArSoldier>(copier.kenv, "new_enemy_"));
+		soldier->node = node;
+		soldier->next = nullptr;
+		soldier->x2nextLife = nullptr;
+		soldier->life = nullptr;
+		soldier->position = soldier->homePosition = place;
+		soldier->looks.assign(group->branches.size(), {});
+		soldier->looks[copier.to + 1] = look;
+		// All enemies of a level use the same effects
+		if (copier.foreign)
+			for (size_t i = 0; i < soldier->effects.size(); ++i) soldier->effects[i] = like->effects[i].get();
+		CTrailNodeFx* oldTrail = original->trail->cast<CTrailNodeFx>();
+		CTrailNodeFx* trail = copier.effect(oldTrail)->cast<CTrailNodeFx>();
+		commonTextures(copier, oldTrail);
+		soldier->trail = trail;
+		for (auto& part : trail->parts)
+			for (auto* spot : { &part.branch1, &part.branch2 })	// the game says later where they are
+				if (spot->get()) *spot = copier.clone(spot->get()->cast<CSGHotSpot>(), -1);
+		soldier->shadow = copier.shared(original->shadow.get());
+		// The life gauge hangs nowhere
+		CNode* oldGauge = original->gauge->cast<CNode>();
+		CNode* gauge = copier.clone(oldGauge, -1);
+		gauge->geometry = nullptr;
+		CKAnyGeometry* last = nullptr;
+		for (CKAnyGeometry* geo = oldGauge->geometry.get(); geo; geo = geo->nextGeo.get()) {
+			CKAnyGeometry* copy = copier.clone(geo, -1);
+			CMaterial* material = copier.clone(geo->material.get(), -1);
+			material->geometry = copy;
+			copy->material = material;
+			copy->nextGeo = nullptr;
+			copy->lightSet = static_cast<CLightSet*>(copier.lights(geo->lightSet.get()));
+			copy->clump = lender(geo)->clump;
+			copy->duplicateGeo = nullptr;
+			(last ? last->nextGeo : gauge->geometry) = copy;
+			last = copy;
+		}
+		commonTextures(copier, oldGauge);
+		soldier->gauge = gauge;
+		std::map<CKObject*, CKBoundingShape*> shapes;
+		for (size_t i = 0; i < soldier->shapes.size(); ++i) {
+			CKBoundingShape* old = original->shapes[i]->cast<CKBoundingShape>();
+			CKBoundingShape* shape = copier.clone(old, -1);
+			if (shape->object.get() == original) shape->object = soldier;
+			shapes[old] = shape;
+			soldier->shapes[i] = shape;
+		}
+		copyCollisions(copier, original, soldier, shapes);
+		return soldier;
+	}
+
+	CKBundle* copyBundle(Copier& copier, CKGroup* original, CKGroup* group, CKGroup* like);
+
+	CKArEnemyCpnt* copyFightSettings(Copier& copier, CKArEnemyCpnt* original, CKArEnemyCpnt* like)
+	{
+		CKArEnemyCpnt* copy = copier.clone(original, -1);
+		auto take = [&](kobjref<CKObject>& ref, bool empty = false) {
+			if (!ref) return;
+			ref = copier.shared(ref.get());
+			if (CKUnknown* raw = dynamic_cast<CKUnknown*>(ref.get()); raw && empty) std::fill(raw->mem.begin(), raw->mem.end(), 0xFF);
+		};
+		take(copy->link1);
+		for (auto& ref : copy->sets) take(ref);
+		take(copy->link2, true);
+		for (size_t i = 0; i < copy->links3.size(); ++i) {
+			take(copy->links3[i]);
+			CKUnknown *raw = dynamic_cast<CKUnknown*>(copy->links3[i].get()), *here = like ? dynamic_cast<CKUnknown*>(like->links3[i].get()) : nullptr;
+			if (!raw) continue;
+			// Explosion settings end their first part with links to sounds and to an effect. The sounds are the ones this level has
+			std::fill(raw->mem.begin() + 21, raw->mem.begin() + 29, 0xFF);
+			if (here) std::copy_n(here->mem.begin() + 21, 4, raw->mem.begin() + 21);
+		}
+		take(copy->link4);
+		take(copy->link5);
+		for (auto& ref : copy->shakes) take(ref, true);
+		for (auto& ref : copy->links6) take(ref);
+		return copy;
+	}
+
+	// One brute, made from the one that the level has
+	CKGrpPoolSquad* bruteForFights(EditorInterface& ui)
+	{
+		auto& kenv = ui.kenv;
+		if (CKGrpPoolSquad* pool = addedSoldiers(kenv, BRUTES)) return pool;
+		CKGrpPoolSquad* original;
+		int sector;
+		CKHkArSoldier* old = originalBrute(kenv, original, sector);
+		CKGrpArEnemy* group = kenv.levelObjects.getFirst<CKGrpArEnemy>();
+		const int to = sectorForNewThings(kenv) - 1;
+		if (!old || !group || to < 0) return nullptr;
+		Copier copier{ ui, kenv, kenv, sector - 1, to };
+		CKHkArSoldier* brute = copySoldier(copier, old, group, old, old->homePosition);
+		if (!brute) return nullptr;
+		CKGrpPoolSquad* pool = copier.clone(original, -1, false);
+		giveName(kenv, pool, std::string(BRUTES) + "01");
+		pool->childHook = nullptr;
+		pool->childGroup = nullptr;
+		// The settings use the same parts as the original ones
+		CKArEnemyCpnt* settings = copier.clone(original->components[0]->cast<CKArEnemyCpnt>(), -1);
+		settings->settings2[ABILITIES] &= ~CARRY;
+		pool->components.clear();
+		pool->components.emplace_back(settings);
+		((CKGroup*)group->poolGroup.get())->addGroup(pool);
+		copyBundle(copier, original, pool, original);
+		pool->addHook(brute);
+		return pool;
+	}
+
+	CKBundle* copyBundle(Copier& copier, CKGroup* original, CKGroup* group, CKGroup* like)
+	{
+		CKBundle* bundle = copier.clone(original->bundle.get(), -1);
+		bundle->x2Group = group;
+		bundle->activeHook = nullptr;
+		bundle->inactiveHook = nullptr;
+		bundle->next = like->bundle->next.get();
+		like->bundle->next = bundle;
+		group->bundle = bundle;
+		return bundle;
+	}
+
+	int countSoldiers(CKGrpPoolSquad* pool)
+	{
+		int count = 0;
+		for (CKHook* hook = pool->childHook.get(); hook; hook = hook->next.get()) ++count;
+		return count;
+	}
+
+	bool growSoldiers(Copier& copier, CKGrpPoolSquad* original, CKGrpPoolSquad* pool, CKHkArSoldier* like, int wanted, const Vector3& place)
+	{
+		CKGrpArEnemy* group = copier.kenv.levelObjects.getFirst<CKGrpArEnemy>();
+		int count = countSoldiers(pool), number = 0;
+		for (CKHook* old = original->childHook.get(); old && count < wanted; old = old->next.get()) {
+			if (number++ < count) continue;
+			copier.players.clear();
+			CKHkArSoldier* soldier = copySoldier(copier, old->cast<CKHkArSoldier>(), group, like, place);
+			if (!soldier) return false;
+			pool->addHook(soldier);
+			++count;
+		}
+		return count >= wanted;
+	}
+
+	CKGrpPoolSquad* soldiersForFights(Copier& copier, CKGrpPoolSquad* original, CKGrpArEnemy* group, const Vector3& place)
+	{
+		auto& kenv = copier.kenv;
+		if (CKGrpPoolSquad* pool = addedSoldiers(kenv)) return pool;
+		CKHkArSoldier* like = anySoldier(kenv);
+		auto& pools = kenv.levelObjects.getClassType<CKGrpPoolSquad>().objects;
+		CKGrpPoolSquad* likePool = pools.empty() ? nullptr : pools[0]->cast<CKGrpPoolSquad>();
+		if (!like || !likePool || likePool->components.empty()) return nullptr;
+		CKGrpPoolSquad* pool = copier.clone(original, -1, false);
+		giveName(kenv, pool, "new_enemies_01");
+		pool->childHook = nullptr;
+		pool->childGroup = nullptr;
+		pool->components.clear();
+		pool->components.emplace_back(copyFightSettings(copier, original->components.at(FIGHT_SETTINGS)->cast<CKArEnemyCpnt>(), likePool->components[0]->dyncast<CKArEnemyCpnt>()));
+		pool->components[0]->cast<CKArEnemyCpnt>()->settings2[ABILITIES] &= ~CARRY;	// see fitCarrying
+		((CKGroup*)group->poolGroup.get())->addGroup(pool);
+		copyBundle(copier, original, pool, likePool);
+		return growSoldiers(copier, original, pool, like, FIGHT_SOLDIERS, place) ? pool : nullptr;
+	}
+
+	std::vector<CKObject*> fightParts(KEnvironment& kenv, CKGrpFightZone* zone)
+	{
+		std::vector<CKObject*> parts = { zone, zone->bundle.get() };
+		for (CKGroup* child = zone->childGroup.get(); child; child = child->nextGroup.get()) {
+			parts.push_back(child);
+			parts.push_back(child->bundle.get());
+			if (CKGrpSquadX2* squad = child->dyncast<CKGrpSquadX2>())
+				for (auto& phase : squad->phases)
+					if (CKChoreography* moves = phase.choreography.get(); moves && std::find(parts.begin(), parts.end(), moves) == parts.end()) {
+						parts.push_back(moves);
+						for (auto& key : moves->keys) parts.push_back(key.get());
+					}
+		}
+		for (auto& fight : kenv.levelObjects.getFirst<CKGrpArEnemy>()->fights)
+			if (fight.zone.get() == zone)
+				for (int i : { 2, 3 })
+					if (fight.moreLinks[i]) parts.push_back(fight.moreLinks[i].get());
+		return parts;
+	}
+
+	void dropBundle(KEnvironment& kenv, CKBundle* gone)
+	{
+		for (CKObject* object : kenv.levelObjects.getClassType<CKBundle>().objects)
+			if (CKBundle* bundle = object->cast<CKBundle>(); bundle->next.get() == gone) bundle->next = gone->next.get();
+	}
+
+	void removeHook(CKGroup* group, CKHook* gone)
+	{
+		auto cut = [&](auto& first, auto next) {
+			if (first.get() == gone) {
+				first = ((*gone).*next).get();
+				return;
+			}
+			for (CKHook* hook = first.get(); hook; hook = ((*hook).*next).get())
+				if (((*hook).*next).get() == gone) {
+					(*hook).*next = ((*gone).*next).get();
+					return;
+				}
+		};
+		cut(group->childHook, &CKHook::next);
+		if (group->bundle) {
+			cut(group->bundle->activeHook, &CKHook::x2nextLife);
+			cut(group->bundle->inactiveHook, &CKHook::x2nextLife);
+		}
+		gone->next = nullptr;
+		gone->x2nextLife = nullptr;
+	}
+
+	// The soldiers go with the last fight. Their recordings, animations and textures stay for the next one.
+	// keep: so many of them stay, with their settings
+	int removeSoldiers(KEnvironment& kenv, CKGrpPoolSquad* pool, int keep = 0)
+	{
+		std::vector<CKHook*> leaving;
+		const int count = countSoldiers(pool);
+		for (CKHook* hook = pool->childHook.get(); hook && (int)leaving.size() < count - keep; hook = hook->next.get()) leaving.push_back(hook);
+		if (leaving.empty() && keep) return 0;
+		std::vector<CKObject*> parts;
+		if (!keep) parts = { pool, pool->bundle.get() };
+		std::set<CKObject*> bodies;
+		auto add = [&](CKObject* object) { if (object) parts.push_back(object); };
+		auto addNode = [&](CKSceneNode* node) {
+			if (!node) return;
+			nodeParts(node, parts);
+			takeOut(node);
+		};
+		// What the settings of other enemies use too
+		std::set<CKObject*> shared;
+		for (CKObject* object : kenv.levelObjects.getClassType<CKArEnemyCpnt>().objects) {
+			if (std::any_of(pool->components.begin(), pool->components.end(), [&](auto& ref) { return (CKObject*)ref.get() == object; })) continue;
+			CKArEnemyCpnt* settings = object->cast<CKArEnemyCpnt>();
+			for (auto* one : { &settings->link1, &settings->link2, &settings->link4, &settings->link5 }) shared.insert(one->get());
+			for (auto& other : settings->sets) shared.insert(other.get());
+			for (auto& other : settings->links3) shared.insert(other.get());
+			for (auto& other : settings->shakes) shared.insert(other.get());
+			for (auto& other : settings->links6) shared.insert(other.get());
+		}
+		if (!keep) for (auto& ref : pool->components) {
+			CKArEnemyCpnt* settings = ref->cast<CKArEnemyCpnt>();
+			add(settings);
+			for (auto* one : { &settings->link1, &settings->link2, &settings->link4, &settings->link5 }) add(one->get());
+			for (auto& other : settings->sets) add(other.get());
+			for (auto& other : settings->links3) add(other.get());
+			for (auto& other : settings->shakes) add(other.get());
+			for (auto& other : settings->links6) add(other.get());
+		}
+		std::erase_if(parts, [&](CKObject* object) { return shared.count(object) != 0; });
+		for (CKHook* hook : leaving) {
+			CKHkArSoldier* soldier = hook->cast<CKHkArSoldier>();
+			if (keep) removeHook(pool, hook);
+			add(soldier);
+			for (auto& ref : soldier->shapes) add(ref.get());
+			add(soldier->shadow.get());
+			CTrailNodeFx* trail = soldier->trail->cast<CTrailNodeFx>();
+			for (auto& part : trail->parts) {
+				add(part.branch1.get());
+				add(part.branch2.get());
+			}
+			for (auto& ref : soldier->looks) {
+				auto* look = ref.get();
+				if (!look) continue;
+				add(look);
+				bodies.insert(look->ckescSceneNodes[0].get());
+				for (auto& node : look->ckescUnk5) addNode(node.get());
+				for (auto& node : look->ckescSceneNodes) addNode(node.get());
+				for (auto& blender : look->ckescBlenderControllers) if (blender.get()) playerParts(blender.get(), parts);
+				for (auto& spot : look->ckescUnk13) add(spot.get());
+				for (auto& list : look->ckescAnimDicts) add(list.get());
+				for (auto& list : look->ckescUnused2) add(list.get());
+				soundParts(look->ckescSoundDict.get(), parts);
+			}
+			addNode(trail);
+			addNode(soldier->gauge->cast<CKSceneNode>());
+			addNode(soldier->node.get());
+		}
+		std::sort(parts.begin(), parts.end());
+		parts.erase(std::unique(parts.begin(), parts.end()), parts.end());
+		CCloneManager* clones = kenv.levelObjects.getFirst<CCloneManager>();
+		std::set<uint32_t> models;
+		for (size_t i = clones->_clones.size(); i-- > 0;) {
+			if (!bodies.count(clones->_clones[i].get())) continue;
+			models.insert(clones->_team.dongs[i].bongs.begin(), clones->_team.dongs[i].bongs.end());
+			clones->_clones.erase(clones->_clones.begin() + i);
+			clones->_team.dongs.erase(clones->_team.dongs.begin() + i);
+			clones->flinfos.erase(clones->flinfos.begin() + i);
+		}
+		clones->_numClones = (uint32_t)clones->_clones.size();
+		// A model that nobody uses any more. New ones are at the end, so no other number changes
+		for (auto it = models.rbegin(); it != models.rend(); ++it) {
+			const bool used = std::any_of(clones->_team.dongs.begin(), clones->_team.dongs.end(), [&](auto& entry) { return std::count(entry.bongs.begin(), entry.bongs.end(), *it) != 0; });
+			if (!used && *it + 1 == clones->_teamDict._bings.size()) clones->_teamDict._bings.pop_back();
+		}
+		removeCollisions(kenv, std::set<CKObject*>(parts.begin(), parts.end()));
+		if (!keep) {
+			dropBundle(kenv, pool->bundle.get());
+			if (pool->parentGroup) pool->parentGroup->removeGroup(pool);
+		}
+		return destroy(kenv, parts);
+	}
+
+	CKHkArSequenceMgr* addedSequence(KEnvironment& kenv)
+	{
+		for (CKObject* object : kenv.levelObjects.getClassType<CKHkArSequenceMgr>().objects)
+			if (std::string_view(kenv.getObjectName(object)).starts_with(SEQUENCE_NAME)) return object->cast<CKHkArSequenceMgr>();
+		return nullptr;
+	}
+
+	int removeSequence(KEnvironment& kenv)
+	{
+		CKHkArSequenceMgr* sequence = addedSequence(kenv);
+		if (!sequence) return 0;
+		std::vector<CKObject*> parts = { sequence, sequence->icon.get() };
+		if (CKSceneNode* node = boundTo(sequence->node)) {
+			nodeParts(node, parts);
+			takeOut(node);
+		}
+		for (CAnimationDictionary* list : sequence->animLists()) parts.push_back(list);
+		for (CKSoundDictionaryID* list : sequence->soundLists()) soundParts(list, parts);
+		for (auto& spot : sequence->cameraSpots) if (spot) parts.push_back(spot.get());
+		for (auto& effect : sequence->particles) if (effect) parts.push_back(effect.get());
+		if (CKCamera* camera = sequence->camera ? sequence->camera->dyncast<CKCamera>() : nullptr) {
+			parts.push_back(camera);
+			if (camera->ogFogData) parts.push_back((CKObject*)camera->ogFogData.get());
+		}
+		std::erase(parts, nullptr);
+		for (auto& fight : kenv.levelObjects.getFirst<CKGrpArEnemy>()->fights)
+			if (fight.moreLinks[BRUTE_SEQUENCE].get() == sequence) fight.moreLinks[BRUTE_SEQUENCE] = nullptr;
+		if (CKGroup* group = groupOf(sequence, kenv.levelObjects.getFirst<CKGroupRoot>())) removeHook(group, sequence);
+		return destroy(kenv, parts);
+	}
+
+	// Without it a brute with yellow eyes can only be hit: no button above its head. One for all new fights
+	CKHkArSequenceMgr* sequenceForBrutes(EditorInterface& ui)
+	{
+		auto& kenv = ui.kenv;
+		if (CKHkArSequenceMgr* here = addedSequence(kenv)) return here;
+		CKHkArSequenceMgr* original = nullptr;
+		for (auto& fight : kenv.levelObjects.getFirst<CKGrpArEnemy>()->fights)
+			if (!original && fight.moreLinks[BRUTE_SEQUENCE]) original = fight.moreLinks[BRUTE_SEQUENCE]->dyncast<CKHkArSequenceMgr>();
+		const int to = sectorForNewThings(kenv) - 1;
+		CKGroup* group = original ? groupOf(original, kenv.levelObjects.getFirst<CKGroupRoot>()) : nullptr;
+		CKSceneNode* oldNode = original ? boundTo(original->node) : nullptr;
+		if (!group || !oldNode || to < 0 || std::any_of(original->phases.begin(), original->phases.end(), [](auto& phase) { return boundTo(phase.node) != nullptr; })) return nullptr;
+		Copier copier{ ui, kenv, kenv, (int)original->x2Sector - 1, to };
+		CKSceneNode* node = copier.loose(oldNode, kenv.sectorObjects[to].getFirst<CSGSectorRoot>());
+		CKHkArSequenceMgr* sequence = copier.clone(original, -1, false);
+		EventClearer clearer;
+		sequence->virtualReflectMembers(clearer, &kenv);
+		giveName(kenv, sequence, std::string(SEQUENCE_NAME) + "01");
+		sequence->x2Sector = to + 1;
+		sequence->node = node;
+		sequence->life = nullptr;
+		sequence->next = nullptr;
+		sequence->x2nextLife = nullptr;
+		std::map<CKObject*, CAnimationDictionary*> anims;
+		std::map<CKObject*, CKSoundDictionaryID*> sounds;
+		for (CAnimationDictionary* list : original->animLists()) anims[list] = copier.animations(list);
+		for (CKSoundDictionaryID* list : original->soundLists()) sounds[list] = copier.sounds(list);
+		for (auto& step : sequence->sequences) {
+			for (auto& anim : step.anims) if (boundTo(anim.list)) anim.list = anims.at(boundTo(anim.list));
+			for (auto& anim : step.moreAnims) if (boundTo(anim.list)) anim.list = anims.at(boundTo(anim.list));
+			for (auto& sound : step.sounds) if (boundTo(sound.list)) sound.list = sounds.at(boundTo(sound.list));
+		}
+		if (boundTo(sequence->sounds)) sequence->sounds = sounds.at(boundTo(sequence->sounds));
+		for (auto& spot : sequence->cameraSpots) if (spot) spot = copier.spot(spot.get());
+		if (CKCamera* old = original->camera ? original->camera->dyncast<CKCamera>() : nullptr) {
+			CKCamera* camera = copier.clone(old, -1);
+			if (camera->ogFogData) camera->ogFogData = (CKCameraFogDatas*)copier.shared((CKObject*)old->ogFogData.get());
+			sequence->camera = camera;
+		}
+		if (sequence->icon) sequence->icon = copier.shared(sequence->icon.get());
+		for (auto& effect : sequence->particles) if (effect) effect = copier.shared(effect.get());
+		group->addHook(sequence);
+		return sequence;
+	}
+
+	// The largest fight decides. With a gate, one more brings the key
+	int soldiersNeeded(KEnvironment& kenv)
+	{
+		int most = FIGHT_SOLDIERS;
+		for (CKObject* object : kenv.levelObjects.getClassType<CKGrpFightZone>().objects)
+			if (auto* zone = object->cast<CKGrpFightZone>(); isAdded(kenv, zone)) most = std::max(most, enemiesAtOnce(zone) + (gateOf(kenv, zone) ? 1 : 0));
+		return most;
+	}
+
+	int removeUnusedSoldiers(KEnvironment& kenv)
+	{
+		int left = 0;
+		for (const char* kind : { SMALL_ENEMIES, BRUTES }) {
+			CKGrpPoolSquad* pool = addedSoldiers(kenv, kind);
+			bool used = false;
+			for (CKObject* object : kenv.levelObjects.getClassType<CKGrpFightZone>().objects)
+				for (auto& entry : object->cast<CKGrpFightZone>()->fightData.pools) used |= entry.pool.get() == pool;
+			if (pool) left += removeSoldiers(kenv, pool, !used ? 0 : kind == BRUTES ? 1 : soldiersNeeded(kenv));
+			if (kind == BRUTES && !used) left += removeSequence(kenv);
+		}
+		return left;
+	}
+
+	int removeFight(KEnvironment& kenv, CKGrpFightZone* zone)
+	{
+		const std::vector<CKObject*> parts = fightParts(kenv, zone);
+		for (CKObject* part : parts)
+			if (CKBundle* bundle = part->dyncast<CKBundle>()) dropBundle(kenv, bundle);
+		std::erase_if(kenv.levelObjects.getFirst<CKGrpArEnemy>()->fights, [&](auto& fight) { return fight.zone.get() == zone; });
+		if (zone->parentGroup) zone->parentGroup->removeGroup(zone);
+		int left = destroy(kenv, parts);
+		return left + removeUnusedSoldiers(kenv);
+	}
+}
+
+std::string arthuritis::whyNoFights(KEnvironment& kenv)
+{
+	const int sector = sectorForNewThings(kenv);
+	CKGrpArEnemy* group = kenv.levelObjects.getFirst<CKGrpArEnemy>();
+	if (sector <= 0 || !group || !anySoldier(kenv) || !kenv.levelObjects.getFirst<CCloneManager>() || kenv.levelObjects.getClassType<CKGrpFightZone>().objects.empty()
+		|| (int)group->branches.size() <= sector || (int)group->fightZoneGroups.size() <= sector || !group->branches[sector].get() || !group->fightZoneGroups[sector].get())
+		return "Fights can only be added in a level that already has an enemy soldier.";
+	if (fightPattern(kenv)) return "Not possible in level 2 yet.";
+	return "";
+}
+
+CKGrpFightZone* arthuritis::addFight(EditorInterface& ui, const Vector3& place, KEnvironment& src, std::vector<CKObject*>* strangers)
+{
+	auto& kenv = ui.kenv;
+	CKGrpFightZone* original = fightPattern(src);
+	if (!original || !whyNoFights(kenv).empty()) return nullptr;
+	CKGrpArEnemy *group = kenv.levelObjects.getFirst<CKGrpArEnemy>(), *oldGroup = src.levelObjects.getFirst<CKGrpArEnemy>();
+	CKGrpSquadX2* oldSquad = original->childGroup->cast<CKGrpSquadX2>();
+	const auto oldFight = std::find_if(oldGroup->fights.begin(), oldGroup->fights.end(), [&](auto& fight) { return fight.zone.get() == original; });
+	CKGrpFightZone* like = kenv.levelObjects.getClassType<CKGrpFightZone>().objects[0]->cast<CKGrpFightZone>();
+	if (oldFight == oldGroup->fights.end() || !like->childGroup) return nullptr;
+	const int to = sectorForNewThings(kenv) - 1;
+	Copier copier{ ui, kenv, src, original->zoneSomething - 1, to };
+	CKGrpPoolSquad* pool = soldiersForFights(copier, original->fightData.pools.at(0).pool.get(), group, place);
+	if (!pool) return nullptr;
+
+	EventClearer clearer;
+	CKGrpFightZone* zone = copier.clone(original, -1, false);
+	zone->virtualReflectMembers(clearer, &kenv);
+	giveName(kenv, zone, freeName<CKGrpFightZone>(kenv, "new_fight_"));
+	zone->childGroup = nullptr;
+	zone->zoneSomething = to + 1;
+	zone->zoneSize1 = Vector3(24.0f, 12.0f, 24.0f);
+	zone->zoneSize2 = Vector3(40.0f, 16.0f, 40.0f);
+	zone->fightData.pools.resize(1);
+	zone->fightData.pools[0].pool = pool;
+	zone->fightData.pools[0].componentIndex = 0;	// the only settings the new pool has
+	zone->fightData.pools[0].numEnemies = (uint16_t)FIGHT_SOLDIERS;
+	zone->fightData.spawnPoints.resize(1);
+	zone->fightData.spawnPoints[0].flags = 0;	// like the ones for enemies with swords
+	copyBundle(copier, original, zone, like);
+	((CKGroup*)group->fightZoneGroups[to + 1].get())->addGroup(zone);
+
+	CKGrpSquadX2* squad = copier.clone(oldSquad, -1, false);
+	squad->virtualReflectMembers(clearer, &kenv);
+	giveName(kenv, squad, freeName<CKGrpSquadX2>(kenv, "new_squad_"));
+	squad->childGroup = nullptr;
+	squad->childHook = nullptr;
+	for (auto& phase : squad->phases) {
+		phase.choreography = copier.clone(phase.choreography.get(), -1);
+		for (auto& key : phase.choreography->keys) {
+			key = copier.clone(key.get(), -1);
+			for (size_t i = 0; i < key->slots.size(); ++i) key->slots[i].position = Vector3(i % 2 ? 1.5f : -1.5f, 0.0f, 0.0f);
+		}
+	}
+	zone->addGroup(squad);
+	zone->ogSquads.clear();
+	zone->ogSquads.emplace_back((CKGrpSquad*)(CKObject*)squad);
+	copyBundle(copier, oldSquad, squad, like->childGroup.get());
+
+	auto fight = *oldFight;
+	fight.zone = zone;
+	for (auto& ref : fight.links) ref = nullptr;
+	for (auto& ref : fight.moreLinks)
+		if (ref) ref = copier.shared(ref.get());
+	group->fights.push_back(std::move(fight));
+	moveFight(zone, place);
+	spreadPlaces(ui, zone);
+	if (strangers) *strangers = copier.strangers();
+	return zone;
+}
+
+namespace {
+	CKGrpArEnemy::Fight* fightOf(KEnvironment& kenv, CKGrpFightZone* zone)
+	{
+		CKGrpArEnemy* group = kenv.levelObjects.getFirst<CKGrpArEnemy>();
+		if (group)
+			for (auto& fight : group->fights)
+				if (fight.zone.get() == zone) return &fight;
+		return nullptr;
+	}
+}
+
+CKHkArFightDoor* arthuritis::gateOf(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	auto* fight = fightOf(kenv, zone);
+	return fight && fight->links[GATE] ? fight->links[GATE]->dyncast<CKHkArFightDoor>() : nullptr;
+}
+
+// Enemies come without an end until the gate is open. One enemy brings the key
+void arthuritis::linkGate(KEnvironment& kenv, CKGrpFightZone* zone, CKHkArFightDoor* gate)
+{
+	auto* fight = fightOf(kenv, zone);
+	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
+	if (!fight || !squad || zone->fightData.pools.empty() || zone->fightData.spawnPoints.empty()) return;
+	fight->links[GATE] = gate;
+	fight->links[MAIN_SQUAD] = squad;
+	fight->flag1 = fight->flag2 = 1;	// 2: enemies can carry the key
+	zone->fightData.pools[0].numEnemies = NO_LIMIT;
+	auto& wave = zone->fightData.constrainedSpawnPoints.emplace_back();
+	wave.position = zone->fightData.spawnPoints[0].position;
+	wave.direction = zone->fightData.spawnPoints[0].direction;
+	wave.flags = KEY_CARRIER;
+	wave.poolIndex = 0;
+	wave.numMembersToRespawn = 1;
+	wave.isConstrained = 1;
+	wave.squadGroup = squad;
+	placesChanged(zone);
+	chooseKeyCarrier(kenv, zone);
+}
+
+// Small enemies bring the keys. A brute that fights alone brings them itself, like in level 9: one brute for each padlock.
+// There is only one body. So no brute may come without a key, or the next key would have to wait for it
+bool arthuritis::chooseKeyCarrier(KEnvironment& kenv, CKGrpFightZone* zone, bool onlyCheck)
+{
+	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
+	if (!squad || !hasBrute(zone)) return true;
+	const bool gate = gateOf(kenv, zone) != nullptr, alone = gate && enemiesAtOnce(zone) == 0;
+	const float NEVER = 3600.0f;	// the game uses this number for it
+	bool right = true;
+	auto set = [&](auto& value, auto wanted) {
+		if (value == wanted) return;
+		right = false;
+		if (!onlyCheck) value = wanted;
+	};
+	for (auto& wave : zone->fightData.constrainedSpawnPoints)
+		if (wave.flags == KEY_CARRIER) set(wave.poolIndex, (decltype(wave.poolIndex))(alone ? BRUTE : SMALL));
+	for (auto& times : squad->ogThings)
+		if (times.size() > BRUTE)
+			for (size_t i = 0; i < times[BRUTE].ogt3.size(); ++i)
+				set(times[BRUTE].ogt3[i], alone ? NEVER : times[SMALL].ogt3[std::min(i, times[SMALL].ogt3.size() - 1)]);
+	auto& total = zone->fightData.pools[BRUTE].numEnemies;
+	if (alone || total == NO_LIMIT) set(total, alone ? NO_LIMIT : (uint16_t)1);
+	return right;
+}
+
+static bool bringsAtOnce(KEnvironment& kenv, CKGrpFightZone* zone);
+static bool hasOldPlaces(KEnvironment& kenv, CKGrpFightZone* zone);
+
+int arthuritis::giveTargets(KEnvironment& kenv)
+{
+	int count = 0;
+	for (int fid : { (int)CKHkCrumblyZone::FULL_ID, (int)CKHkArSoldier::FULL_ID })
+		for (CKObject* thing : kenv.levelObjects.getClassType(fid).objects)
+			if (isAdded(kenv, thing) && giveTarget(kenv, thing)) ++count;
+	return count;
+}
+
+bool arthuritis::isComplete(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	if (!isAdded(kenv, zone)) return true;
+	auto* fight = fightOf(kenv, zone);
+	return (isWoken(kenv, zone) || !startOf(kenv, zone)) && !hasOldPlaces(kenv, zone) && fitCarrying(kenv, zone, true) && chooseKeyCarrier(kenv, zone, true) && (!hasBrute(zone) || !fight || fight->moreLinks[BRUTE_SEQUENCE]);
+}
+
+bool arthuritis::repairFight(EditorInterface& ui, CKGrpFightZone* zone)
+{
+	auto& kenv = ui.kenv;
+	if (hasOldPlaces(kenv, zone)) spreadPlaces(ui, zone);
+	if (!isWoken(kenv, zone) || bringsAtOnce(kenv, zone)) wakeSquad(kenv, zone);
+	fitCarrying(kenv, zone);
+	chooseKeyCarrier(kenv, zone);
+	if (auto* fight = fightOf(kenv, zone); fight && hasBrute(zone) && !fight->moreLinks[BRUTE_SEQUENCE]) fight->moreLinks[BRUTE_SEQUENCE] = sequenceForBrutes(ui);
+	return isComplete(kenv, zone);
+}
+
+void arthuritis::unlinkGate(KEnvironment& kenv, CKHkArFightDoor* gate)
+{
+	CKGrpArEnemy* group = kenv.levelObjects.getFirst<CKGrpArEnemy>();
+	if (!group) return;
+	for (auto& fight : group->fights) {
+		if (fight.links[GATE].get() != gate) continue;
+		fight.links[GATE] = nullptr;
+		fight.links[MAIN_SQUAD] = nullptr;
+		if (CKGrpFightZone* zone = fight.zone.get(); zone && isAdded(kenv, zone)) {
+			std::erase_if(zone->fightData.constrainedSpawnPoints, [](auto& wave) { return wave.flags == KEY_CARRIER; });
+			chooseKeyCarrier(kenv, zone);
+			if (!zone->fightData.pools.empty()) zone->fightData.pools[0].numEnemies = (uint16_t)enemiesAtOnce(zone);
+		}
+	}
+}
+
+void arthuritis::setPadlocks(EditorInterface& ui, CKHkArFightDoor* gate, int count)
+{
+	std::vector<CKObject*> parts;
+	while (gate->gatePadlocks > std::max(count, 1)) {
+		const int last = gate->gatePadlocks - 1;
+		CKSceneNode* padlock = boundTo(gate->gateNodes[last]);
+		gate->gateNodes.erase(gate->gateNodes.begin() + last);
+		gate->gatePadlocks = (uint8_t)last;
+		if (!padlock) continue;
+		nodeParts(padlock, parts);
+		takeOut(padlock);
+	}
+	if (parts.empty()) return;
+	destroy(ui.kenv, parts);
+	ui.progeocache.clear();
+}
+
+CKHkArFightDoor* arthuritis::addGate(EditorInterface& ui, CKGrpFightZone* zone, int padlocks, const Vector3& place, KEnvironment& src)
+{
+	auto& kenv = ui.kenv;
+	if (!fightOf(kenv, zone) || gateOf(kenv, zone)) return nullptr;
+	CKHkArFightDoor* original = nullptr;
+	for (CKObject* object : src.levelObjects.getClassType<CKHkArFightDoor>().objects)
+		if (CKHkArFightDoor* gate = object->cast<CKHkArFightDoor>(); !original && whyNotCopied(src, gate).empty()) original = gate;
+	CKHook* copy = original ? copyThing(ui, original, place, &src) : nullptr;
+	if (!copy) return nullptr;
+	CKHkArFightDoor* gate = copy->cast<CKHkArFightDoor>();
+	setPadlocks(ui, gate, padlocks);
+	linkGate(kenv, zone, gate);
+	fitSoldiers(ui, src);
+	return gate;
+}
+
+static const char* const START_NAME = "Fight starts", * const OVER_NAME = "Fight over";
+
+// Nothing in the trigger names the fight, because the fight mode is for all enemies. So the zone has to be inside of it
+CKDetectorEvent* arthuritis::startOf(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	for (CKObject* object : kenv.levelObjects.getClassType<CKTrigger>().objects) {
+		CKTrigger* rule = object->cast<CKTrigger>();
+		if (!std::string_view(kenv.getObjectName(rule)).starts_with(START_NAME) || !canBeRemoved(kenv, rule)) continue;
+		for (auto& act : rule->actions) {
+			CKDetectorEvent* start = act.event == 0x1101 && act.target.bound && act.target.get() ? act.target.get()->dyncast<CKDetectorEvent>() : nullptr;
+			if (!start || !isAdded(kenv, start) || !start->dbGeometry) continue;
+			Vector3 middle;
+			if (auto* box = std::get_if<AABoundingBox>(&start->dbGeometry->mgShape)) middle = (box->lowCorner + box->highCorner) * 0.5f;
+			else if (auto* ball = std::get_if<BoundingSphere>(&start->dbGeometry->mgShape)) middle = ball->center;
+			else continue;
+			const Vector3 way = middle - zone->zonePos1;
+			if (std::abs(way.x) <= zone->zoneSize1.x * 0.5f && std::abs(way.y) <= zone->zoneSize1.y * 0.5f && std::abs(way.z) <= zone->zoneSize1.z * 0.5f) return start;
+		}
+	}
+	return nullptr;
+}
+
+static bool hasCommand(CKTrigger* rule, CKObject* target, uint16_t event, bool zero)
+{
+	return std::any_of(rule->actions.begin(), rule->actions.end(), [&](auto& act) {
+		auto* number = std::get_if<uint32_t>(&act.value);
+		return act.event == event && act.target.bound && act.target.get() == target && number && (*number == 0) == zero;
+	});
+}
+
+static void addMissing(CKTrigger* rule, CKObject* target, uint16_t event, uint32_t value)
+{
+	if (hasCommand(rule, target, event, value == 0)) return;
+	auto& act = rule->actions.emplace_back();
+	act.target = target;
+	act.event = event;
+	act.value = value;
+}
+
+// The state, and the state after leaving the border and coming back (the game goes back to it, 0 without this).
+// Not 0D02 (all at once): at the start the game has not chosen spawn places yet, so they would stand around the sword. See facts/spawn-places.md
+static void addWaking(CKTrigger* rule, CKObject* squad)
+{
+	addMissing(rule, squad, 0x0D00, 1);
+	addMissing(rule, squad, 0x0D0D, 1);
+	std::erase_if(rule->actions, [&](auto& act) {
+		auto* number = std::get_if<uint32_t>(&act.value);
+		return act.event == 0x0D02 && act.target.bound && act.target.get() == squad && number && *number == 0;
+	});
+}
+
+// The trigger "Fight starts" of a fight
+static CKTrigger* startRule(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	CKDetectorEvent* start = arthuritis::startOf(kenv, zone);
+	if (!start) return nullptr;
+	for (CKObject* object : kenv.levelObjects.getClassType<CKTrigger>().objects) {
+		CKTrigger* rule = object->cast<CKTrigger>();
+		if (std::string_view(kenv.getObjectName(rule)).starts_with(START_NAME) && std::any_of(rule->actions.begin(), rule->actions.end(), [&](auto& act) { return act.target.bound && act.target.get() == start; })) return rule;
+	}
+	return nullptr;
+}
+
+static bool bringsAtOnce(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	CKTrigger* rule = startRule(kenv, zone);
+	return rule && hasCommand(rule, zone->childGroup.get(), 0x0D02, true);
+}
+
+// Made before spawn places could be moved
+static bool hasOldPlaces(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	for (CKGroup* child = zone->childGroup.get(); child; child = child->nextGroup.get())
+		if (CKGrpSquadX2* squad = child->dyncast<CKGrpSquadX2>(); squad && squad->ogBytes.size() != zone->fightData.spawnPoints.size()) return true;
+	return bringsAtOnce(kenv, zone);
+}
+
+bool arthuritis::isWoken(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	bool now = false, later = false;
+	for (CKObject* object : kenv.levelObjects.getClassType<CKTrigger>().objects) {
+		now |= hasCommand(object->cast<CKTrigger>(), zone->childGroup.get(), 0x0D00, false);
+		later |= hasCommand(object->cast<CKTrigger>(), zone->childGroup.get(), 0x0D0D, false);
+	}
+	return now && later;
+}
+
+bool arthuritis::wakeSquad(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	CKDetectorEvent* start = startOf(kenv, zone);
+	CKObject* squad = zone->childGroup.get();
+	if (!start || !squad) return false;
+	CKTrigger* first = startRule(kenv, zone);
+	for (CKObject* object : kenv.levelObjects.getClassType<CKTrigger>().objects) {
+		CKTrigger* rule = object->cast<CKTrigger>();
+		if (canBeRemoved(kenv, rule) && hasCommand(rule, squad, 0x0D00, true)) addMissing(rule, squad, 0x0D0D, 0);	// "Gate open, no more enemies"
+	}
+	if (!first) return false;
+	addWaking(first, squad);
+	for (auto& data : zone->ckgfzUnk44.enx2.datas)
+		if (auto* node = data.get() ? std::get_if<CKComparedData::CmpDataEventNode>(&data->cmpdatValue) : nullptr)
+			if (CKTrigger* rule = node->cmpdatT2Trigger.get(); rule && std::string_view(kenv.getObjectName(rule)).starts_with(OVER_NAME)) addMissing(rule, squad, 0x0D0D, 0);
+	return true;
+}
+
+// Everything a fight with a locked gate needs to run. The user can change all of it
+void arthuritis::triggersForGate(EditorInterface& ui, CKGrpFightZone* zone, CKHkArFightDoor* gate, CKDetectorEvent* start)
+{
+	auto& kenv = ui.kenv;
+	const int sector = sectorForNewThings(kenv);
+	CKObject* squad = zone->childGroup.get();
+	auto command = [](CKTrigger* rule, CKObject* target, uint16_t event, auto value) {
+		auto& act = rule->actions.emplace_back();
+		act.target = target;
+		act.event = event;
+		act.value = value;
+	};
+	auto trigger = [&](CKObject* sender, const char* slot, const char* name) {
+		CKTrigger* rule = newRule(ui, sender, slot, sector);
+		if (rule) kenv.setObjectName(rule, name);
+		return rule;
+	};
+	if (CKTrigger* rule = start ? trigger(start, "deOnEnter", gate ? "Fight starts, gate closes" : START_NAME) : nullptr) {
+		command(rule, kenv.levelObjects.getFirst<CKGrpArEnemy>(), 0x1305, (uint8_t)1);
+		if (gate) command(rule, gate, 0x0996, (uint8_t)0);
+		if (gate) command(rule, zone, 0x0D01, (uint32_t)0);
+		addWaking(rule, squad);
+		command(rule, start, 0x1101, (uint8_t)0);
+	}
+	if (!gate) {
+		if (CKTrigger* rule = trigger(zone, "ckgfzUnk44", OVER_NAME)) {
+			command(rule, kenv.levelObjects.getFirst<CKGrpArEnemy>(), 0x1305, (uint8_t)0);
+			command(rule, squad, 0x0D0D, (uint32_t)0);
+		}
+		triggersForCage(ui, zone);
+		return;
+	}
+	if (CKTrigger* rule = trigger(gate, "gateEvent1", "Padlock open, next key")) command(rule, zone, 0x0D01, (uint32_t)0);
+	if (CKTrigger* rule = trigger(gate, "gateEvent9", "Gate open, no more enemies")) {
+		command(rule, squad, 0x0D00, (uint32_t)0);
+		command(rule, squad, 0x0D0D, (uint32_t)0);
+	}
+	triggersForCage(ui, zone);
+}
+
+// ---- The cage. See facts/hero-cage.md ----
+
+static const uint16_t FIGHT_MODE = 0x1305, CAGE_COMES = 0x0997, CAGE_LEAVES = 0x0998, CAGE_SHOWS = 0x099A;
+static const int CAPTURE_SHAKES[] = { 6, 8 };	// links of a fight: the controller shakes when a small enemy or a brute catches a hero
+
+CKHkArHeroCage* arthuritis::cageOf(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	auto* fight = fightOf(kenv, zone);
+	return fight && fight->links[CAGE] ? fight->links[CAGE]->dyncast<CKHkArHeroCage>() : nullptr;
+}
+
+static CKGrpFightZone* fightWithCage(KEnvironment& kenv, CKHkArHeroCage* cage)
+{
+	if (CKGrpArEnemy* group = cage ? kenv.levelObjects.getFirst<CKGrpArEnemy>() : nullptr)
+		for (auto& fight : group->fights)
+			if (fight.links[CAGE].get() == cage) return fight.zone.get();
+	return nullptr;
+}
+
+CKHkArHeroCage* arthuritis::addCage(EditorInterface& ui, CKGrpFightZone* zone, const Vector3& place, KEnvironment& src)
+{
+	auto& kenv = ui.kenv;
+	if (!isAdded(kenv, zone) || !fightOf(kenv, zone) || cageOf(kenv, zone)) return nullptr;
+	CKHkArHeroCage* original = nullptr;
+	for (CKObject* object : src.levelObjects.getClassType<CKHkArHeroCage>().objects)
+		if (CKHkArHeroCage* cage = object->cast<CKHkArHeroCage>(); !original && whyNotCopied(src, cage).empty()) original = cage;
+	CKHook* copy = original ? copyThing(ui, original, place, &src) : nullptr;
+	if (!copy) return nullptr;
+	CKHkArHeroCage* cage = copy->cast<CKHkArHeroCage>();
+	auto* fight = fightOf(kenv, zone);
+	fight->links[CAGE] = cage;
+	// Numbers that nearly all fights with a cage have
+	fight->times = { 1.5f, 3.5f, 2.0f, 10.0f, 0.0f, 0.75f, 0.0f, 0.75f };
+	fight->flag1 = 1;
+	CKObject* shake = nullptr;
+	for (auto& other : src.levelObjects.getFirst<CKGrpArEnemy>()->fights)
+		if (!shake && other.links[CAGE] && other.links[CAPTURE_SHAKES[0]]) shake = other.links[CAPTURE_SHAKES[0]].get();
+	if (shake) {
+		Copier copier{ ui, kenv, src, 0, sectorForNewThings(kenv) - 1 };
+		CKObject* mine = copier.shared(shake);
+		giveName(kenv, mine, "new_capture");
+		for (int link : CAPTURE_SHAKES) fight->links[link] = mine;
+	}
+	fitCarrying(kenv, zone);
+	return cage;
+}
+
+static void unlinkCage(KEnvironment& kenv, CKHkArHeroCage* cage)
+{
+	CKGrpFightZone* zone = fightWithCage(kenv, cage);
+	auto* fight = zone ? fightOf(kenv, zone) : nullptr;
+	if (!fight) return;
+	fight->links[CAGE] = nullptr;
+	fight->flag1 = fight->links[GATE] ? 1 : 0;
+	CKObject* shake = fight->links[CAPTURE_SHAKES[0]].get();
+	if (shake && isAdded(kenv, shake)) {
+		for (int link : CAPTURE_SHAKES) fight->links[link] = nullptr;
+		destroy(kenv, { shake });
+	}
+	arthuritis::fitCarrying(kenv, zone);
+}
+
+// Not on a spawn place, not at the gate or behind it, and on a floor where enemies can walk
+bool arthuritis::goodForCage(EditorInterface& ui, CKGrpFightZone* zone, const Vector3& place)
+{
+	const Vector3 middle = middleOf(zone);
+	auto near2 = [&](const Vector3& other, float distance) { return Vector3(other.x - place.x, 0.0f, other.z - place.z).len3() < distance; };
+	if (std::any_of(zone->fightData.spawnPoints.begin(), zone->fightData.spawnPoints.end(), [&](auto& spot) { return near2(spot.position, 3.0f); })) return false;
+	if (auto* gate = gateOf(ui.kenv, zone)) {
+		const Vector3 at = gate->node->getGlobalMatrix().getTranslationVector(), way(at.x - middle.x, 0.0f, at.z - middle.z);
+		const float distance = way.len3();
+		if (near2(at, 5.0f) || (distance > 3.0f && (place - middle).dot(way) / distance > distance - 3.0f)) return false;
+	}
+	return std::abs(place.y - middle.y) < 2.0f && canWalkFrom(ui, place);
+}
+
+bool arthuritis::placeForCage(EditorInterface& ui, CKGrpFightZone* zone, Vector3& place)
+{
+	const Vector3 middle = middleOf(zone);
+	const bool alongX = std::abs(ui.camera.direction.x) > std::abs(ui.camera.direction.z);
+	const Vector3 away = alongX ? Vector3(ui.camera.direction.x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f) : Vector3(0.0f, 0.0f, ui.camera.direction.z < 0.0f ? -1.0f : 1.0f);
+	const Vector3 side(away.z, 0.0f, -away.x);
+	for (float distance : { 6.5f, 5.0f })
+		for (const Vector3& way : { side - away, side * -1.0f - away, side + away, away - side }) {
+			place = middle + way * distance;
+			if (float height; floorAt(ui, place + Vector3(0.0f, 1.0f, 0.0f), nullptr, height)) place.y = height;
+			else continue;
+			if (goodForCage(ui, zone, place)) return true;
+		}
+	return false;
+}
+
+void arthuritis::moveCage(EditorInterface& ui, CKGrpFightZone* zone, const Vector3& way)
+{
+	CKHkArHeroCage* cage = cageOf(ui.kenv, zone);
+	if (!cage || !isAdded(ui.kenv, cage) || way.len3() < 1e-5f) return;
+	Matrix place = cage->node->getGlobalMatrix();
+	place.setTranslation(place.getTranslationVector() + way);
+	stickToFloor(ui, cage->node.get(), place);
+	ui.moveHook(cage, place);
+}
+
+// The trigger "Fight over" of a fight without a gate
+static CKTrigger* overRule(KEnvironment& kenv, CKGrpFightZone* zone)
+{
+	for (auto& data : zone->ckgfzUnk44.enx2.datas)
+		if (auto* node = data.get() ? std::get_if<CKComparedData::CmpDataEventNode>(&data->cmpdatValue) : nullptr)
+			if (CKTrigger* rule = node->cmpdatT2Trigger.get(); rule && std::string_view(kenv.getObjectName(rule)).starts_with(OVER_NAME)) return rule;
+	return nullptr;
+}
+
+// Conditions of a trigger that ask for a state of this object
+static std::vector<CKComparator*> questionsAbout(CKTrigger* rule, CKObject* object)
+{
+	std::vector<CKComparator*> list;
+	std::vector<CKObject*> parts;
+	conditionParts(rule->condition.get(), parts);
+	for (CKObject* part : parts)
+		if (CKComparator* is = part->dyncast<CKComparator>(); is && is->leftCmpData)
+			if (auto* state = is->leftCmpData->getDataType() == 0 ? std::get_if<0>(&is->leftCmpData->cmpdatValue) : nullptr; state && state->cmpdatT0Ref.get() == object) list.push_back(is);
+	return list;
+}
+
+void arthuritis::triggersForCage(EditorInterface& ui, CKGrpFightZone* zone)
+{
+	auto& kenv = ui.kenv;
+	CKHkArHeroCage* cage = cageOf(kenv, zone);
+	CKObject *squad = zone->childGroup.get(), *enemies = kenv.levelObjects.getFirst<CKGrpArEnemy>();
+	if (!cage || !squad) return;
+	const int sector = sectorForNewThings(kenv);
+	auto command = [](CKTrigger* rule, CKObject* target, uint16_t event, auto value) {
+		if (std::any_of(rule->actions.begin(), rule->actions.end(), [&](auto& act) { return act.event == event && act.target.bound && act.target.get() == target; })) return;
+		auto& act = rule->actions.emplace_back();
+		act.target = target;
+		act.event = event;
+		act.value = value;
+	};
+	auto onlyIf = [&](CKTrigger* rule, CKObject* object, uint32_t second, uint32_t kind, const char* french, auto value) {
+		CKComparator* is = addCondition(ui, rule, object, State{ 0, second, kind, french, "" });
+		if (kind == 0) is->rightCmpData->cmpdatValue.emplace<1>().value.emplace<0>((uint8_t)value);
+		if (!value) giveName(kenv, is->rightCmpData.get(), kind == 0 ? "Faux" : "0");
+	};
+	auto cageEmpty = [&](CKTrigger* rule, bool empty = true) { onlyIf(rule, cage, 162, 0, "Un h\xC3\xA9ros est-il DANS la cage ?", empty ? 0 : 1); };
+	auto noMoreCome = [&](CKTrigger* rule) { onlyIf(rule, squad, 0, 0, "No Spawn est l'\xC3\xA9tat courant", 1); };
+	auto nobodyLeft = [&](CKTrigger* rule) { onlyIf(rule, squad, 2, 1, "Nombre d'ennemi total", 0); };
+	auto end = [&](CKTrigger* rule) {
+		command(rule, enemies, FIGHT_MODE, (uint8_t)0);
+		command(rule, cage, CAGE_LEAVES, (uint8_t)0);
+		command(rule, squad, 0x0D0D, (uint32_t)0);
+	};
+	// Null if there is one with this name already
+	auto trigger = [&](CKObject* sender, const char* slot, const char* name) -> CKTrigger* {
+		EventNode* event = nodeOf(kenv, sender, slot);
+		if (!event) return nullptr;
+		for (auto& data : event->enx2.datas)
+			if (auto* node = data.get() ? std::get_if<CKComparedData::CmpDataEventNode>(&data->cmpdatValue) : nullptr)
+				if (CKTrigger* rule = node->cmpdatT2Trigger.get(); rule && std::string_view(kenv.getObjectName(rule)).starts_with(name)) return nullptr;
+		CKTrigger* rule = newRule(ui, sender, slot, sector);
+		if (rule) kenv.setObjectName(rule, name);
+		return rule;
+	};
+
+	if (CKTrigger* start = startRule(kenv, zone)) {
+		command(start, cage, CAGE_SHOWS, (uint8_t)0);
+		command(start, cage, CAGE_COMES, (uint8_t)0);
+	}
+	if (CKHkArFightDoor* gate = gateOf(kenv, zone)) {
+		// Enemies come without an end, so the fight itself never reports that it is over
+		if (CKTrigger* rule = trigger(zone, "ckgfzUnk42", "Last enemy beaten, cage leaves")) {
+			noMoreCome(rule);
+			nobodyLeft(rule);
+			cageEmpty(rule);
+			end(rule);
+		}
+		if (CKTrigger* rule = trigger(gate, "gateEvent9", "Gate open, nobody left")) {
+			nobodyLeft(rule);
+			cageEmpty(rule);
+			end(rule);
+		}
+	}
+	else {
+		if (CKTrigger* rule = overRule(kenv, zone)) {
+			if (questionsAbout(rule, cage).empty()) cageEmpty(rule);
+			end(rule);
+		}
+		// The squad remembers it for later: in state 0 no enemies come
+		if (CKTrigger* rule = trigger(zone, "ckgfzUnk44", "Last enemy beaten, hero in the cage")) {
+			cageEmpty(rule, false);
+			command(rule, squad, 0x0D00, (uint32_t)0);
+			command(rule, squad, 0x0D0D, (uint32_t)0);
+		}
+	}
+	// The cage reports this also when it arrives, but then the squad is not in state 0
+	if (CKTrigger* rule = trigger(cage, "cageEvent6", "Hero saved, fight over")) {
+		noMoreCome(rule);
+		nobodyLeft(rule);
+		end(rule);
+	}
+}
+
+void arthuritis::moveFight(CKGrpFightZone* zone, const Vector3& place)
+{
+	const Vector3 way = place - middleOf(zone);
+	zone->zonePos1 = place + Vector3(0.0f, zone->zoneSize1.y * 0.5f - 2.0f, 0.0f);
+	zone->zonePos2 = place + Vector3(0.0f, zone->zoneSize2.y * 0.5f - 2.0f, 0.0f);
+	for (auto& spot : zone->fightData.spawnPoints) spot.position += way;
+	for (auto& wave : zone->fightData.constrainedSpawnPoints) wave.position += way;
+	for (CKGroup* child = zone->childGroup.get(); child; child = child->nextGroup.get())
+		if (CKGrpSquadX2* squad = child->dyncast<CKGrpSquadX2>())
+			for (auto& phase : squad->phases) {
+				for (int i = 0; i < 3; ++i)
+					for (int j = 0; j < 3; ++j) phase.mat.m[i][j] = i == j ? 1.0f : 0.0f;
+				phase.mat._41 = place.x;
+				phase.mat._42 = place.y;
+				phase.mat._43 = place.z;
+			}
+}
+
+Vector3 arthuritis::middleOf(CKGrpFightZone* zone)
+{
+	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
+	return squad && !squad->phases.empty() ? squad->phases[0].mat.getTranslationVector() : zone->zonePos1;
+}
+
+// ---- Spawn places. See facts/spawn-places.md ----
+
+// The game reads one yes or no for each place from every squad. Enemies look at the middle. Key carriers come at the first place on the floor
+void arthuritis::placesChanged(CKGrpFightZone* zone)
+{
+	auto& spots = zone->fightData.spawnPoints;
+	const Vector3 middle = middleOf(zone);
+	for (auto& spot : spots) {
+		const Vector3 way(middle.x - spot.position.x, 0.0f, middle.z - spot.position.z);
+		spot.direction = way.len3() > 0.1f ? way.normal() : Vector3(0.0f, 0.0f, 1.0f);
+	}
+	for (CKGroup* child = zone->childGroup.get(); child; child = child->nextGroup.get())
+		if (CKGrpSquadX2* squad = child->dyncast<CKGrpSquadX2>()) squad->ogBytes.resize(spots.size(), 1);
+	auto onFloor = std::find_if(spots.begin(), spots.end(), [](auto& spot) { return !dropsFromAbove(spot.flags); });
+	for (auto& wave : zone->fightData.constrainedSpawnPoints)
+		if (wave.flags == KEY_CARRIER) {
+			wave.position = onFloor != spots.end() ? onFloor->position : middle;
+			wave.direction = onFloor != spots.end() ? onFloor->direction : Vector3(0.0f, 0.0f, 1.0f);
+		}
+}
+
+bool arthuritis::dropsFromAbove(uint8_t flags) { return flags >> 3 == 2; }
+
+bool arthuritis::placeOnFloor(EditorInterface& ui, Vector3& place, bool above)
+{
+	const float up = above ? DROP_HEIGHT : 0.0f;
+	float height;
+	if (!floorAt(ui, place, nullptr, height) || place.y - height > up + 4.0f) return false;
+	place.y = height + up;
+	return true;
+}
+
+void arthuritis::placesToFloor(EditorInterface& ui, CKGrpFightZone* zone)
+{
+	for (auto& spot : zone->fightData.spawnPoints) placeOnFloor(ui, spot.position, dropsFromAbove(spot.flags));
+	placesChanged(zone);
+}
+
+bool arthuritis::canWalkFrom(EditorInterface& ui, const Vector3& place)
+{
+	float height;
+	return floorAt(ui, place, nullptr, height) && hasWalkingMap(ui.kenv, Vector3(place.x, height, place.z));
+}
+
+void arthuritis::setDropsFromAbove(EditorInterface& ui, CKGrpFightZone* zone, int number, bool above)
+{
+	auto& spot = zone->fightData.spawnPoints[number];
+	if (dropsFromAbove(spot.flags) == above) return;
+	spot.flags = (spot.flags & 7) | (above ? 2 << 3 : 0);
+	float height;
+	if (floorAt(ui, spot.position, nullptr, height)) spot.position.y = height + (above ? DROP_HEIGHT : 0.0f);
+	else spot.position.y += above ? DROP_HEIGHT : -DROP_HEIGHT;
+	placesChanged(zone);
+}
+
+int arthuritis::addSpawnPlace(CKGrpFightZone* zone, const Vector3& place)
+{
+	auto& spots = zone->fightData.spawnPoints;
+	if (spots.size() >= MOST_PLACES) return -1;
+	auto& spot = spots.emplace_back();
+	spot.position = place;
+	spot.flags = spots[0].flags & 7;
+	placesChanged(zone);
+	return (int)spots.size() - 1;
+}
+
+bool arthuritis::removeSpawnPlace(CKGrpFightZone* zone, int number)
+{
+	auto& spots = zone->fightData.spawnPoints;
+	if (spots.size() < 2 || number < 0 || number >= (int)spots.size()) return false;
+	spots.erase(spots.begin() + number);
+	placesChanged(zone);
+	return true;
+}
+
+// Four places around the sword, as far away as enemies can walk from
+void arthuritis::spreadPlaces(EditorInterface& ui, CKGrpFightZone* zone)
+{
+	auto& spots = zone->fightData.spawnPoints;
+	const Vector3 middle = middleOf(zone);
+	spots.clear();
+	for (const Vector3& side : { Vector3(0.0f, 0.0f, -1.0f), Vector3(1.0f, 0.0f, 0.0f), Vector3(-1.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 1.0f) })
+		for (float distance : { 10.0f, 8.0f, 6.0f, 4.0f }) {
+			Vector3 place = middle + side * distance;
+			float height;
+			if (!floorAt(ui, place, nullptr, height) || std::abs(height - middle.y) > 2.0f) continue;
+			place.y = height;
+			if (!hasWalkingMap(ui.kenv, place)) continue;
+			spots.emplace_back().position = place;
+			break;
+		}
+	if (spots.empty()) spots.emplace_back().position = middle + Vector3(0.0f, 0.0f, -4.0f);
+	if (auto* gate = gateOf(ui.kenv, zone)) notBehindGate(zone, gate->node->getGlobalMatrix().getTranslationVector());
+	placesChanged(zone);
+}
+
+// Enemies must not appear on the other side of the gate
+void arthuritis::notBehindGate(CKGrpFightZone* zone, const Vector3& gate)
+{
+	auto& spots = zone->fightData.spawnPoints;
+	const Vector3 middle = middleOf(zone), way(gate.x - middle.x, 0.0f, gate.z - middle.z);
+	const float distance = way.len3();
+	if (distance < 3.0f) return;
+	auto behind = [&](auto& spot) { return (spot.position - middle).dot(way) / distance > distance - 2.0f; };
+	if (std::all_of(spots.begin(), spots.end(), behind)) {
+		spots.resize(1);
+		spots[0].position = middle;
+	}
+	else std::erase_if(spots, behind);
+	placesChanged(zone);
+}
+
+static Vector3 placeInFormation(int number, int count)
+{
+	if (count <= 3) return Vector3((number - (count - 1) * 0.5f) * 3.0f, 0.0f, 0.0f);	// a line
+	const float angle = number * 6.2831853f / count, radius = 0.6f * count;	// a ring
+	return Vector3(std::cos(angle) * radius, 0.0f, std::sin(angle) * radius);
+}
+
+int arthuritis::enemiesAtOnce(CKGrpFightZone* zone)
+{
+	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
+	if (!squad || squad->phases.empty()) return 0;
+	CKChoreography* moves = squad->phases.back().choreography.get();
+	if (!moves || moves->keys.empty()) return 0;
+	auto& places = moves->keys[0]->slots;
+	return (int)std::count_if(places.begin(), places.end(), [](auto& place) { return (place.enemyGroup & 0xFF) == SMALL; });
+}
+
+// The places of the squad: the brute in the middle, the small ones around it
+static bool arrange(CKGrpFightZone* zone, int count, bool brute)
+{
+	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
+	if (!squad || squad->phases.empty() || zone->fightData.spawnPoints.empty()) return false;
+	for (auto& phase : squad->phases)
+		for (auto& key : phase.choreography->keys)
+			if (key->slots.empty()) return false;
+	for (auto& phase : squad->phases)
+		for (auto& key : phase.choreography->keys) {
+			key->slots.resize(count + (brute ? 1 : 0), key->slots[0]);
+			for (int i = 0; i < count; ++i) {
+				auto& place = key->slots[i];
+				place.enemyGroup = SMALL;
+				place.position = placeInFormation(i, count);
+				if (brute && count <= 3) place.position.z = 4.0f;
+			}
+			if (brute) {
+				key->slots[count].enemyGroup = BRUTE;
+				key->slots[count].position = Vector3(0.0f, 0.0f, 0.0f);
+			}
+		}
+	const Matrix& at = squad->phases[0].mat;
+	arthuritis::moveFight(zone, Vector3(at._41, at._42, at._43));
+	auto& total = zone->fightData.pools[SMALL].numEnemies;
+	if (total != NO_LIMIT) total = count ? std::max(total, (uint16_t)count) : 0;
+	return true;
+}
+
+bool arthuritis::hasBrute(CKGrpFightZone* zone) { return zone->fightData.pools.size() > BRUTE; }
+
+bool arthuritis::canHaveBrute(KEnvironment& kenv)
+{
+	CKGrpPoolSquad* pool;
+	int sector;
+	return originalBrute(kenv, pool, sector) != nullptr;
+}
+
+bool arthuritis::setBrute(EditorInterface& ui, CKGrpFightZone* zone, bool brute)
+{
+	auto& kenv = ui.kenv;
+	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
+	auto& pools = zone->fightData.pools;
+	if (!squad || !isAdded(kenv, zone) || pools.empty()) return false;
+	if (hasBrute(zone) == brute) return true;
+	if (brute) {
+		CKGrpPoolSquad* pool = bruteForFights(ui);
+		if (!pool) return false;
+		auto& entry = pools.emplace_back();
+		entry.pool = pool;
+		entry.numEnemies = 1;
+	}
+	else pools.resize(1);
+	for (auto& times : squad->ogThings)	// one line for each kind of enemy
+		if (!times.empty()) times.resize(pools.size(), times[0]);
+	const bool done = arrange(zone, std::max(enemiesAtOnce(zone), brute ? 0 : 1), brute);
+	if (auto* fight = fightOf(kenv, zone)) fight->moreLinks[BRUTE_SEQUENCE] = brute ? sequenceForBrutes(ui) : nullptr;
+	for (auto& wave : zone->fightData.constrainedSpawnPoints) if (!brute) wave.poolIndex = SMALL;
+	chooseKeyCarrier(kenv, zone);
+	fitCarrying(kenv, zone);
+	return removeUnusedSoldiers(kenv) == 0 && done;
+}
+
+// The game brings as many enemies as the formation of the squad has places: see facts/how-enemies-appear.md
+bool arthuritis::setEnemiesAtOnce(EditorInterface& ui, CKGrpFightZone* zone, int count, KEnvironment& src)
+{
+	auto& kenv = ui.kenv;
+	CKGrpSquadX2* squad = zone->childGroup ? zone->childGroup->dyncast<CKGrpSquadX2>() : nullptr;
+	if (!squad || !isAdded(kenv, zone) || zone->fightData.spawnPoints.empty() || zone->fightData.pools.empty()) return false;
+	count = std::clamp(count, hasBrute(zone) ? 0 : 1, MOST_AT_ONCE);
+	if (count != enemiesAtOnce(zone) && !arrange(zone, count, hasBrute(zone))) return false;
+	chooseKeyCarrier(kenv, zone);
+	return fitSoldiers(ui, src);
+}
+
+// The stages of an enemy: life points, seconds between attacks. Before the last stage the eyes are red. See facts/enemy-strength.md
+namespace {
+	struct Stage { uint8_t life; float pause; };
+	struct Strength { std::vector<Stage> stages; float firstPause; };
+	const Strength& strengthNumber(int number, bool brute)
+	{
+		static const Strength brutes[STRENGTHS] = {
+			{ { { 80, 3.0f }, { 120, 3.5f } }, 2.0f },			// not in the game
+			{ { { 150, 2.5f }, { 255, 3.0f } }, 2.0f },			// levels 3 to 10. The original settings are used
+			{ { { 200, 1.5f }, { 255, 2.0f } }, 1.25f },		// not in the game
+			{ { { 255, 0.75f }, { 255, 1.5f } }, 0.5f },		// a little slower than in level 12
+		};
+		if (brute) return brutes[number];
+		static const Strength all[STRENGTHS] = {
+			{ { { 30, 2.75f } }, 2.5f },						// level 2, the first ones
+			{ { { 40, 2.75f }, { 30, 3.25f } }, 2.5f },			// levels 2, 9, 13
+			{ { { 48, 1.5f }, { 36, 2.0f } }, 1.25f },			// levels 5 to 12
+			{ { { 80, 0.75f }, { 60, 1.0f } }, 0.5f },			// not in the game
+		};
+		return all[number];
+	}
+
+	int strengthOf(CKArEnemyCpnt* settings, bool brute)
+	{
+		for (int i = 0; i < STRENGTHS; ++i) {
+			auto& stages = strengthNumber(i, brute).stages;
+			if (std::equal(stages.begin(), stages.end(), settings->effects.begin(), settings->effects.end(), [](const Stage& a, const CKArEnemyCpnt::Effect& b) { return a.life == b.colors[0]; })) return i;
+		}
+		return -1;
+	}
+}
+
+static bool carries(CKArEnemyCpnt* settings) { return (settings->settings2[ABILITIES] & CARRY) != 0; }
+
+static void setCarries(CKArEnemyCpnt* settings, bool carry)
+{
+	if (carry) settings->settings2[ABILITIES] |= CARRY;
+	else settings->settings2[ABILITIES] &= ~CARRY;
+}
+
+// Fights share the settings of their enemies. So there is one with this ability, and one without
+bool arthuritis::fitCarrying(KEnvironment& kenv, CKGrpFightZone* zone, bool onlyCheck)
+{
+	if (!isAdded(kenv, zone)) return true;
+	const bool wanted = cageOf(kenv, zone) != nullptr;
+	bool right = true;
+	for (size_t kind = 0; kind < zone->fightData.pools.size(); ++kind) {
+		auto& entry = zone->fightData.pools[kind];
+		CKGrpPoolSquad* pool = entry.pool.get();
+		CKArEnemyCpnt* now = pool && isAdded(kenv, pool) && entry.componentIndex < pool->components.size() ? pool->components[entry.componentIndex]->dyncast<CKArEnemyCpnt>() : nullptr;
+		if (!now || carries(now) == wanted) continue;
+		right = false;
+		if (onlyCheck) continue;
+		const int strength = ::strengthOf(now, kind == BRUTE);
+		size_t other = 0;
+		for (; other < pool->components.size(); ++other)
+			if (auto* settings = pool->components[other]->dyncast<CKArEnemyCpnt>(); settings && strength >= 0 && ::strengthOf(settings, kind == BRUTE) == strength && carries(settings) == wanted) break;
+		if (other == pool->components.size()) {
+			CKArEnemyCpnt* copy = kenv.cloneObject<CKObject>(now, -1)->cast<CKArEnemyCpnt>();
+			giveName(kenv, copy, kenv.getObjectName(now));
+			setCarries(copy, wanted);
+			pool->components.emplace_back(copy);
+		}
+		entry.componentIndex = (uint8_t)other;
+	}
+	return right;
+}
+
+int arthuritis::strengthOf(CKGrpFightZone* zone, bool brute)
+{
+	if (zone->fightData.pools.size() <= (size_t)brute) return -1;
+	auto& entry = zone->fightData.pools[brute];
+	CKGrpPoolSquad* pool = entry.pool.get();
+	if (!pool || entry.componentIndex >= pool->components.size()) return -1;
+	CKArEnemyCpnt* settings = pool->components[entry.componentIndex]->dyncast<CKArEnemyCpnt>();
+	return settings ? ::strengthOf(settings, brute) : -1;
+}
+
+// Every strength has its settings, made when a fight uses it for the first time. They go with the last fight
+bool arthuritis::setStrength(KEnvironment& kenv, CKGrpFightZone* zone, int strength, bool brute)
+{
+	if (strength < 0 || strength >= STRENGTHS || !isAdded(kenv, zone) || zone->fightData.pools.size() <= (size_t)brute) return false;
+	auto& entry = zone->fightData.pools[brute];
+	CKGrpPoolSquad* pool = entry.pool.get();
+	if (!pool || !isAdded(kenv, pool) || pool->components.empty()) return false;
+	const bool carry = cageOf(kenv, zone) != nullptr;
+	for (size_t i = 0; i < pool->components.size(); ++i)
+		if (auto* settings = pool->components[i]->dyncast<CKArEnemyCpnt>(); settings && ::strengthOf(settings, brute) == strength && carries(settings) == carry) {
+			entry.componentIndex = (uint8_t)i;
+			return true;
+		}
+	CKArEnemyCpnt* first = pool->components[0]->dyncast<CKArEnemyCpnt>();
+	if (!first || first->effects.empty()) return false;
+	CKArEnemyCpnt* copy = kenv.cloneObject<CKObject>(first, -1)->cast<CKArEnemyCpnt>();
+	giveName(kenv, copy, kenv.getObjectName(first));
+	const Strength& wanted = strengthNumber(strength, brute);
+	copy->effects.clear();
+	for (size_t i = 0; i < wanted.stages.size(); ++i) {
+		const bool red = i + 1 < wanted.stages.size();
+		auto& stage = copy->effects.emplace_back(red ? first->effects.front() : first->effects.back());
+		for (auto& attack : stage.steps) attack.b = wanted.stages[i].pause;
+		stage.colors[0] = wanted.stages[i].life;
+		if (first->effects.size() > 1) continue;	// it has red and yellow eyes already
+		stage.colors = red ? std::array<uint8_t, 9>{ wanted.stages[i].life, 255, 0, 0, 255, 200, 65, 0, 255 } : std::array<uint8_t, 9>{ wanted.stages[i].life, 255, 255, 0, 255, 0, 0, 0, 255 };
+		stage.numbers = red ? std::array<float, 3>{ 0.85f, 3.0f, 1.0f } : std::array<float, 3>{ 1.0f, 4.0f, 1.5f };
+	}
+	std::memcpy(&copy->settings2[133], &wanted.firstPause, 4);
+	setCarries(copy, carry);
+	pool->components.emplace_back(copy);
+	entry.componentIndex = (uint8_t)(pool->components.size() - 1);
+	return true;
+}
+
+bool arthuritis::fitSoldiers(EditorInterface& ui, KEnvironment& src)
+{
+	auto& kenv = ui.kenv;
+	CKGrpPoolSquad* pool = addedSoldiers(kenv);
+	CKGrpFightZone* original = fightPattern(src);
+	if (!pool || !original) return false;
+	const int wanted = soldiersNeeded(kenv);
+	if (countSoldiers(pool) > wanted) return removeSoldiers(kenv, pool, wanted) == 0;
+	if (countSoldiers(pool) == wanted) return true;
+	CKHkArSoldier* like = pool->childHook ? pool->childHook->cast<CKHkArSoldier>() : anySoldier(kenv);
+	Copier copier{ ui, kenv, src, original->zoneSomething - 1, sectorForNewThings(kenv) - 1 };
+	return growSoldiers(copier, original->fightData.pools.at(0).pool.get(), pool, like, wanted, like->homePosition);
+}
+
+int arthuritis::destroyObjects(KEnvironment& kenv, const std::vector<CKObject*>& objects) { return destroy(kenv, objects); }
+
+// An invisible area that notices heroes, made like the ones of the game: see facts/detectors-in-the-game.md
+CKDetectorEvent* arthuritis::addZone(EditorInterface& ui, bool ball, const Vector3& middle)
+{
+	auto& kenv = ui.kenv;
+	const int sector = sectorForNewThings(kenv);
+	auto& lists = kenv.levelObjects.getClassType<CKSectorDetector>().objects;
+	CKDetectedMovable* who = whoCanBeNoticed(kenv).empty() ? nullptr : whoCanBeNoticed(kenv)[0].second;
+	if (sector <= 0 || sector >= (int)lists.size() || !who) return nullptr;
+	const std::string name = freeName<CKDetectorEvent>(kenv, "new_zone_");
+	CMultiGeometry* shape = kenv.createAndInitObject<CMultiGeometry>();
+	if (ball) shape->mgShape.emplace<BoundingSphere>(middle, 2.0f);
+	else shape->mgShape.emplace<AABoundingBox>(middle + Vector3(2.0f, 1.5f, 2.0f), middle - Vector3(2.0f, 1.5f, 2.0f));
+	CKDetectorEvent* zone = kenv.createAndInitObject<CKDetectorEvent>();
+	zone->dbFlags = 0x71;
+	zone->dbGeometry = shape;
+	zone->dbMovable = who;
+	zone->dbSectorIndex = sector;
+	lists[sector]->cast<CKSectorDetector>()->sdDetectors.emplace_back(zone);
+	giveName(kenv, shape, name);
+	giveName(kenv, zone, name);
+	return zone;
+}
+
+// The hero that is played comes first
+std::vector<std::pair<std::string, CKDetectedMovable*>> arthuritis::whoCanBeNoticed(KEnvironment& kenv)
+{
+	std::vector<std::pair<std::string, CKDetectedMovable*>> list;
+	for (CKObject* object : kenv.levelObjects.getClassType<CKDetectedMovable>().objects) {
+		CKDetectedMovable* who = object->cast<CKDetectedMovable>();
+		std::string word;
+		if (who->dtmovMovables.size() == 3) word = "any of the heroes";
+		else if (who->dtmovMovables.size() == 1 && who->dtmovMovables[0].dtmovSceneNode.bound && who->dtmovMovables[0].dtmovSceneNode.get()) {
+			const std::string name = kenv.getObjectName(who->dtmovMovables[0].dtmovSceneNode.get());
+			if (name.starts_with("Movable")) word = "the hero that is played";
+			else if (name.find("her_arthur") != std::string::npos) word = "Arthur";
+			else if (name.find("her_selenia") != std::string::npos) word = "Selenia";
+			else if (name.find("her_betameche") != std::string::npos) word = "Betameche";
+		}
+		if (word.empty()) continue;	// a block of a puzzle, or nobody
+		if (word == "the hero that is played") list.insert(list.begin(), { word, who });
+		else list.push_back({ word, who });
+	}
+	return list;
+}
+
 bool arthuritis::canBeRemoved(const KEnvironment& kenv, CKObject* object)
 {
-	return object && (object->isSubclassOf<CKHkPressionStone>() || object->isSubclassOf<CKHkDoor>() || object->isSubclassOf<CKHkArLedge>() || object->isSubclassOf<CKHkArPushStack>() || object->isSubclassOf<CKHkArBar>() || object->isSubclassOf<CKHkPlatform>() || object->isSubclassOf<CKHkArBridge>() || object->isSubclassOf<CKBeaconKluster>() ? isAdded(kenv, object) : isAddedRule(kenv, object));
+	if (CKHkArLightRay* ray = object ? object->dyncast<CKHkArLightRay>() : nullptr) return isAdded(kenv, ray) && !ray->lightOwner;	// others go with their mirror
+	if (object && (object->isSubclassOf<CKDetectorEvent>() || object->isSubclassOf<CKGrpFightZone>())) return isAdded(kenv, object);
+	return object && (object->isSubclassOf<CKHkArReceptacle>() || object->isSubclassOf<CKHkArFixedMirror>() || object->isSubclassOf<CKHkArTurningMirror>() || object->isSubclassOf<CKHkArHeroCage>() || object->isSubclassOf<CKHkCrumblyZone>() || object->isSubclassOf<CKHkDynamicObject>() || object->isSubclassOf<CKHkMovableCharacter>() || object->isSubclassOf<CKHkPressionStone>() || object->isSubclassOf<CKHkDoor>() || object->isSubclassOf<CKHkArLedge>() || object->isSubclassOf<CKHkArPushStack>() || object->isSubclassOf<CKHkArBar>() || object->isSubclassOf<CKHkPlatform>() || object->isSubclassOf<CKHkArBridge>() || object->isSubclassOf<CKHkArFightDoor>() || object->isSubclassOf<CKBeaconKluster>() ? isAdded(kenv, object) : isAddedRule(kenv, object));
 }
 
 Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
@@ -1323,16 +3796,32 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 	Removal plan;
 	plan.object = object;
 	if (!canBeRemoved(kenv, object)) {
-		plan.reason = "Only things and rules that you added can be removed so far.";
+		plan.reason = "Only things and triggers that you added can be removed so far.";
 		return plan;
 	}
 	if (object->isSubclassOf<CKBeaconKluster>()) return plan;	// nothing can link to a marker
 	CKHook* hook = object->dyncast<CKHook>();
-	std::vector<CKObject*> list = hook ? partsOf(hook) : std::vector<CKObject*>{ object };
+	CKGrpFightZone* fight = object->dyncast<CKGrpFightZone>();
+	std::vector<CKObject*> list = hook ? partsOf(hook) : fight ? fightParts(kenv, fight) : std::vector<CKObject*>{ object };
+	CKDetectorEvent* zone = object->dyncast<CKDetectorEvent>();
+	CKHkArFightDoor* gate = object->dyncast<CKHkArFightDoor>();
+	CKHkArHeroCage* cage = object->dyncast<CKHkArHeroCage>();
+	CKGrpFightZone* itsFight = fightWithCage(kenv, cage);
+	CKTrigger* stays = itsFight ? overRule(kenv, itsFight) : nullptr;	// it only loses the question about the cage
 	const std::set<CKObject*> parts(list.begin(), list.end());
 	std::set<CKObject*> events;
-	if (hook)
-		for (auto& [slot, node] : eventNodes(kenv, hook))
+	for (CKHook* part : hook ? withRays(hook) : std::vector<CKHook*>())
+		for (auto& [slot, node] : eventNodes(kenv, part))
+			for (auto& data : node->enx2.datas)
+				if (data.get()) events.insert(data.get());
+	if (fight)
+		for (CKObject* part : list)
+			if (part->isSubclassOf<CKGroup>())
+				for (auto& [slot, node] : eventNodes(kenv, part))
+					for (auto& data : node->enx2.datas)
+						if (data.get()) events.insert(data.get());
+	if (zone)
+		for (auto& [slot, node] : eventNodes(kenv, zone))
 			for (auto& data : node->enx2.datas)
 				if (data.get()) events.insert(data.get());
 	for (CKObject* other : kenv.levelObjects.getClassType<CKTrigger>().objects) {
@@ -1346,10 +3835,10 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 				if (auto* ref = std::get_if<3>(&constant->value); ref && ref->bound && ref->get() && parts.count(ref->get())) waits = true;
 		});
 		if (waits && !isAddedRule(kenv, rule)) {
-			plan.reason = "The rule \"" + names().of(rule) + "\" of the game waits for it. Change that rule first, so that it waits for something else.";
+			plan.reason = "The trigger \"" + names().of(rule) + "\" of the game waits for it. Change that trigger first, so that it waits for something else.";
 			return plan;
 		}
-		if (waits) plan.rules.push_back(rule);
+		if (waits && rule != stays) plan.rules.push_back(rule);
 		else if (const int count = (int)std::count_if(rule->actions.begin(), rule->actions.end(), [&](auto& act) { return commandFor(act, parts); }))
 			plan.commands.push_back({ rule, count });
 	}
@@ -1357,7 +3846,7 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 	for (int category : { 2, 4, 6, 7, 8, 12 })
 		for (auto& type : kenv.levelObjects.categories[category].type)
 			for (CKObject* other : type.objects) {
-		if (parts.count(other) || other->isSubclassOf<CKComparedData>()) continue;
+		if (parts.count(other) || other->isSubclassOf<CKComparedData>() || (zone && other->isSubclassOf<CKSectorDetector>()) || ((fight || gate || cage) && other->isSubclassOf<CKGrpArEnemy>())) continue;
 				UseFinder finder(parts);
 				if (CKHook* h = other->dyncast<CKHook>()) h->virtualReflectMembers(finder, &kenv);
 				else if (CKGroup* g = other->dyncast<CKGroup>()) g->virtualReflectMembers(finder, &kenv);
@@ -1368,14 +3857,194 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 					return plan;
 				}
 			}
+	// The gate and the cage go with their fight
+	auto along = [&](CKObject* thing) {
+		const Removal more = planRemoval(ui, thing);
+		if (!more.reason.empty()) {
+			plan.reason = more.reason;
+			return false;
+		}
+		for (CKTrigger* rule : more.rules) {
+			std::erase_if(plan.commands, [&](auto& command) { return command.first == rule; });
+			if (std::find(plan.rules.begin(), plan.rules.end(), rule) == plan.rules.end()) plan.rules.push_back(rule);
+		}
+		for (auto& [rule, count] : more.commands) {
+			if (std::find(plan.rules.begin(), plan.rules.end(), rule) != plan.rules.end()) continue;
+			const auto it = std::find_if(plan.commands.begin(), plan.commands.end(), [&](auto& command) { return command.first == rule; });
+			if (it != plan.commands.end()) it->second += count;
+			else plan.commands.push_back({ rule, count });
+		}
+		return true;
+	};
+	std::vector<CKObject*> cageParts;
+	if (CKHkArHeroCage* itsCage = fight ? cageOf(kenv, fight) : nullptr; itsCage && canBeRemoved(kenv, itsCage)) {
+		if (!along(itsCage)) return plan;
+		plan.cage = itsCage;
+		cageParts = partsOf(itsCage);
+	}
+	if (CKHkArFightDoor* locked = fight ? gateOf(kenv, fight) : nullptr; locked && canBeRemoved(kenv, locked)) {
+		if (!along(locked)) return plan;
+		plan.gate = locked;
+		// The zone that starts it, and its trigger, if they do nothing else
+		const std::vector<CKObject*> gateParts = partsOf(locked);
+		std::set<CKObject*> own(gateParts.begin(), gateParts.end());
+		own.insert(cageParts.begin(), cageParts.end());
+		own.insert(parts.begin(), parts.end());
+		own.insert(kenv.levelObjects.getFirst<CKGrpArEnemy>());
+		for (CKObject* other : kenv.levelObjects.getClassType<CKDetectorEvent>().objects) {
+			if (plan.start || !isAdded(kenv, other)) continue;
+			const Removal start = planRemoval(ui, other);
+			if (!start.reason.empty() || start.rules.size() != 1 || !start.commands.empty()) continue;
+			CKTrigger* rule = start.rules[0];
+			const bool ours = std::any_of(plan.commands.begin(), plan.commands.end(), [&](auto& command) { return command.first == rule; });
+			std::set<CKObject*> allowed = own;
+			allowed.insert(other);
+			if (!ours || !std::all_of(rule->actions.begin(), rule->actions.end(), [&](auto& act) { return act.target.bound && allowed.count(act.target.get()); })) continue;
+			plan.start = other->cast<CKDetectorEvent>();
+			std::erase_if(plan.commands, [&](auto& command) { return command.first == rule; });
+			if (std::find(plan.rules.begin(), plan.rules.end(), rule) == plan.rules.end()) plan.rules.push_back(rule);
+		}
+	}
+	else if (CKDetectorEvent* start = fight ? startOf(kenv, fight) : nullptr) {
+		const Removal more = planRemoval(ui, start);
+		if (more.reason.empty() && more.rules.size() == 1 && more.commands.empty()) {	// otherwise it does something else too
+			plan.start = start;
+			std::erase_if(plan.commands, [&](auto& command) { return command.first == more.rules[0]; });
+			if (std::find(plan.rules.begin(), plan.rules.end(), more.rules[0]) == plan.rules.end()) plan.rules.push_back(more.rules[0]);
+		}
+	}
 	return plan;
+}
+
+static const char* const NEW_CONDITION = "new_condition";
+static const char* const NEW_ALL = "new_all";
+
+const std::vector<State>& arthuritis::statesOf(CKObject* object)
+{
+	static std::map<uint32_t, std::vector<State>> all;
+	static const std::vector<State> none;
+	if (all.empty()) {
+		auto [ptr, size] = GetResourceContent("States_Arthur.tsv");
+		std::istringstream file(std::string((const char*)ptr, size));
+		for (std::string line; std::getline(file, line);) {
+			if (!line.empty() && line.back() == '\r') line.pop_back();
+			if (line.empty() || line[0] == '#') continue;
+			std::vector<std::string> parts;
+			std::istringstream cells(line);
+			for (std::string cell; std::getline(cells, cell, '\t');) parts.push_back(cell);
+			unsigned category, type, first, second;
+			if (parts.size() < 5 || sscanf_s(parts[0].c_str(), "%u,%u", &category, &type) != 2 || sscanf_s(parts[1].c_str(), "%u/%u", &first, &second) != 2) continue;
+			all[category | type << 6].push_back({ first, second, (uint32_t)atoi(parts[2].c_str()), parts[3], parts[4] });
+		}
+	}
+	const auto it = object ? all.find(object->getClassFullID()) : all.end();
+	return it != all.end() ? it->second : none;
+}
+
+CKComparator* arthuritis::addCondition(EditorInterface& ui, CKTrigger* rule, CKObject* object, const State& state)
+{
+	auto& kenv = ui.kenv;
+	CKComparator* is = kenv.createObject<CKComparator>(-1);
+	CKComparedData* left = kenv.createObject<CKComparedData>(-1);
+	CKComparedData* right = kenv.createObject<CKComparedData>(-1);
+	left->cmpdatType = 0 << 2 | state.kind;
+	auto& property = left->cmpdatValue.emplace<0>();
+	property.cmpdatT0Ref = object;
+	property.cmpdatT0Unk1 = state.first;
+	property.cmpdatT0Unk2 = state.second;
+	property.cmpdatT0Unk3 = state.kind;
+	right->cmpdatType = 1 << 2 | state.kind;
+	auto& value = right->cmpdatValue.emplace<1>().value;
+	if (state.kind == 0) value.emplace<0>((uint8_t)1);
+	else if (state.kind == 1) value.emplace<1>(0u);
+	else value.emplace<2>(0.0f);
+	is->condNodeType = 4 << 1;	// "is"
+	is->leftCmpData = left;
+	is->rightCmpData = right;
+
+	CKConditionNode* top = rule->condition.get();
+	CKCombiner* all = top ? top->dyncast<CKCombiner>() : nullptr;
+	if (!top)
+		rule->condition = is;
+	else {
+		if (!all || all->condNodeType >> 1 != 0) {	// 0: all of these
+			CKCombiner* above = kenv.createObject<CKCombiner>(-1);
+			above->condNodeType = 0;
+			above->condNodeChildren.emplace_back(top);
+			rule->condition = above;
+			giveName(kenv, above, NEW_ALL);
+			all = above;
+		}
+		all->condNodeChildren.emplace_back(is);
+	}
+	giveName(kenv, left, shortOriginal(kenv, object) + " :: " + state.french);
+	giveName(kenv, right, state.kind == 0 ? "Vrai" : "0");
+	giveName(kenv, is, NEW_CONDITION);
+	return is;
+}
+
+bool arthuritis::canRemoveCondition(const KEnvironment& kenv, CKTrigger* rule, CKComparator* condition)
+{
+	// The game crashes if a trigger has no condition at all
+	std::vector<CKObject*> parts;
+	conditionParts(rule->condition.get(), parts);
+	if (std::count_if(parts.begin(), parts.end(), [](CKObject* part) { return part->isSubclassOf<CKComparator>(); }) < 2) return false;
+	return isAddedRule(kenv, rule) || shortOriginal(kenv, condition) == NEW_CONDITION;
+}
+
+void arthuritis::removeCondition(EditorInterface& ui, CKTrigger* rule, CKComparator* condition)
+{
+	auto& kenv = ui.kenv;
+	if (!canRemoveCondition(kenv, rule, condition)) return;
+	std::vector<CKObject*> parts;
+	conditionParts(condition, parts);
+	// Out of the tree. An "all of these" that was added here goes when it has only one line left
+	auto clean = [&](CKConditionNode* node, auto& self) -> CKConditionNode* {
+		if (node == condition) return nullptr;
+		CKCombiner* comb = node ? node->dyncast<CKCombiner>() : nullptr;
+		if (!comb) return node;
+		std::vector<CKConditionNode*> children;
+		for (auto& child : comb->condNodeChildren)
+			if (CKConditionNode* kept = self(child.get(), self)) children.push_back(kept);
+		if ((shortOriginal(kenv, comb) == NEW_ALL || isAddedRule(kenv, rule)) && children.size() < 2) {
+			parts.push_back(comb);
+			return children.empty() ? nullptr : children[0];
+		}
+		comb->condNodeChildren.clear();
+		for (CKConditionNode* child : children) comb->condNodeChildren.emplace_back(child);
+		return comb;
+	};
+	rule->condition = clean(rule->condition.get(), clean);
+	const std::set<CKObject*> all(parts.begin(), parts.end());
+	for (int category : { 2, 4, 12 })
+		for (auto& type : kenv.levelObjects.categories[category].type)
+			for (CKObject* object : type.objects)
+				for (auto& [slot, node] : eventNodes(kenv, object))
+					std::erase_if(node->enx2.datas, [&](auto& ref) { return ref.get() && all.count(ref.get()); });
+	destroy(kenv, parts);
 }
 
 int arthuritis::removeThing(EditorInterface& ui, CKObject* object)
 {
 	auto& kenv = ui.kenv;
-	const Removal plan = planRemoval(ui, object);
+	Removal plan = planRemoval(ui, object);
 	if (!plan.reason.empty()) return 0;
+	if (plan.cage) {
+		const int left = (plan.start ? removeThing(ui, plan.start) : 0) + removeThing(ui, plan.cage);
+		return left + removeThing(ui, object);	// without its cage now
+	}
+	if (CKHkArHeroCage* cage = object->dyncast<CKHkArHeroCage>())
+		if (CKGrpFightZone* zone = fightWithCage(kenv, cage))
+			if (CKTrigger* rule = overRule(kenv, zone))
+				for (CKComparator* question : questionsAbout(rule, cage)) removeCondition(ui, rule, question);
+	if (plan.gate) {
+		const int left = (plan.start ? removeThing(ui, plan.start) : 0) + removeThing(ui, plan.gate);
+		return left + removeThing(ui, object);	// without its gate now
+	}
+	if (plan.start) {
+		const int left = removeThing(ui, plan.start);
+		return left + removeThing(ui, object);
+	}
 	if (object->isSubclassOf<CKBeaconKluster>()) {
 		CKSrvBeacon* service = kenv.levelObjects.getFirst<CKSrvBeacon>();
 		const int sector = kenv.getObjectSector(object) + 1;
@@ -1393,6 +4062,24 @@ int arthuritis::removeThing(EditorInterface& ui, CKObject* object)
 	for (CKTrigger* rule : plan.rules) left += removeRule(kenv, rule);
 	if (CKTrigger* rule = object->dyncast<CKTrigger>())
 		return left + removeRule(kenv, rule);
+	if (CKDetectorEvent* zone = object->dyncast<CKDetectorEvent>()) {
+		const std::set<CKObject*> self = { zone };
+		for (auto& [rule, count] : plan.commands)
+			std::erase_if(rule->actions, [&](auto& act) { return commandFor(act, self); });
+		for (CKObject* list : kenv.levelObjects.getClassType<CKSectorDetector>().objects)
+			std::erase_if(list->cast<CKSectorDetector>()->sdDetectors, [&](auto& ref) { return ref.get() == zone; });
+		return left + destroy(kenv, { zone, zone->dbGeometry.get() });
+	}
+
+	if (CKGrpFightZone* fight = object->dyncast<CKGrpFightZone>()) {
+		const std::vector<CKObject*> parts = fightParts(kenv, fight);
+		const std::set<CKObject*> all(parts.begin(), parts.end());
+		for (auto& [rule, count] : plan.commands)
+			std::erase_if(rule->actions, [&](auto& act) { return commandFor(act, all); });
+		left += removeFight(kenv, fight);
+		ui.progeocache.clear();
+		return left;
+	}
 
 	CKHook* hook = object->cast<CKHook>();
 	if (!strcmp(shortOriginal(kenv, hook).c_str(), "test_plate")) closeHoleOfTestPlate(ui);
@@ -1401,14 +4088,37 @@ int arthuritis::removeThing(EditorInterface& ui, CKObject* object)
 	for (auto& [rule, count] : plan.commands)
 		std::erase_if(rule->actions, [&](auto& act) { return commandFor(act, all); });
 
+	if (CKHkArFightDoor* gate = hook->dyncast<CKHkArFightDoor>()) unlinkGate(kenv, gate);
+	if (CKHkArHeroCage* cage = hook->dyncast<CKHkArHeroCage>()) unlinkCage(kenv, cage);
+	if (hook->isSubclassOf<CKHkArFightDoor>() || hook->isSubclassOf<CKHkArHeroCage>()) {
+		for (CKHook* camera : withRays(hook)) {
+			if (!camera->isSubclassOf<CKHkArCameraBeacon>()) continue;
+			CKGroup* cameras = camera ? groupOf(camera, kenv.levelObjects.getFirst<CKGroupRoot>()) : nullptr;
+			if (!cameras) continue;
+			auto out = [&](kobjref<CKHook>& first, kobjref<CKHook> CKHook::* next) {
+				for (kobjref<CKHook>* ref = &first; ref->get(); ref = &(ref->get()->*next))
+					if (ref->get() == camera) {
+						*ref = (camera->*next).get();
+						break;
+					}
+			};
+			out(cameras->childHook, &CKHook::next);
+			if (cameras->bundle) {
+				out(cameras->bundle->activeHook, &CKHook::x2nextLife);
+				out(cameras->bundle->inactiveHook, &CKHook::x2nextLife);
+			}
+		}
+	}
+
 	// Out of the two chains of its group
 	CKGroup* group = groupOf(hook, kenv.levelObjects.getFirst<CKGroupRoot>());
 	auto unchain = [&](kobjref<CKHook>& first, kobjref<CKHook> CKHook::* next) {
-		for (kobjref<CKHook>* ref = &first; ref->get(); ref = &(ref->get()->*next))
-			if (ref->get() == hook) {
-				*ref = (hook->*next).get();
-				return;
-			}
+		for (CKHook* part : withRays(hook))
+			for (kobjref<CKHook>* ref = &first; ref->get(); ref = &(ref->get()->*next))
+				if (ref->get() == part) {
+					*ref = (part->*next).get();
+					break;
+				}
 	};
 	if (group) {
 		unchain(group->childHook, &CKHook::next);
@@ -1421,8 +4131,23 @@ int arthuritis::removeThing(EditorInterface& ui, CKObject* object)
 		if (CKMeshKluster* kluster = sector.getFirst<CKMeshKluster>())
 			std::erase_if(kluster->grounds, [&](auto& ref) { return all.count(ref.get()) != 0; });
 	for (CKSceneNode* node : looseNodes(hook)) takeOut(node);
-	if (hook->isSubclassOf<CKHkArBar>()) removeCollisions(kenv, all);
+	if ((hook->isSubclassOf<CKHkCrumblyZone>() || hook->isSubclassOf<CKHkMovableCharacter>()) && sphereOf(hook)) takeOut(sphereOf(hook)->cast<CKSceneNode>());
+	const bool light = lightOf(hook) != nullptr, locked = hook->isSubclassOf<CKHkArFightDoor>();
+	if (sphereOf(hook)) removeCollisions(kenv, all);
+	std::set<CKObject*> settings;	// they go too if nothing else uses them
+	if (CKHkArLedge* ledge = hook->dyncast<CKHkArLedge>())
+		for (auto& ref : ledge->ledgeEffects) settings.insert(ref.get());
+	if (CKHkArTurningMirror* mirror = hook->dyncast<CKHkArTurningMirror>())
+		for (auto& ref : mirror->turnEffects) settings.insert(ref.get());
+	if (CKHkDoor* door = hook->dyncast<CKHkDoor>()) settings.insert(door->pfxData.get());
+	if (CKHkCrumblyZone* breakable = hook->dyncast<CKHkCrumblyZone>()) settings.insert(breakable->ogProjectileAcc.get());
 	left += destroy(kenv, parts);
+	std::vector<CKObject*> unused;
+	for (CKObject* object : settings)
+		if (object && object->getRefCount() == 0) unused.push_back(object);
+	left += destroy(kenv, unused);
+	if (light) left += removeUnusedLights(kenv);
+	if (locked) left += removeUnusedGates(kenv);
 	if (CKGrpArPushStack* blocks = group ? group->dyncast<CKGrpArPushStack>() : nullptr) left += removeEmptyGroup(kenv, blocks);
 	ui.progeocache.clear();	// it finds models by their address, which can be used again
 	ui.gndmdlcache.clear();

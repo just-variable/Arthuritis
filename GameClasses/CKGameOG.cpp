@@ -27,6 +27,132 @@ void GameOG::CKEnemySectorCpnt::reflectMembers2(MemberListener& r, KEnvironment*
 	r.reflect(ckescUnused3, "ckescUnused3");
 }
 
+void GameOG::CKHkArEnemy::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHook::reflectMembers2(r, kenv);
+	r.reflectSize<uint8_t>(looks, "looks_size");
+	r.reflect(looks, "looks");
+}
+
+void GameOG::CKHkArEnemy::onLevelLoaded(KEnvironment* kenv)
+{
+	CKHook::onLevelLoaded(kenv);
+	for (size_t i = 0; i < looks.size(); ++i) {
+		CKEnemySectorCpnt* look = looks[i].get();
+		if (!look) continue;
+		const int sector = (int)i - 1;
+		for (auto& ref : look->ckescSceneNodes) ref.bind(kenv, sector);
+		for (auto& ref : look->ckescAnimDicts) ref.bind(kenv, sector);
+		for (auto& ref : look->ckescBlenderControllers) ref.bind(kenv, sector);
+		for (auto& ref : look->ckescUnk5) ref.bind(kenv, sector);
+		for (auto& ref : look->ckescUnk13) {	// named places, such as the head
+			ref.bind(kenv, sector);
+			if (ref.get()) ref->csghsUnk0.bind(kenv, sector);
+		}
+		for (auto& ref : look->ckescUnused2) ref.bind(kenv, sector);
+		look->ckescSoundDict.bind(kenv, sector);
+	}
+}
+
+void GameOG::CKHkArSoldier::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHkArEnemy::reflectMembers2(r, kenv);
+	r.reflectSize<uint8_t>(setA, "setA_size");
+	r.reflect(setA, "setA");
+	r.reflectSize<uint8_t>(setB, "setB_size");
+	r.reflect(setB, "setB");
+	r.reflect(setBEnd, "setBEnd");
+	r.reflectSize<uint8_t>(shapes, "shapes_size");
+	r.reflect(shapes, "shapes");
+	r.reflect(codes, "codes");
+	// Pairs of 4 and a value, one for each shape
+	tagValues.resize(shapes.size());
+	for (uint8_t& value : tagValues) {
+		uint8_t four = 4;
+		r.reflect(four, "tag");
+		r.reflect(value, "tagValue");
+	}
+	r.reflect(tagEnd, "tagEnd");
+	r.reflectSize<uint8_t>(effects, "effects_size");
+	r.reflect(effects, "effects");
+	r.reflect(someBytes, "someBytes");
+	moreBytes.resize(setB.size() == 2 ? 2 : setB.size() == 1 ? 12 : 0);
+	r.reflect(moreBytes, "moreBytes");
+	r.reflect(unkC, "unkC");
+	r.reflect(trail, "trail");
+	r.reflect(unkD, "unkD");
+	r.reflect(kind, "kind");
+	r.reflect(unkE, "unkE");
+	r.reflect(unkF, "unkF");
+	r.reflect(position, "position");
+	r.reflect(unkG, "unkG");
+	r.reflect(unkH, "unkH");
+	r.reflect(unkI, "unkI");
+	r.reflect(unkJ, "unkJ");
+	r.reflect(unkK, "unkK");
+	r.reflect(unkL, "unkL");
+	r.reflect(unkM, "unkM");
+	r.reflect(homePosition, "homePosition");
+	r.reflect(homeDirection, "homeDirection");
+	r.reflect(unkN, "unkN");
+	r.reflect(unkO, "unkO");
+	r.reflect(shadow, "shadow");
+	r.reflectSize<uint8_t>(offsets, "offsets_size");
+	r.reflect(offsets, "offsets");
+	r.reflect(gauge, "gauge");
+	r.reflect(unkEnd, "unkEnd");
+}
+
+void GameOG::CKArEnemyCpnt::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	r.reflect(settings1, "settings1");
+	r.reflect(text1, "text1");
+	r.reflect(text2, "text2");
+	r.reflect(settings2, "settings2");
+	r.reflect(link1, "link1");
+	r.reflectSize<uint32_t>(effects, "effects_size");
+	r.foreachElement(effects, "effects", [&](Effect& e) {
+		r.reflectSize<uint32_t>(e.steps, "steps_size");
+		r.foreachElement(e.steps, "steps", [&](Effect::Step& s) {
+			r.reflect(s.id, "id");
+			r.reflect(s.a, "a");
+			r.reflect(s.b, "b");
+			});
+		r.reflect(e.colors, "colors");
+		r.reflect(e.numbers, "numbers");
+		r.reflect(e.end, "end");
+		});
+	r.reflect(settings3, "settings3");
+	r.reflect(sets, "sets");
+	r.reflect(link2, "link2");
+	r.reflect(settings4, "settings4");
+	r.reflect(links3, "links3");
+	r.reflect(link4, "link4");
+	r.reflect(link5, "link5");
+	r.reflect(shakes, "shakes");
+	r.reflect(links6, "links6");
+	r.reflect(settings5, "settings5");
+}
+
+void GameOG::CKGrpArEnemy::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	IKGrpEnemy::reflectMembers2(r, kenv);
+	r.reflectSize<uint32_t>(fights, "fights_size");
+	r.foreachElement(fights, "fights", [&](Fight& f) {
+		r.reflect(f.zone, "zone");
+		r.reflect(f.links, "links");
+		r.reflect(f.times, "times");
+		r.reflect(f.flag1, "flag1");
+		r.reflect(f.flag2, "flag2");
+		r.reflect(f.moreLinks, "moreLinks");
+		});
+	r.reflect(numbers, "numbers");
+	r.reflect(codes, "codes");
+	r.foreachElement(events, "events", [&](EventNode& event) { r.reflect(event, "event", this); });
+	r.reflect(camera, "camera");
+	r.reflect(endValue, "endValue");
+}
+
 void GameOG::CKHkA3Enemy::reflectMembers2(MemberListener& r, KEnvironment* kenv)
 {
 	CKHook::reflectMembers2(r, kenv);
@@ -277,6 +403,305 @@ void GameOG::CKHkArBridge::reflectMembers2(MemberListener& r, KEnvironment* kenv
 	r.reflect(bridgeUnk3, "bridgeUnk3");
 	r.reflect(bridgeWall, "bridgeWall");
 	r.reflect(bridgeUnk4, "bridgeUnk4");
+}
+
+void GameOG::CKArQuake::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	r.reflect(quake, "quake");
+}
+
+void GameOG::CKHkArCameraBeacon::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHook::reflectMembers2(r, kenv);
+	r.reflect(beaconUnk1, "beaconUnk1");
+	r.reflect(beaconArea, "beaconArea");
+	r.reflect(beaconPlace, "beaconPlace");
+	r.reflect(beaconAngle, "beaconAngle");
+	r.reflect(beaconUnk2, "beaconUnk2");
+	r.reflect(beaconUnk3, "beaconUnk3");
+	for (size_t i = 0; i < beaconEvents.size(); ++i) r.reflect(beaconEvents[i], ("beaconEvent" + std::to_string(i + 1)).c_str(), this);
+}
+
+void GameOG::CKArFightDoorCpnt::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	r.reflect(gateEffects, "gateEffects");
+	r.reflect(gateShake, "gateShake");
+}
+
+CKSceneNode* GameOG::CKHkArFightDoor::key() const
+{
+	if (gateNodes.size() <= gatePadlocks) return nullptr;
+	auto& ref = gateNodes[gatePadlocks];
+	return ref.bound ? ref.get() : nullptr;
+}
+
+void GameOG::CKHkArFightDoor::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHook::reflectMembers2(r, kenv);
+	r.reflectSize<uint8_t>(gateWings, "gateWings_size");
+	r.reflect(gatePadlocks, "gatePadlocks");
+	r.reflectSize<uint8_t>(gateHeroAnims, "gateHeroAnims_size");
+	r.reflect(gateStart1, "gateStart1");
+	r.reflect(gateStart2, "gateStart2");
+	r.reflect(gateUnk1, "gateUnk1");
+	r.reflect(gateNumbers, "gateNumbers");
+	r.reflectSize<uint32_t>(gateCurve, "gateCurve_size");
+	for (auto& point : gateCurve) r.reflect(point, "gateCurve");
+	r.reflect(gateNumbers2, "gateNumbers2");
+	const size_t wings = gateWings.size();
+	if (gateWalls.size() != wings) gateWalls.resize(wings);
+	if (gateNodes.size() != (size_t)gatePadlocks + 2) gateNodes.resize((size_t)gatePadlocks + 2);
+	if (gateSounds.size() != wings + 1) gateSounds.resize(wings + 1);
+	if (gateWays.size() != wings * 2) gateWays.resize(wings * 2);
+	for (auto& ref : gateWings) r.reflect(ref, "gateWings");
+	for (auto& ref : gateWalls) r.reflect(ref, "gateWalls");
+	for (auto& ref : gateNodes) r.reflect(ref, "gateNodes");
+	for (auto& ref : gateHeroAnims) r.reflect(ref, "gateHeroAnims");
+	for (auto& ref : gateSounds) r.reflect(ref, "gateSounds");
+	r.reflect(gateSpots, "gateSpots");
+	for (auto& ref : gateWays) r.reflect(ref, "gateWays");
+	for (size_t i = 0; i < gateEvents.size(); ++i) r.reflect(gateEvents[i], ("gateEvent" + std::to_string(i + 1)).c_str(), this);
+	r.reflect(gateCpnt, "gateCpnt");
+	r.reflect(gateRumble, "gateRumble");
+	r.reflect(gateUnk2, "gateUnk2");
+	r.reflect(gateTalk, "gateTalk");
+	for (auto& look : gateLooks) {
+		r.reflect(look.camera, "gateCamera");
+		r.reflect(look.numbers, "gateLook");
+	}
+}
+
+std::vector<CKSceneNode*> GameOG::CKHkArHeroCage::looseNodes() const
+{
+	std::vector<CKSceneNode*> list;
+	auto add = [&](auto& ref) {
+		if (!ref.bound || !ref.get()) return;
+		for (CKSceneNode* part = ref.get(); part; part = part->parent.get())	// a part of the cage, or of another one
+			if (part == node.get() || std::find(list.begin(), list.end(), part) != list.end()) return;
+		list.push_back(ref.get());
+	};
+	for (auto& ref : cageNodes) add(ref);
+	for (auto& ref : cageParticles) add(ref);
+	return list;
+}
+
+void GameOG::CKHkArHeroCage::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHook::reflectMembers2(r, kenv);
+	for (size_t i = 0; i < cageEvents.size(); ++i) r.reflect(cageEvents[i], ("cageEvent" + std::to_string(i + 1)).c_str(), this);
+	r.reflectSize<uint8_t>(cageHeroAnims, "cageHeroAnims_size");
+	for (auto& ref : cageHeroAnims) r.reflect(ref, "cageHeroAnims");
+	for (auto& ref : cageAnims) r.reflect(ref, "cageAnims");
+	r.reflect(cageSounds, "cageSounds");
+	r.reflect(cagePilotAnims, "cagePilotAnims");
+	for (auto& ref : cageGrounds) r.reflect(ref, "cageGrounds");
+	for (auto& ref : cageNodes) r.reflect(ref, "cageNodes");
+	r.reflect(cageSpots, "cageSpots");
+	for (auto& ref : cageParticles) r.reflect(ref, "cageParticles");
+	r.reflect(cageShadows, "cageShadows");
+	r.reflect(cageShake, "cageShake");
+	r.reflect(cageTalk, "cageTalk");
+	r.reflect(cageUnk1, "cageUnk1");
+	r.reflect(cageNumbers, "cageNumbers");
+	r.reflect(cageFlags, "cageFlags");
+	r.reflect(cageUnk2, "cageUnk2");
+	r.reflect(cageBall, "cageBall");
+	r.reflect(cageUnk3, "cageUnk3");
+	r.reflect(cageCurves, "cageCurves");
+	r.reflect(cageCamera, "cageCamera");
+	r.reflect(cageUnk4, "cageUnk4");
+	r.reflect(cageLooks1, "cageLooks1");
+	r.reflect(cageLookNumbers1, "cageLookNumbers1");
+	r.reflect(cageLooks2, "cageLooks2");
+	r.reflect(cageLookNumbers2, "cageLookNumbers2");
+	r.reflect(cageScreen, "cageScreen");
+}
+
+void GameOG::CKHkArSequenceMgr::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHook::reflectMembers2(r, kenv);
+	auto anim = [&](Anim& a) {
+		r.reflect(a.list, "anim");
+		r.reflect(a.a, "animUnk1");
+		r.reflect(a.b, "animUnk2");
+		r.reflect(a.c, "animUnk3");
+		r.reflect(a.d, "animUnk4");
+	};
+	r.reflectSize<uint32_t>(sequences, "sequences_size");
+	for (auto& s : sequences) {
+		r.reflect(s.start, "start");
+		for (auto& a : s.anims) anim(a);
+		r.reflectSize<uint32_t>(s.moreAnims, "moreAnims_size");
+		for (auto& a : s.moreAnims) anim(a);
+		r.reflectSize<uint32_t>(s.sounds, "sounds_size");
+		for (auto& a : s.sounds) {
+			r.reflect(a.list, "sound");
+			r.reflect(a.a, "soundUnk1");
+			r.reflect(a.b, "soundUnk2");
+			r.reflect(a.c, "soundUnk3");
+			r.reflect(a.d, "soundUnk4");
+		}
+		r.reflect(s.unk1, "unk1");
+		r.reflect(s.unk2, "unk2");
+		r.reflect(s.unk3, "unk3");
+		r.reflect(s.unk4, "unk4");
+		r.reflect(s.unk5, "unk5");
+		r.reflect(s.unk6, "unk6");
+		r.reflect(s.unk7, "unk7");
+		r.reflect(s.unk8, "unk8");
+	}
+	r.reflectSize<uint32_t>(phases, "phases_size");
+	for (auto& p : phases) {
+		r.reflect(p.a, "phaseUnk1");
+		r.reflect(p.node, "phaseNode");
+		r.reflect(p.b, "phaseUnk2");
+	}
+	r.reflect(camera, "camera");
+	r.reflect(cameraSpots, "cameraSpots");
+	for (size_t i = 0; i < sequenceEvents.size(); ++i) r.reflect(sequenceEvents[i], ("sequenceEvent" + std::to_string(i + 1)).c_str(), this);
+	r.reflect(icon, "icon");
+	r.reflect(particles, "particles");
+	r.reflect(sizes, "sizes");
+	r.reflect(unkEnd, "unkEnd");
+	r.reflect(sounds, "sounds");
+}
+
+std::vector<CAnimationDictionary*> GameOG::CKHkArSequenceMgr::animLists() const
+{
+	std::vector<CAnimationDictionary*> list;
+	auto add = [&](const Anim& a) {
+		CAnimationDictionary* one = a.list.bound ? a.list.get() : nullptr;
+		if (one && std::find(list.begin(), list.end(), one) == list.end()) list.push_back(one);
+	};
+	for (auto& s : sequences) {
+		for (auto& a : s.anims) add(a);
+		for (auto& a : s.moreAnims) add(a);
+	}
+	return list;
+}
+
+std::vector<CKSoundDictionaryID*> GameOG::CKHkArSequenceMgr::soundLists() const
+{
+	std::vector<CKSoundDictionaryID*> list;
+	auto add = [&](const KPostponedRef<CKSoundDictionaryID>& ref) {
+		CKSoundDictionaryID* one = ref.bound ? ref.get() : nullptr;
+		if (one && std::find(list.begin(), list.end(), one) == list.end()) list.push_back(one);
+	};
+	for (auto& s : sequences)
+		for (auto& a : s.sounds) add(a.list);
+	add(sounds);
+	return list;
+}
+
+void GameOG::CKArLightCpnt::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	r.reflect(lightFogs, "lightFogs");
+	r.reflect(lightGlow, "lightGlow");
+	r.reflect(lightUnk1, "lightUnk1");
+	r.reflect(lightUnk2, "lightUnk2");
+}
+
+void GameOG::CKArLight::reflectLight(MemberListener& r, CKObject* user)
+{
+	r.reflect(lightFlags, "lightFlags");
+	r.reflect(lightWidth, "lightWidth");
+	r.reflect(lightRadius, "lightRadius");
+	r.reflect(lightRange, "lightRange");
+	r.reflect(lightDelay, "lightDelay");
+	r.reflect(lightCpnt, "lightCpnt");
+	r.reflect(lightTarget, "lightTarget");
+	r.reflect(lightExit, "lightExit");
+	r.reflect(lightOwner, "lightOwner");
+	for (size_t i = 0; i < lightEvents.size(); ++i) r.reflect(lightEvents[i], ("lightEvent" + std::to_string(i + 1)).c_str(), user);
+}
+
+void GameOG::CKHkArLightRay::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHook::reflectMembers2(r, kenv);
+	reflectLight(r, this);
+	r.reflect(rayAnims, "rayAnims");
+	r.reflect(raySecond, "raySecond");
+	r.reflect(rayStart, "rayStart");
+	r.reflect(rayOpacity, "rayOpacity");
+}
+
+std::vector<CKSceneNode*> GameOG::CKHkArLightRay::looseNodes() const
+{
+	CKSceneNode* second = raySecond.bound ? raySecond.get() : nullptr;
+	if (second && second->parent && second->parent->isSubclassOf<CSGSectorRoot>()) return { second };
+	return {};
+}
+
+void GameOG::CKHkArReceptacle::Ring::reflectMembers(MemberListener& r)
+{
+	r.reflect(node, "ringNode");
+	r.reflect(value, "ringValue");
+}
+
+void GameOG::CKHkArReceptacle::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHook::reflectMembers2(r, kenv);
+	reflectLight(r, this);
+	r.reflect(receptacleEffect, "receptacleEffect");
+	r.reflectSize<uint8_t>(receptacleRings, "receptacleRings_size");
+	r.reflect(receptacleRings, "receptacleRings");
+	r.reflect(receptacleUnk1, "receptacleUnk1");
+	r.reflect(receptacleUnk2, "receptacleUnk2");
+	r.reflect(receptacleSphere, "receptacleSphere");
+	r.reflect(receptacleStart, "receptacleStart");
+	r.reflect(receptacleSounds, "receptacleSounds");
+}
+
+void GameOG::CKHkArFixedMirror::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHook::reflectMembers2(r, kenv);
+	reflectLight(r, this);
+	r.reflect(mirrorRays, "mirrorRays");
+	r.reflect(mirrorAngle, "mirrorAngle");
+	r.reflect(mirrorSphere, "mirrorSphere");
+	r.reflect(mirrorNodes, "mirrorNodes");
+	r.reflect(mirrorAim, "mirrorAim");
+	r.reflectSize<uint32_t>(mirrorCurve, "mirrorCurve_size");
+	r.reflect(mirrorCurve, "mirrorCurve");
+	r.reflect(mirrorUnk, "mirrorUnk");
+	r.reflect(mirrorSounds, "mirrorSounds");
+}
+
+void GameOG::CKHkArTurningMirror::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKHook::reflectMembers2(r, kenv);
+	reflectLight(r, this);
+	r.reflect(turnRay, "turnRay");
+	r.reflect(turnNodes, "turnNodes");
+	r.reflect(turnSpots, "turnSpots");
+	r.reflect(turnSphere, "turnSphere");
+	r.reflect(turnUnk1, "turnUnk1");
+	r.reflect(turnSpeed, "turnSpeed");
+	r.reflect(turnUpDown, "turnUpDown");
+	r.reflect(turnSides, "turnSides");
+	r.reflect(turnCamera, "turnCamera");
+	r.reflect(turnUnk2, "turnUnk2");
+	r.reflect(turnSounds, "turnSounds");
+	for (size_t i = 0; i < turnEvents.size(); ++i) r.reflect(turnEvents[i], ("turnEvent" + std::to_string(i + 1)).c_str(), this);
+	r.reflectSize<uint8_t>(turnHeroAnims, "turnHeroAnims_size");
+	r.reflect(turnHeroAnims, "turnHeroAnims");
+	r.reflect(turnNumbers1, "turnNumbers1");
+	r.reflect(turnUnk3, "turnUnk3");
+	r.reflect(turnNumbers2, "turnNumbers2");
+	r.reflect(turnEffects, "turnEffects");
+	r.reflect(turnGlow, "turnGlow");
+	r.reflect(turnUnk4, "turnUnk4");
+	r.reflectSize<uint32_t>(turnCurve, "turnCurve_size");
+	r.reflect(turnCurve, "turnCurve");
+	r.reflect(turnUnk5, "turnUnk5");
+	r.reflect(turnNumbers3, "turnNumbers3");
+}
+
+void GameOG::CKGrpArMeca::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	CKGroup::reflectMembers2(r, kenv);
+	r.reflectSize<uint16_t>(mecaCpnts, "mecaCpnts_size");
+	r.reflect(mecaCpnts, "mecaCpnts");
 }
 
 void GameOG::CKGrpArPushStack::reflectMembers2(MemberListener& r, KEnvironment* kenv)

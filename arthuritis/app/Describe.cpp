@@ -1,3 +1,4 @@
+#include "AddThings.h"
 #include "Describe.h"
 #include "Names.h"
 
@@ -176,7 +177,7 @@ std::vector<DetailSection> arthuritis::sectionsOf(EditorInterface& ui, CKObject*
 		squad(ui, s, sections);
 	else if (auto* zone = object->dyncast<GameX2::CKGrpFightZone>())
 		fightZone(zone, sections);
-	else if (auto* detector = object->dyncast<CKDetectorBase>()) {
+	else if (auto* detector = object->dyncast<CKDetectorBase>(); detector && !canBeRemoved(ui.kenv, detector)) {	// zones have their own settings
 		DetailSection area{ "The area", true, true };
 		if (CKDetectedMovable* who = detector->dbMovable.get()) {
 			bool first = true;
@@ -202,7 +203,7 @@ std::vector<DetailSection> arthuritis::sectionsOf(EditorInterface& ui, CKObject*
 			sections.push_back(std::move(pieces));
 	}
 	else if (auto* domain = object->dyncast<CKTriggerDomain>()) {
-		DetailSection rules{ fmt::format("Rules in it ({})", domain->triggers.size()), domain->triggers.size() <= 12 }, groups{ fmt::format("Groups in it ({})", domain->subdomains.size()), domain->subdomains.size() <= 12 };
+		DetailSection rules{ fmt::format("Triggers in it ({})", domain->triggers.size()), domain->triggers.size() <= 12 }, groups{ fmt::format("Groups in it ({})", domain->subdomains.size()), domain->subdomains.size() <= 12 };
 		for (auto& rule : domain->triggers)
 			if (rule.get()) rules.rows.push_back({ "", "", rule.get() });
 		for (auto& group : domain->subdomains)

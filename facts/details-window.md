@@ -21,3 +21,5 @@ Built 2026-12-29 (step 2.9 of the roadmap).
 - **Unknown:** the maximum number for each pool. 65535 in 61 of 72 cases probably means no limit.
 
 **Checked:** up to 25 things of every type in the 13 levels with rules were opened, no errors, at most 13 ms. Two rare types have no sentence: (12,172) and (12,272). Level 3 still saves the same 10 files.
+
+**Since 2026-12-30:** triggers are no longer listed or changed here. A button opens [the Triggers window](triggers-window.md).

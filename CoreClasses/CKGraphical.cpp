@@ -386,6 +386,18 @@ void CKArAnimController::reflectMembers2(MemberListener& r, KEnvironment* kenv)
 	r.reflect(acNumBones, "acNumBones");
 }
 
+void CKArAnimBlender::reflectMembers2(MemberListener& r, KEnvironment* kenv)
+{
+	r.reflect(abUnk0, "abUnk0");
+	r.reflect(abNode, "abNode");
+	r.reflect(abNext, "abNext");
+	r.reflect(abBones, "abBones");
+	r.reflect(abFirstBone, "abFirstBone");
+	r.reflect(abNumBones, "abNumBones");
+	r.reflect(abInputs, "abInputs");
+	r.reflect(abBlend, "abBlend");
+}
+
 void CSectorAnimation::deserialize(KEnvironment* kenv, File* file, size_t length)
 {
 	anims.resize(file->readUint32());

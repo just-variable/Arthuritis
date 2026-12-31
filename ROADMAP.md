@@ -4,9 +4,9 @@
 
 It is based on XXL Editor and made for the PC disc version of the game. From phase 2 on it gets its own program, called **Arthuritis**.
 
-**Last updated:** 2026-12-30
+**Last updated:** 2026-12-31
 **We are here:** Phase 2 is done except for its big test (2.13), which waits. Now phase 4, with a test level. Phase 3 is on hold
-**Next step:** light rays (4.9). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
+**Next step:** archers, then flying seides (4.13), then loading areas between sectors (4.14). Still to be tried in the game: moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
 
 ## How to use this document
 
@@ -346,10 +346,55 @@ Everything is tried in a **test level**: a copy of level 3 as a new level 11, in
 - Both work in the game ✅
 - *Done when* a new lift and a new bridge work in the game.
 
-**4.9 Light rays ⬜**
+**4.9 Things from other levels ✅**
+- The Add window can take plates, gates, ledges, lifts and bridges [from any level](facts/things-from-other-levels.md).
+- Later: push blocks, swing bars, brambles and eggs, and the dust and pieces of ledges.
+- *Done when* a thing of another level works in the test level in the game.
+
+**4.9b Easier triggers and Add window ✅**
+- One [Triggers window](facts/triggers-window.md) for the selected thing, with [conditions](facts/conditions.md), confirmed in the game.
+- Clicking somewhere else selects nothing.
+- The Add window shows [each look once](facts/list-of-things-to-add.md), with the levels it is in. The user chose the names.
+
+**4.10 Light rays ⬜**
+- They are [only in levels 5, 8 and 13](facts/light-puzzles-where.md), so they need 4.9.
+- [Rays, receptacles and fixed mirrors](facts/light-puzzles-how.md) can be added, set up and removed in every level. The way of the light is shown as a yellow line, which stops at closed gates. They work in the game ✅
+- [The mirror that heroes can turn](facts/turning-mirror.md) can be added too. It works in the game ✅
 - *Done when* a new light ray works in the game.
 
-**Later in this phase:** things from other levels, and things that open by themselves. Enemies should become visible in the 3D view too. Today the editor does not draw them for Arthur.
+**4.11 Breakable and moving things 🔶**
+- [Survey of all things](facts/survey-of-things.md) in the levels, with the order for the next ones.
+- [Breakable things](facts/breakable-things.md): dummies, boards, houses, secret passages. You choose how many hits they take.
+- [Moving objects](facts/moving-objects.md): windmills, swinging signs, the turning vinyl record.
+- [Characters](facts/characters.md): villagers, the king, a bee, bugs. They stand, walk or fly around, and can be hidden at the start.
+- All can be added from all levels and removed. The test in the game is missing.
+- *Done when* a new dummy can be broken in the game and opens a gate.
+
+**4.12 Zones that notice heroes 🔶**
+- [Boxes and balls](facts/detectors-in-the-game.md) can be added, set up and removed. You choose which hero they notice. The test in the game is missing.
+- *Done when* a new invisible zone starts a trigger in the game.
+
+**4.13 Enemies, keys and locked gates 🔶**
+- We know [how fights, keys and locked gates work](facts/how-fights-work.md).
+- A [fight with two small seides](facts/how-to-add-a-fight.md) from level 2 can be added, moved and removed. A trigger can wait for "all enemies are beaten". It works in the game ✅
+- A fight can have a [locked gate](facts/how-to-add-a-locked-gate.md) with 1 to 3 padlocks. Enemies bring the keys. It works in the game ✅
+- Enemies come from [spawn places](facts/spawn-places.md), and Betameche can [shoot added things](facts/projectile-targets.md). Both work in the game ✅
+- New fights have a [cage for caught heroes](facts/hero-cage.md) with its mosquito. It works in the game.
+- Not yet: archers, flying seides.
+- Level 3, and so the test level, has no enemy with a key: enemies have to come from another level.
+- *Done when* a new gate opens after a fight in the game.
+
+**4.14 Loading areas between sectors ⬜**
+- We know [how the game loads sectors](facts/how-loading-works.md): airlocks in the common part, started by triggers.
+- Needs things, zones and a floor in the common part first.
+- *Done when* heroes walk through a new U tunnel from one sector into another.
+
+**4.15 Editing together ✅**
+- One hosts, others join with a code. You see each other, and selected things are locked: [how it works](facts/editing-together.md).
+- Joining from a second PC works ✅
+- *Done when* you edited a level together from two PCs.
+
+**Later in this phase:** things that open by themselves. Enemies should become visible in the 3D view too. Today the editor does not draw them for Arthur.
 
 ## Phase 5: First public version ⬜
 
@@ -389,6 +434,33 @@ An easy way to share and install mods, a complete guide and a stable release. Mo
 
 ## Changes
 
+- **2026-12-31:** the user confirmed in the game: locked gates with keys, spawn places, Betameche's shots at added things, and the mirror that heroes can turn (4.10, 4.13). Next come archers.
+- **2026-12-31:** new fights come with a cage and its mosquito, and enemies carry beaten heroes there (4.13): [how](facts/hero-cage.md). It works in the game.
+- **2026-12-31:** Betameche's shots can hit added enemies and breakable things (4.11, 4.13): [why they could not](facts/projectile-targets.md). The test in the game is missing.
+- **2026-12-31:** enemies of new fights come from spawn places, red spheres that can be moved, added and removed (4.13): [how](facts/spawn-places.md). The test in the game is missing.
+- **2026-12-31:** the brute works in the game. New: its [button sequence](facts/button-sequences.md), and it brings the key itself when it fights alone (4.13). The user tried the brute again: it works properly.
+- **2026-12-31:** idea for later: [heroes pass the key to each other](facts/idea-heroes-pass-the-key.md). It needs a mod for the game, not the editor.
+- **2026-12-31:** squad states and kinds of enemies are chosen from a list with names, and a new fight works again after a hero leaves and comes back (4.13): [squad commands](facts/squad-commands.md). The test in the game is missing.
+- **2026-12-31:** brutes can be added to fights (4.13): [how](facts/how-to-add-a-brute.md). The test in the game is missing.
+- **2026-12-31:** a fight has a strength, from easy to very hard (4.13): [what makes an enemy strong](facts/enemy-strength.md). The test in the game is missing.
+- **2026-12-31:** a fight can have up to 6 enemies at the same time (4.13). The test in the game is missing.
+- **2026-12-31:** first enemies of a new fight seen in the game, but only key carriers. The squad was asleep, fixed: see [how enemies appear](facts/how-enemies-appear.md). To be tried again.
+- **2026-12-30:** fights are easier: the sword is the handle for choosing and moving, and a new fight starts when a hero comes (4.13). Asked for by the user after the first try.
+- **2026-12-30:** joining from a second PC confirmed by the user, 4.15 done. The message about different games now says which file each PC uses. Characters are in the Add window now, the group was missing by accident.
+- **2026-12-30:** locked gates with 1 to 3 padlocks can be added to a fight, and enemies bring the keys (4.13). See [locked gates](facts/how-to-add-a-locked-gate.md). The test in the game is missing.
+- **2026-12-30:** a fight with two small seides can be added (4.13). Saving now corrects [raw links into sectors](facts/raw-links-into-sectors.md). The test in the game is missing.
+- **2026-12-30:** editing together from two PCs (4.15), asked for by the user.
+- **2026-12-30:** we know how the game loads sectors, new step 4.14, asked for by the user.
+- **2026-12-30:** zones that notice heroes (4.12) and characters (4.11) can be added. Fights are understood, but not addable yet (4.13).
+- **2026-12-30:** breakable and moving things can be added (4.11), after a survey of all levels. New steps 4.12 and 4.13, as the user asked: zones, enemies and locked gates.
+- **2026-12-30:** the mirror that heroes can turn can be added. The test in the game is missing.
+- **2026-12-30:** a new light ray, mirror and receptacle confirmed in the game. The yellow line stops at closed gates and invisible walls now.
+- **2026-12-30:** light rays, receptacles and fixed mirrors can be added (4.10). Light effects are see-through in the 3D view now. The test in the game is missing.
+- **2026-12-30:** one flagstone that opens and closes a gate confirmed in the game, 4.9b done. Next are light rays (4.10).
+- **2026-12-30:** search over all triggers, the search in the logic map works more than once, and "rule" is called "trigger" in all windows.
+- **2026-12-30:** the test level crashed because of an [empty trigger](facts/crash-empty-trigger.md). The editor no longer allows one. The gate with one flagstone is still to be tried.
+- **2026-12-30:** things from other levels confirmed in the game, 4.9 done. Asked for by the user before light rays: one Triggers window, conditions, deselecting, and one line for each look in the Add window (4.9b).
+- **2026-12-30:** things can be brought over from other levels (4.9), decided by the user because light rays are not in level 3. The test in the game is missing.
 - **2026-12-30:** new lifts and bridges confirmed in the game, 4.8 done. Next are light rays (4.9).
 - **2026-12-30:** lifts and drawer bridges can be added and removed (4.8). The test in the game is missing.
 - **2026-12-30:** pushing blocks confirmed in the game, 4.7 done. With the walking map the friends follow too.

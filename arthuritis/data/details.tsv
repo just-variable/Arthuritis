@@ -1,9 +1,9 @@
 # What the Details window says about each type. text: what it is. setting: a readable name for a member. event: a clearer word for something it reports. A type without number stands for the whole category.
-text	1,3	The camera of the level. Rules use it for example to shake the picture.
+text	1,3	The camera of the level. Triggers use it for example to shake the picture.
 text	1,10	Controls all dialogues of the level.
 text	1,20	Controls all music of the level.
 text	2,3	A ray of light. It is part of the light puzzles with mirrors and receptacles.
-text	2,4	Receives a ray of light in a light puzzle. It can report that to rules.
+text	2,4	Receives a ray of light in a light puzzle. It can report that to triggers.
 text	2,5	A mirror that cannot be turned. It passes a ray of light on.
 text	2,8	A mirror the player can turn, to send a ray of light somewhere else.
 text	2,10	One of the three heroes. Each level has all three.
@@ -18,7 +18,7 @@ text	2,22	A place that controls the camera when the hero is near.
 text	2,24	A flower where the game is saved.
 text	2,25	An enemy soldier. The fight zones decide where it appears.
 text	2,26	A guard that watches a zone, and probably shoots when it sees a hero there.
-text	2,28	A cage. In a fight it opens and enemies come out.
+text	2,28	The cage of a fight. Enemies carry beaten heroes there, and a mosquito holds it on a rope. Another hero can jump on it to save them.
 text	2,29	A bar the heroes can swing on. Some bars open something.
 text	2,30	A creature that moves along a path. The game has only one, in level 7.
 text	2,32	An enemy that flies on a mosquito.
@@ -62,21 +62,21 @@ text	2,87	The small game in which the heroes keep their balance on the Mogoth.
 text	2,88	A ball of pollen the heroes can use.
 text	2,91	Makes a new ball of pollen when the old one is gone.
 text	2,92	The centipede of level 6. A sequence manager controls it.
-text	2,99	Controls a creature, such as the centipede, step by step.
+text	2,99	The button sequence that beats a brute or a flying enemy: icon, camera and steps. In level 6 it controls the centipede.
 text	2,100	An arrow that points the way.
-text	2,101	A door or gate. It opens and closes when a rule tells it to.
+text	2,101	A door or gate. It opens and closes when a trigger tells it to.
 text	2,102	An object that can break.
 text	2,104	A place where a hero can switch something on.
 text	2,114	Something to collect.
-text	2,208	A character or object with animations. Rules can show, hide and move it.
+text	2,208	A character or object with animations. Triggers can show, hide and move it.
 text	2,213	A falling drop of water.
-text	2,231	An object that moves by itself, such as a windmill, or can be moved by rules.
+text	2,231	An object that moves by itself, such as a windmill, or can be moved by triggers.
 text	2,233	A platform that moves.
 text	2,234	The sky and clouds of the level.
 text	2,251	Plays particle effects, one after another.
 text	2,256	Something that rolls along a path, such as a barrel.
 text	4,1	Holds all other groups of the level.
-text	4,5	The three heroes together. Rules use it when something concerns all of them.
+text	4,5	The three heroes together. Triggers use it when something concerns all of them.
 text	4,6	Holds the mechanisms of the level.
 text	4,8	Holds the camera beacons of the level.
 text	4,9	The push blocks of one sector.
@@ -87,7 +87,7 @@ text	4,17	Obstacles of the ship level.
 text	4,18	Falling obstacles of the ship level.
 text	4,19	The springs to collect in the ship level.
 text	4,20	Crumbling platforms that can appear in this level.
-text	4,24	Enemies that fight together. Rules switch it from one state to another.
+text	4,24	Enemies that fight together. Triggers switch it from one state to another.
 text	4,44	All enemies of one kind. Fight zones take their enemies from here.
 text	4,82	The drops of water of the level.
 text	4,89	Holds the parts of the level.
@@ -98,9 +98,9 @@ text	4,99	Holds the enemies of the level, one pool for each kind.
 text	4,100	The fight zones of one sector.
 text	7,7	A camera that follows the hero along a line.
 text	7,10	A camera that moves on a track.
-text	12,2	A link between two places that characters can walk through. Rules open and close it.
+text	12,2	A link between two places that characters can walk through. Triggers open and close it.
 text	12,4	A part of the level that is loaded and removed as a whole.
-text	12,8	An area with its own camera. Rules switch it on and off.
+text	12,8	An area with its own camera. Triggers switch it on and off.
 text	12,10	Makes the picture blurry for a moment.
 text	12,18	Ground that can be walked on.
 text	12,22	The settings of the whole game.
@@ -112,16 +112,16 @@ text	12,60	Makes the picture glow.
 text	12,61	Spoken lines, played one after another.
 text	12,92	A short flash over the whole screen.
 text	12,104	A colour or picture over the whole screen.
-text	12,106	An explosion or similar effect. Rules play it at an object.
+text	12,106	An explosion or similar effect. Triggers play it at an object.
 text	12,114	The place of a group of Mul-Muls.
-text	12,131	A particle effect. Rules play it at an object.
-text	12,135	A clock. Rules start it, and it reports when its time is over.
-text	12,136	A number that rules count up or down. It reports when it reaches its end.
+text	12,131	A particle effect. Triggers play it at an object.
+text	12,135	A clock. Triggers start it, and it reports when its time is over.
+text	12,136	A number that triggers count up or down. It reports when it reaches its end.
 text	12,142	Waits for something to happen, and then gives commands.
 text	12,153	Makes the game run slower for a moment.
 text	12,156	An invisible area that notices when somebody is inside. An object uses it.
 text	12,160	An invisible area that notices when somebody enters, stays or leaves.
-text	12,163	Rules that belong together. They can be switched on and off together.
+text	12,163	Triggers that belong together. They can be switched on and off together.
 text	12,171	A sound at one place in the level.
 text	12,187	Music with one or more pieces.
 text	12,189	An invisible area with its own music.
@@ -213,3 +213,24 @@ setting	2,12	blockGround	Moving ground
 setting	2,12	blockStart	Start place
 setting	2,29	barSounds	Sounds
 setting	2,29	barCamera	Camera
+setting	2,3	node	3D model
+setting	2,3	lightOwner	Mirror it belongs to
+setting	2,3	lightRange	Longest way (metres)
+setting	2,4	node	3D model
+setting	2,4	receptacleSounds	Sounds
+setting	2,4	lightDelay	Seconds until it is on
+setting	2,4	lightRadius	How close a ray has to come (metres)
+setting	2,5	node	3D model
+setting	2,5	mirrorAim	Sends light to
+setting	2,5	mirrorAngle	Widest angle of the ray (degrees)
+setting	2,5	mirrorSounds	Sounds
+setting	2,5	lightDelay	Seconds until it sends light
+setting	2,5	lightRadius	How close a ray has to come (metres)
+setting	2,8	node	3D model
+setting	2,8	turnRay	Its ray
+setting	2,8	turnCamera	Camera
+setting	2,8	turnSounds	Sounds
+setting	2,8	turnSides	Turns left and right (degrees, end to end)
+setting	2,8	turnUpDown	Tilts up and down (degrees, end to end)
+setting	2,8	turnSpeed	Speed (degrees in a second)
+setting	2,8	lightRadius	How close a ray has to come (metres)

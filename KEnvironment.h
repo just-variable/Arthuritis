@@ -4,6 +4,7 @@
 
 #include <vector>
 #include <string>
+#include <unordered_map>
 #include <map>
 #include <array>
 #include "KObject.h"
@@ -96,6 +97,11 @@ struct KEnvironment {
 	//std::map<uint32_t, uint16_t> strLoadStartIDs;
 	std::map<CKObject*, uint32_t> saveMap;
 	std::map<CKObject*, kuuid> saveUuidMap;
+	// If set: links are written and read with these numbers, for editing together (Arthuritis)
+	const std::map<CKObject*, uint32_t>* syncUids = nullptr;
+	const std::unordered_map<uint32_t, CKObject*>* syncObjects = nullptr;
+	int syncMissing = 0;	// links to objects that are not there
+	std::vector<CKObject*>* missingRefs = nullptr;	// if set: objects that are written, but not part of this environment
 
 	struct ObjNameList {
 		struct ObjInfo {
@@ -116,6 +122,15 @@ struct KEnvironment {
 	void saveGameFile();
 	void loadLevel(int lvlNumber);
 	void saveLevel(int lvlNumber);
+
+	// Arthur: some hooks are still raw bytes and link to nodes in sector files. The numbers of those nodes start after the ones
+	// in the level file, so they shift when the level file gets more or fewer of them. Raw bytes keep the numbers of loading, and
+	// saving corrects them. See facts/raw-links-into-sectors.md
+	using RawLinkBase = std::array<uint32_t, 5>;
+	RawLinkBase rawLinkBase = {};
+	std::string gameFile;	// the GAME file that was read
+	RawLinkBase currentRawLinkBase() const;
+	int moveRawLinks(const RawLinkBase& from, const RawLinkBase& to);	// returns how many links there are
 	// The level in the output folder, if there is a complete one, otherwise the one of the input folder
 	bool openLevel(int lvlNumber, bool original = false);
 	bool hasOriginalLevel(int lvlNumber) const;	// and it is another file than the saved one

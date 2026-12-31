@@ -1,0 +1,107 @@
+# States that rules can ask for, "only if ...". Collected from the rules of the original levels: only states that the game itself asks for
+# type	numbers	kind (0 yes/no, 1 number, 2 number with point)	name in the game	short English name
+2,3	0/156	0	Le rayon de lumière emet un rayon?	shines
+2,4	0/157	0	Le réceptacle à usage multiple est actif?	gets light
+2,5	0/156	0	Le mirroir fixe emet un rayon?	sends light on
+2,8	0/156	0	Le mirroir orientable emet un rayon?	sends light on
+2,8	0/161	0	Héros monte sur le siège?	hero gets on the seat
+2,8	0/163	1	Index du héros sur le siège	index of hero on the seat
+2,10	0/0	0	Le héros est au sol	on the ground
+2,12	0/155	0	Le Leader est en place sur le méca	the leader is pushing it
+2,12	0/156	0	Un Héros est en place sur le méca	a hero is pushing it
+2,12	0/168	0	Le méca peut s'empiler sur un bloc à côté	the mechanism can stack on a block beside it
+2,13	0/152	0	Toutes les dalles du groupe activé?	all slabs of the group activated
+2,15	0/154	0	Le passe bloc horizontal contient un bloc?	does the horizontal pass block contain a block
+2,17	0/153	0	La barre vérouille les blocs?	does the bar lock the blocks
+2,17	0/157	1	Nombre de bloc empilé sur la dalle totem	number of blocks stacked on the totem slab
+2,21	0/154	0	Etat On	pressed
+2,21	0/155	0	Arthur	Arthur is on it
+2,21	0/162	0	Méca sur la Dalle	a block or bar is on it
+2,22	0/1	0	Activée	switched on
+2,26	0/153	0	Sentinelle est tu vivante?	alive
+2,28	0/159	1	Etat courant de la cage	current cage state
+2,28	0/160	0	Cage utilisable ?	cage usable
+2,28	0/162	0	Un héros est-il DANS la cage ?	a hero is in the cage
+2,28	0/166	1	Numéro du héro en cage	number of the caged hero
+2,29	0/152	0	Barre: es tu activée?	pulled down
+2,29	0/153	1	Barre: quel héro?	bar: which hero
+2,33	0/162	1	Offset sur X du pousser obstacle	x offset of push obstacle
+2,33	0/163	1	Offset sur Z du pousser obstacle	z offset of push obstacle
+2,33	0/165	0	Un Leader utilise le pousser obstacle?	is a Leader using the push obstacle
+2,33	0/166	0	Le pousser obstacle est tombé?	has the push obstacle fallen
+2,33	0/167	0	Le pousser obstacle est utilisé par les héros?	is the push obstacle used by the heroes
+2,33	0/168	0	Le pousser obstacle est utilisé par Arthur ?	is the push obstacle used by Arthur
+2,33	0/169	0	Le pousser obstacle est utilisé par Sélénia ?	is the push obstacle used by Sélénia
+2,33	0/170	0	Le pousser obstacle est utilisé par Bitamèche ?	is the push obstacle used by Bitamèche
+2,35	0/155	0	Le Leader est en place sur le méca	the Leader is in place on the mechanism
+2,35	0/157	0	Le méca se déplace dans la Direction X	the mechanism moves in Direction X
+2,35	0/158	0	Le méca se déplace dans la Direction -X	the mechanism moves in Direction -X
+2,35	0/159	0	Le méca se déplace dans la Direction Z	the mechanism moves in Direction Z
+2,35	0/160	0	Le méca se déplace dans la Direction -Z	the mechanism moves in Direction -Z
+2,38	0/152	0	La liane est utilisée?	is the vine used
+2,40	0/350	0	Le mogoth est utilisé par les héros?	is the mogoth used by the heroes
+2,42	0/153	0	Le basculer à 3 est utilisé?	is the toggle at 3 used
+2,45	0/156	0	Pont ouvert ?	open
+2,51	0/2	0	Zone vide	empty
+2,55	0/153	0	Lettre validée	letter validated
+2,56	0/155	1	Nombre de cadenas ouvert	number of open padlocks
+2,56	0/164	1	Index du héros sur la porte	index of hero on the door
+2,56	0/167	0	Ennemi proche du leader qui ouvre la porte?	enemy near the leader opening the door
+2,58	0/164	2	Pourcentage d'activation	activation percentage
+2,63	0/350	0	La PFa3 est sur un arrêt?	is PFa3 at a stop
+2,63	0/353	0	La PFa3 se déplace en sens inverse?	is PFa3 moving backwards
+2,64	0/166	1	Numero de la seq courante (-1: pas actif, 0: seq de deplacement)?	current seq number (-1: not active, 0: movement seq)
+2,64	0/167	0	Heros sur balise?	heroes on beacon
+2,65	0/211	1	Nombre de point de feu restant	number of fire points remaining
+2,68	0/162	0	Bouton 1 en bas?	button 1 down
+2,68	0/163	0	Bouton 2 en bas?	button 2 down
+2,69	0/154	1	Heros capturé?  (-1 si aucun)	number of the caught hero (-1: none)
+2,73	0/155	0	Héros dans la zone ?	heroes are in it
+2,74	0/200	0	L'objet tueur animé est il actif?	is the animated killer object active
+2,77	0/152	0	Boussole mulmul activée	mulmul compass activated
+2,91	0/155	0	Une balle est controllé?	is a ball controlled
+2,99	0/351	1	Numéro de la séquence active (Int)	active sequence number (Int)
+2,101	0/156	0	Porte ouverte	open or opening
+2,101	0/157	0	Porte fermée	completely closed
+2,102	0/78	0	Etat Intact	not broken
+2,102	0/79	0	Etat Cassé	broken
+2,102	0/80	1	Nombre de point de structure	number of structure points
+2,208	0/10	0	Personnage Animé visible	animated Character visible
+2,233	0/350	0	Est au début ?	at the start
+2,233	0/351	0	Est à la fin ?	at the end
+2,233	0/352	0	Est en mouvement ?	moving
+2,233	0/353	0	Avance ?	advancing
+2,233	0/354	0	Recule ?	moving back
+2,251	0/20	0	Aucune séquence n'est jouée	no sequence is playing
+4,5	0/0	1	Index du Leader	number of the leader
+4,5	0/1	1	Points de vie du Leader	life points of the leader
+4,5	0/2	2	Distance min Leader Tracker	min distance Leader Tracker
+4,5	0/20	0	Un des héros a la clé	one of the heroes has the key
+4,24	0/0	0	No Spawn est l'état courant	no Spawn is the current state
+4,24	0/2	1	Nombre d'ennemi total	number of enemies
+4,94	0/100	0	Arthur capturé?	arthur captured
+4,94	0/101	0	Sélénia capturé?	sélénia captured
+4,94	0/102	0	Bétamèche capturé?	bétamèche captured
+4,94	0/103	0	1er tracker attaquable?	1st tracker attackable
+4,94	0/104	0	2eme tracker attaquable?	2nd tracker attackable
+4,94	0/105	1	Nb héros enmené à la cage?	number of heroes taken to the cage
+4,94	0/106	0	Ennemi porteur de clé visible?	key carrier enemy visible
+4,94	0/108	0	Combat dans la FZ courante commencé?	fight in current FZ started
+4,95	0/3	1	Nombre de Séïde gringalet-Moyen - Yeux rouges	number of weakling-Medium Séides - Red eyes
+4,95	0/4	1	Nombre d'ennemi total	number of enemies
+4,95	0/8	1	Nombre d'ennemi à tuer total	total number of enemies to kill
+4,95	0/25	0	Auto respawn en cours ?	auto respawn in progress
+4,95	0/26	0	Pas d'ennemis dans la zone et pas d'auto respawn ?	no enemies in the zone and no auto respawn
+7,7	0/0	0	Camera active?	camera active
+12,4	0/5	0	Est chargé	loaded
+12,22	0/206	0	Le héros est en train de mourir ?	is the hero dying
+12,22	0/215	0	Arthur tient plus longtemps en varappe	arthur holds on longer while climbing
+12,22	0/230	2	Temps restant sur le timer challenge d'arthur ?	time left on arthur's challenge timer
+12,135	0/1	2	Valeur	value
+12,135	0/2	1	Nb tours	rounds done
+12,135	0/3	0	Est ce que le timer tourne ?	running
+12,135	0/4	0	Nombre de tour maximum atteind ?	maximum number of laps reached
+12,136	0/1	1	Valeur	value
+12,136	0/2	1	Nb tours	number of laps
+12,156	0/2	0	Est actif	is active
+12,160	0/100	0	Présence	someone is in it

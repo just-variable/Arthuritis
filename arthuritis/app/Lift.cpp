@@ -111,12 +111,12 @@ void arthuritis::liftWindow(CKHkPlatform* lift)
 	if (changed) settings.back = settings.speed;
 	number("seconds of pause", settings.pause, 0.0f, 600.0f, "How long it waits at both ends, when it moves by itself.");
 	changed |= ImGui::Checkbox("Moves by itself", &settings.byItself);
-	ImGui::SetItemTooltip("On: it goes back and forth all the time.\nOff: it waits until a rule moves it.");
+	ImGui::SetItemTooltip("On: it goes back and forth all the time.\nOff: it waits until a trigger moves it.");
 	bool tilting = tilts(lift);
 	if (ImGui::Checkbox("Tilts under a hero", &tilting))
 		lift->x2UnkA = tilting ? lift->x2UnkA | TILTS : lift->x2UnkA & ~TILTS;
 	ImGui::SetItemTooltip("On: it leans to the side where a hero stands.\nOff: it stays level, better for a lift.");
 	if (!settings.byItself)
-		ImGui::TextWrapped("It waits for a rule. The commands are \"move platform to the end of its path\" and \"move platform back to the start\".");
+		ImGui::TextWrapped("It waits for a trigger. The commands are \"move platform to the end of its path\" and \"move platform back to the start\".");
 	if (changed) setLift(lift, settings);
 }

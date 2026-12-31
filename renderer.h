@@ -59,6 +59,8 @@ struct Renderer {
 	virtual void disableScissor() = 0;
 	virtual void setScissorRect(int x, int y, int w, int h) = 0;
 	virtual void setBlendColor(uint32_t color) = 0;
+	// Light is added to what is behind, without hiding it
+	virtual void setGlowDrawing(bool on) {}
 	virtual void enableAlphaClip() = 0;
 	virtual void disableAlphaClip() = 0;
 

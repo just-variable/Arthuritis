@@ -24,7 +24,9 @@ struct EventNodeX2 {
 	void write(KEnvironment* kenv, File* file);
 	void read(KEnvironment* kenv, File* file, CKObject* user);
 	void clean();
-	void operator=(const EventNodeX2& o) noexcept { datas.clear(); }
+	// A copy starts without triggers, except when an object is replaced by a newer version of itself (LevelSync)
+	static inline bool copyDatas = false;
+	void operator=(const EventNodeX2& o) { if (copyDatas) datas = o.datas; else datas.clear(); }
 };
 
 struct EventNode {

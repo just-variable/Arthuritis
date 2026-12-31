@@ -53,6 +53,7 @@ namespace arthuritis {
 		void sortFavourites();
 	};
 	Names& names();
+	std::string simpleName(const KEnvironment& kenv, CKObject* object, bool french);	// the same without own names and numbers, also for other levels
 
 	// Removes codes and folders, so that only the words stay: "S03_mec_Porte_01" -> "Porte 01"
 	std::string cleanName(std::string name);

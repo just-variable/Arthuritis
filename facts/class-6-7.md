@@ -15,3 +15,5 @@ Status: decoded by Claude, 2026-12-27
 - The float (0.25) and the two u8.
 
 Layout: `arthur-research/layouts/6_7.txt`
+
+**Since 2026-12-30:** what it does in the game is in [light-puzzles-how.md](light-puzzles-how.md).

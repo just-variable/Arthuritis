@@ -110,10 +110,10 @@ void FindWindow::window(EditorInterface& ui, MapWindow& map)
 	}
 	ImGui::SameLine();
 	clickedFilter |= ImGui::Checkbox("Near the camera", &m_near);
-	ImGui::SetItemTooltip("Only objects and detectors around the camera of the 3D view, the nearest first.\nOther things, such as rules and music, have no place in the level.");
+	ImGui::SetItemTooltip("Only objects and detectors around the camera of the 3D view, the nearest first.\nOther things, such as triggers and music, have no place in the level.");
 	ImGui::SameLine();
 	clickedFilter |= ImGui::Checkbox("With logic", &m_withLogic);
-	ImGui::SetItemTooltip("Only things that a rule watches or gives a command to, and the rules themselves.");
+	ImGui::SetItemTooltip("Only things that a trigger watches or gives a command to, and the triggers themselves.");
 	ImGui::SameLine();
 	if (ImGui::Checkbox("Show everything", &m_everything)) {
 		collect(ui);

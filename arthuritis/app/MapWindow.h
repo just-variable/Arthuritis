@@ -3,6 +3,7 @@
 #include "AddWindow.h"
 #include "LevelLines.h"
 #include "Logic.h"
+#include "TriggerWindow.h"
 #include "WhatIf.h"
 #include "../contracts/history.h"
 
@@ -21,11 +22,11 @@ namespace arthuritis {
 		bool logicNeeded = false;	// by another window, although both are closed
 
 		void windows(EditorUI::EditorInterface& ui);
-		void changeRule(EditorUI::EditorInterface& ui, CKTrigger* rule);	// shows a new rule in Details, ready to be changed
+		void changeRule(EditorUI::EditorInterface& ui, CKTrigger* rule);	// shows a new trigger in the Triggers window
 		// Builds the list of things again if needed, and tells everything that keeps their numbers
 		void updateLogic(EditorUI::EditorInterface& ui, bool periodic = true);
 		void thingsRemoved(EditorUI::EditorInterface& ui);	// forgets everything that is gone
-		void changeRulesForTest(bool on) { m_changeRules = on; }
+		void deselect() { m_nothing = true; clickedLine = -1; }	// the way back stays
 		void toggleLarge() { m_large = !m_large; m_changeSize = true; }
 		void windowsReset() { m_large = false; m_changeSize = false; }
 		void select(CKObject* object);		// shows it: in the map as it is, next to the selected thing, or in a new map
@@ -38,7 +39,7 @@ namespace arthuritis {
 		void setPinned(CKObject* object, bool pinned);
 		void goBack();
 		void goForward();
-		bool canGoBack() const { return m_history.canGoBack(); }
+		bool canGoBack() const { return m_history.canGoBack() || m_nothing && m_history.current(); }
 		bool canGoForward() const { return m_history.canGoForward(); }
 		std::vector<CKObject*> recent(int count) const;	// newest first
 
@@ -62,6 +63,7 @@ namespace arthuritis {
 		LevelLines levelLines;
 		WhatIf whatIf;
 		RemoveQuestion removing;
+		TriggerWindow triggers;
 		std::vector<CKObject*> pointed;		// things of the box below the mouse, they light up in the level
 
 		int boxOf(const CKObject* object) const;
@@ -79,7 +81,7 @@ namespace arthuritis {
 		std::string m_search;
 		CKObject* m_renaming = nullptr;	// Details shows a field for its own name
 		bool m_startRenaming = false;
-		bool m_changeRules = false;		// Details shows rules with parts that can be changed
+		bool m_nothing = false;			// the user clicked somewhere else, nothing is selected
 		std::set<std::string> m_unfolded;	// long lists in Details that are shown completely
 		char m_newName[128] = "";
 		bool m_large = false, m_changeSize = false;

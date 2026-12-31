@@ -17,3 +17,5 @@ Status: decoded by Claude, 2026-12-27
 - The three u32 and five floats near the end. They are the same in all 9 objects. The two zeros among them could also be empty event lists.
 
 Layout: `arthur-research/layouts/2_5.txt`
+
+**Since 2026-12-30:** what it does in the game is in [light-puzzles-how.md](light-puzzles-how.md).

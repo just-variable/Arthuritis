@@ -17,3 +17,5 @@ Status: decoded by Claude, 2026-12-27
 - Fields named `unk` in the layout, or named only by number.
 
 Layout: `arthur-research/layouts/2_8.txt`
+
+**Since 2026-12-30:** what it does in the game, and what its settings mean, is in [turning-mirror.md](turning-mirror.md).

@@ -13,7 +13,9 @@ Status: decoded by Claude, 2026-12-27
 - The door closes when a fight starts and opens when it is won. An editor can use it to lock the player in a fight zone.
 
 **Unknown**
-- Which event is which. The number 865 is the same everywhere.
+- The number 865 is the same everywhere.
 - Fields named `unk` in the layout, or named only by number.
 
 Layout: `arthur-research/layouts/2_56.txt`
+
+Events, commands, padlocks and the key: [how-to-add-a-locked-gate.md](how-to-add-a-locked-gate.md)

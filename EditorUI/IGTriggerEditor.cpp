@@ -104,7 +104,7 @@ namespace
 			ImGui::Text("%s(nothing)", indent.c_str());
 		else if (CKCombiner* comb = node->dyncast<CKCombiner>()) {
 			const unsigned int type = comb->condNodeType >> 1;
-			ImGui::Text("%s%s", indent.c_str(), type < 5 ? combiners[type] : "(unknown rule)");
+			ImGui::Text("%s%s", indent.c_str(), type < 5 ? combiners[type] : "(unknown trigger)");
 			for (auto& child : comb->condNodeChildren)
 				describeCondition(kenv, child.get(), depth + 1);
 		}

@@ -1,0 +1,51 @@
+class 4 95
+# Fight zone
+use base/group.txt
+vec3 center1
+vec3 size1
+vec3 center2
+vec3 size2
+i32 something
+u32 squadCount
+repeat squadCount
+  ref squad 4 24
+end
+u32 poolCount
+repeat poolCount
+  ref pool 4 44
+  u8 component
+  u16 enemies
+end
+i32 unk7
+i32 unk8
+u32 spawnCount
+repeat spawnCount
+  vec3 spawnPos
+  vec3 spawnDir
+  u8 spawnFlags
+end
+u32 waveSpawnCount
+repeat waveSpawnCount
+  vec3 wavePos
+  vec3 waveDir
+  u8 waveFlags
+  u8 wavePool
+  u8 waveMembers
+  u8 waveConstrained
+  ref waveSquad 4 24
+end
+u32 pairCount
+repeat pairCount
+  u8 pair1
+  u8 pair2
+  u8 pair3
+  ref pairSquad1 4 24
+  ref pairSquad2 4 24
+end
+u32 anchorCount
+repeat anchorCount
+  vec3 anchor
+end
+event event1
+event event2
+event event3

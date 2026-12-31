@@ -15,3 +15,5 @@ Status: decoded by Claude, 2026-12-27
 - The u8 at 0x18 (2 or 34) and the other `unk` fields.
 
 Layout: `arthur-research/layouts/2_4.txt`
+
+**Since 2026-12-30:** what it does in the game is in [light-puzzles-how.md](light-puzzles-how.md).

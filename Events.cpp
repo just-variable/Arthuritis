@@ -61,7 +61,10 @@ void EventNodeX2::read(KEnvironment* kenv, File* file, CKObject* user)
 {
 	datas.resize(file->readUint32());
 	for (auto& ref : datas)
-		ref = KWeakRef<CKComparedData>(kenv->readObjPnt(file)->cast<CKComparedData>());
+	{
+		CKObject* data = kenv->readObjPnt(file);
+		ref = KWeakRef<CKComparedData>(data ? data->cast<CKComparedData>() : nullptr);
+	}
 }
 
 void EventNodeX2::clean()

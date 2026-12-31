@@ -123,6 +123,185 @@ namespace GameOG {
 		float bridgeUnk4 = 0.0f;
 		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
 	};
+	// Shakes the camera
+	struct CKArQuake : CKMRSubclass<CKArQuake, CKComponent, 42> {
+		kobjref<CKObject> quake;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// The camera looks at a place while a hero is close to it
+	struct CKHkArCameraBeacon : CKHookSubclass<CKHkArCameraBeacon, CKHook, 22> {
+		std::array<uint8_t, 2> beaconUnk1 = {};
+		kobjref<CKObject> beaconArea;
+		Vector3 beaconPlace;
+		float beaconAngle = 0.0f; uint8_t beaconUnk2 = 0; float beaconUnk3 = 0.0f;
+		std::array<EventNode, 2> beaconEvents;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// The buttons to press in the right moment, to beat a brute or a flying enemy: steps, camera, icon and sounds. See facts/button-sequences.md
+	struct CKHkArSequenceMgr : CKHookSubclass<CKHkArSequenceMgr, CKHook, 99> {
+		struct Anim { KPostponedRef<CAnimationDictionary> list; float a = 0.0f; uint8_t b = 0; uint32_t c = 0; int32_t d = 0; };
+		struct Sound { KPostponedRef<CKSoundDictionaryID> list; uint8_t a = 0; float b = 0.0f, c = 0.0f; uint32_t d = 0; };
+		struct Sequence {
+			std::array<float, 2> start;
+			std::array<Anim, 4> anims;
+			std::vector<Anim> moreAnims;
+			std::vector<Sound> sounds;
+			std::array<uint32_t, 2> unk1;
+			std::array<uint8_t, 5> unk2;
+			std::array<uint32_t, 4> unk3;
+			std::array<uint8_t, 2> unk4;
+			std::array<float, 2> unk5;
+			uint8_t unk6 = 0;
+			std::array<float, 2> unk7;
+			uint32_t unk8 = 0;
+		};
+		struct Phase { uint8_t a = 0; KPostponedRef<CKSceneNode> node; uint32_t b = 0; };
+		std::vector<Sequence> sequences;
+		std::vector<Phase> phases;
+		kobjref<CKObject> camera;
+		std::array<kobjref<CSGHotSpot>, 5> cameraSpots;
+		std::array<EventNode, 5> sequenceEvents;
+		kobjref<CKObject> icon;
+		std::array<kobjref<CKObject>, 3> particles;
+		std::array<float, 6> sizes;
+		uint32_t unkEnd = 0;
+		KPostponedRef<CKSoundDictionaryID> sounds;
+		std::vector<CAnimationDictionary*> animLists() const;	// each one once
+		std::vector<CKSoundDictionaryID*> soundLists() const;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// What a level has once for all its locked gates: dust and a shake
+	struct CKArFightDoorCpnt : CKMRSubclass<CKArFightDoorCpnt, CKComponent, 20> {
+		std::array<kobjref<CKSceneNode>, 4> gateEffects;
+		kobjref<CKObject> gateShake;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// Gate with padlocks, which belongs to a fight. See facts/how-to-add-a-locked-gate.md
+	struct CKHkArFightDoor : CKHookSubclass<CKHkArFightDoor, CKHook, 56> {
+		uint8_t gatePadlocks = 0, gateStart1 = 0, gateStart2 = 0;
+		uint32_t gateUnk1 = 0;
+		std::array<float, 16> gateNumbers = {};
+		std::vector<std::array<float, 2>> gateCurve;
+		std::array<float, 6> gateNumbers2 = {};
+		std::vector<KPostponedRef<CKSceneNode>> gateWings;
+		std::vector<KPostponedRef<CGround>> gateWalls;
+		std::vector<KPostponedRef<CKSceneNode>> gateNodes;	// the padlocks, the key and the bar
+		std::vector<KPostponedRef<CAnimationDictionary>> gateHeroAnims;
+		std::vector<KPostponedRef<CKSoundDictionaryID>> gateSounds;	// one for each wing, and one more
+		std::array<kobjref<CSGHotSpot>, 2> gateSpots;
+		std::vector<kobjref<CKPFGraphTransition>> gateWays;	// two for each wing
+		std::array<EventNode, 9> gateEvents;
+		kobjref<CKArFightDoorCpnt> gateCpnt;
+		kobjref<CKObject> gateRumble, gateUnk2, gateTalk;
+		struct Look { kobjref<CKHkArCameraBeacon> camera; std::array<float, 2> numbers = {}; };
+		std::array<Look, 2> gateLooks;	// at the gate and at the key
+		CKSceneNode* key() const;	// not a part of the gate, only the sector is above it
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// The cage that enemies carry caught heroes to, with the mosquito that holds it on a rope. See facts/hero-cage.md
+	struct CKHkArHeroCage : CKHookSubclass<CKHkArHeroCage, CKHook, 28> {
+		enum { START_UP = 1, AGAIN_UP = 2, START_VISIBLE = 4, AGAIN_VISIBLE = 8 };	// at the start of the level, and when the player starts again
+		enum { TIME = 4, LOW = 7, HIGH = 8, WAITING = 11, GONE = 21 };	// places in cageNumbers: seconds, and metres above its place
+		std::array<EventNode, 9> cageEvents;	// 7: game over, 8: the leader took it down, 9: a hero is thrown in
+		std::vector<KPostponedRef<CAnimationDictionary>> cageHeroAnims;
+		std::array<KPostponedRef<CAnimationDictionary>, 4> cageAnims;	// cage, mosquito, propeller, rope
+		KPostponedRef<CKSoundDictionaryID> cageSounds;
+		KPostponedRef<CAnimationDictionary> cagePilotAnims;	// in the level file in the game
+		std::array<KPostponedRef<CGround>, 3> cageGrounds;	// above, below, to climb
+		std::array<KPostponedRef<CKSceneNode>, 7> cageNodes;	// mosquito, propeller, its effect, rope, branch, dust, pilot
+		std::array<kobjref<CSGHotSpot>, 5> cageSpots;
+		std::array<KPostponedRef<CKSceneNode>, 2> cageParticles;
+		std::array<kobjref<CKObject>, 2> cageShadows;
+		kobjref<CKObject> cageShake, cageTalk, cageUnk1;
+		std::array<float, 31> cageNumbers = {};
+		uint8_t cageFlags = 0;
+		uint32_t cageUnk2 = 0;
+		kobjref<CKSceneNode> cageBall;
+		std::array<uint8_t, 9> cageUnk3 = {};
+		std::array<uint32_t, 92> cageCurves = {};
+		kobjref<CKHkArCameraBeacon> cageCamera;
+		std::array<float, 2> cageUnk4 = {};
+		std::array<kobjref<CKObject>, 2> cageLooks1;
+		std::array<uint32_t, 2> cageLookNumbers1 = {};
+		std::array<kobjref<CKObject>, 2> cageLooks2;
+		std::array<float, 4> cageLookNumbers2 = {};
+		std::array<kobjref<CKObject>, 5> cageScreen;	// light and colours of the screen, and the shaking of the controller
+		std::vector<CKSceneNode*> looseNodes() const;	// all its models except the cage itself
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// ---- Light puzzles in Arthur. See facts/light-puzzles-how.md ----
+
+	// What a level has once for all its light things: it draws the rays and finds what they hit
+	struct CKArLightCpnt : CKMRSubclass<CKArLightCpnt, CKComponent, 7> {
+		std::array<kobjref<CKSceneNode>, 10> lightFogs;	// at most ten rays are drawn
+		kobjref<CKSceneNode> lightGlow;
+		float lightUnk1 = 0.0f; std::array<uint8_t, 2> lightUnk2 = {};
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// All light things begin with this
+	struct CKArLight {
+		enum { LISTED = 2, IS_ON = 8 };
+		uint8_t lightFlags = 0;
+		float lightWidth = 1.0f, lightRadius = 2.0f;	// a ray that passes closer than the radius hits it
+		float lightRange = 150.0f, lightDelay = 0.0f;	// metres, seconds
+		kobjref<CKArLightCpnt> lightCpnt;
+		kobjref<CSGHotSpot> lightTarget, lightExit;	// where rays hit, and where they leave
+		kobjref<CKHook> lightOwner;	// the mirror a ray belongs to
+		std::array<EventNode, 2> lightEvents;	// on, off
+		void reflectLight(MemberListener& r, CKObject* user);
+	};
+	struct CKHkArLightRay : CKHookSubclass<CKHkArLightRay, CKHook, 3>, CKArLight {
+		std::array<KPostponedRef<CKObject>, 2> rayAnims;
+		KPostponedRef<CKSceneNode> raySecond;
+		uint8_t rayStart = 3, rayOpacity = 254;	// start: bits 0 and 1, on at the beginning
+		std::vector<CKSceneNode*> looseNodes() const;	// the second model is not a part of the first
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	struct CKHkArReceptacle : CKHookSubclass<CKHkArReceptacle, CKHook, 4>, CKArLight {
+		struct Ring { KPostponedRef<CKSceneNode> node; float value = 0.0f; void reflectMembers(MemberListener& r); };
+		KPostponedRef<CKSceneNode> receptacleEffect;
+		std::vector<Ring> receptacleRings;
+		uint8_t receptacleUnk1 = 0; float receptacleUnk2 = 0.0f;
+		kobjref<CKObject> receptacleSphere;
+		uint8_t receptacleStart = 0;	// bits 0 and 1, gets light at the beginning
+		KPostponedRef<CKSoundDictionaryID> receptacleSounds;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	struct CKHkArFixedMirror : CKHookSubclass<CKHkArFixedMirror, CKHook, 5>, CKArLight {
+		std::array<kobjref<CKHkArLightRay>, 2> mirrorRays;	// for two rays that come in
+		float mirrorAngle = 90.0f;	// a ray from further aside is not reflected
+		kobjref<CKObject> mirrorSphere;
+		std::array<KPostponedRef<CKSceneNode>, 2> mirrorNodes;	// the base, and the effect
+		kobjref<CKHook> mirrorAim;	// it sends the light there. Empty: like a real mirror
+		std::vector<std::array<float, 2>> mirrorCurve;
+		float mirrorUnk = 0.0f;
+		KPostponedRef<CKSoundDictionaryID> mirrorSounds;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+	// Mirror that heroes can turn
+	struct CKHkArTurningMirror : CKHookSubclass<CKHkArTurningMirror, CKHook, 8>, CKArLight {
+		kobjref<CKHkArLightRay> turnRay;
+		std::array<KPostponedRef<CKSceneNode>, 6> turnNodes;
+		std::array<kobjref<CSGHotSpot>, 4> turnSpots;	// where the hero gets on, stands and holds the cranks
+		kobjref<CKObject> turnSphere;
+		float turnUnk1 = 3.0f, turnSpeed = 80.0f;	// degrees in a second
+		float turnUpDown = 80.0f, turnSides = 140.0f;	// degrees from one end to the other
+		kobjref<CKObject> turnCamera;	// camera sector (12,8), can be empty
+		float turnUnk2 = 10.0f;
+		KPostponedRef<CKSoundDictionaryID> turnSounds;
+		std::array<EventNode, 4> turnEvents;	// two that no level uses, hero gets on, hero gets off
+		std::vector<KPostponedRef<CKObject>> turnHeroAnims;
+		std::array<float, 6> turnNumbers1 = {};
+		uint8_t turnUnk3 = 200;
+		std::array<float, 3> turnNumbers2 = {};
+		std::array<kobjref<CKObject>, 2> turnEffects;	// particles
+		KPostponedRef<CKSceneNode> turnGlow;
+		float turnUnk4 = 0.0f;
+		std::vector<std::array<float, 2>> turnCurve;	// how the glow flickers
+		uint32_t turnUnk5 = 0;
+		std::array<float, 2> turnNumbers3 = {};
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
 	struct CKHkHeroBall : CKPartlyUnknown<CKHook, 88> {};
 	struct CKHkHeroBallSpawner : CKPartlyUnknown<CKHook, 91> {};
 	//struct CKHkDoor : CKPartlyUnknown<CKHook, 101> {};
@@ -187,6 +366,11 @@ namespace GameOG {
 		std::array<float, 2> stackUnk8 = {};
 		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
 		void onLevelLoaded(KEnvironment* kenv) override;
+	};
+	// All mechanisms of a level, and what they share
+	struct CKGrpArMeca : CKReflectableGroupSubclass<CKGrpArMeca, CKGroup, 6> {
+		std::vector<kobjref<CKObject>> mecaCpnts;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
 	};
 	struct CKGrpA3BurriedBonus : CKPartlyUnknown<CKGroup, 16> {};
 	//struct CKGrpSquad : CKPartlyUnknown<CKGroup, 24> {};
@@ -278,19 +462,99 @@ namespace GameOG {
 
 	struct CKEnemySectorCpnt : CKMRSubclass<CKEnemySectorCpnt, CKComponent, 14> {
 		uint8_t numModels = 0;
-		std::vector<kobjref<CKSceneNode>> ckescSceneNodes;
+		std::vector<KPostponedRef<CKSceneNode>> ckescSceneNodes;	// in the file of its sector, like the controllers
 		std::vector<KPostponedRef<CAnimationDictionary>> ckescAnimDicts;
-		std::vector<kobjref<CKObject>> ckescBlenderControllers;
+		std::vector<KPostponedRef<CKObject>> ckescBlenderControllers;
 		//uint8_t ckescUnk4;
 		std::vector<KPostponedRef<CNode>> ckescUnk5;
 		//uint8_t ckescUnk12;
-		std::vector<kobjref<CSGHotSpot>> ckescUnk13;
+		std::vector<KPostponedRef<CSGHotSpot>> ckescUnk13;
 		//uint8_t ckescUnk32 = 0;
 		std::vector<kobjref<CKObject>> ckescUnused1;
 		KPostponedRef<CKSoundDictionaryID> ckescSoundDict;
 		uint8_t ckescNumDunno = 0;
-		std::vector<kobjref<CKObject>> ckescUnused2;
+		std::vector<KPostponedRef<CKObject>> ckescUnused2;	// used in Arthur: animation lists of the three heroes when it grabs them
 		std::vector<kobjref<CKObject>> ckescUnused3;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+
+	// Arthur: what an enemy (2,25) and a rider (2,32) start with: one look for the common part and for each sector, or none
+	struct CKHkArEnemy : CKMRSubclass<CKHkArEnemy, CKHook, 32> {
+		std::vector<kobjref<CKEnemySectorCpnt>> looks;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+		void onLevelLoaded(KEnvironment* kenv) override;
+	};
+
+	// Arthur: a soldier. The levels have a few of them, fight zones use them again and again. See arthur-research/layouts/2_25.txt
+	struct CKHkArSoldier : CKMRSubclass<CKHkArSoldier, CKHkArEnemy, 25> {
+		std::vector<std::pair<uint8_t, uint8_t>> setA, setB;
+		uint8_t setBEnd = 0;
+		std::vector<kobjref<CKObject>> shapes;			// for hits
+		std::array<uint8_t, 9> codes;
+		std::vector<uint8_t> tagValues;
+		uint8_t tagEnd = 0;
+		std::vector<kobjref<CKObject>> effects;
+		std::array<uint8_t, 28> someBytes;
+		std::vector<uint8_t> moreBytes;
+		uint8_t unkC = 0;
+		kobjref<CKObject> trail;
+		uint8_t unkD = 0, kind = 0;						// 0 = small, 1 = flying, 2 = brute
+		kobjref<CKObject> unkE, unkF;
+		Vector3 position;
+		float unkG; uint32_t unkH; float unkI;
+		std::array<uint8_t, 4> unkJ;
+		float unkK, unkL;
+		kobjref<CKObject> unkM;
+		Vector3 homePosition, homeDirection, unkN;
+		uint32_t unkO;
+		kobjref<CKObject> shadow;
+		std::vector<Vector3> offsets;
+		kobjref<CKObject> gauge;
+		uint8_t unkEnd = 0;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+
+	// Arthur: settings of an enemy kind, used by the pools. The numbers have no names yet, see arthur-research/layouts/6_36.txt
+	struct CKArEnemyCpnt : CKMRSubclass<CKArEnemyCpnt, CKComponent, 36> {
+		struct Effect {
+			struct Step { uint32_t id; float a, b; };
+			std::vector<Step> steps;
+			std::array<uint8_t, 9> colors;
+			std::array<float, 3> numbers;
+			uint8_t end;
+		};
+		std::array<uint8_t, 116> settings1;
+		std::string text1, text2;
+		std::array<uint8_t, 206> settings2;
+		kobjref<CKObject> link1;						// (12,123)
+		std::vector<Effect> effects;
+		std::array<uint8_t, 152> settings3;
+		std::array<kobjref<CKObject>, 5> sets;			// (6,26)
+		kobjref<CKObject> link2;						// (12,120)
+		std::array<float, 3> settings4;
+		std::array<kobjref<CKObject>, 4> links3;		// (12,106)
+		kobjref<CKObject> link4, link5;					// (12,274), (12,281)
+		std::array<kobjref<CKObject>, 3> shakes;		// (6,42)
+		std::array<kobjref<CKObject>, 3> links6;		// (12,51)
+		std::array<uint8_t, 53> settings5;
+		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
+	};
+
+	// Arthur: the enemy group, one per level
+	struct CKGrpArEnemy : CKReflectableGroupSubclass<CKGrpArEnemy, GameX2::IKGrpEnemy, 94> {
+		struct Fight {
+			kobjref<GameX2::CKGrpFightZone> zone;
+			std::array<kobjref<CKObject>, 9> links;		// cage, locked gate, squad?, two cameras, ?, three camera shakes
+			std::array<float, 8> times;
+			uint8_t flag1 = 0, flag2 = 0;
+			std::array<kobjref<CKObject>, 4> moreLinks;	// two sequence managers, two speed curves
+		};
+		std::vector<Fight> fights;
+		std::array<uint32_t, 5> numbers;
+		std::array<uint8_t, 23> codes;
+		std::array<EventNode, 33> events;
+		kobjref<CKObject> camera;
+		float endValue = 0.0f;
 		void reflectMembers2(MemberListener& r, KEnvironment* kenv);
 	};
 

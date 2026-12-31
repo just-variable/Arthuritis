@@ -3,8 +3,11 @@
 #include "vecmat.h"
 
 #include <functional>
+#include <vector>
 
 struct CKBeaconKluster;
+struct CKDetectorBase;
+struct CKGrpSquadX2;
 struct CKHook;
 struct CKObject;
 struct CSGBranch;
@@ -25,6 +28,13 @@ namespace EditorUI {
 		bool fast = false, spacePressed = false;
 	};
 
+	// A place of the shell that is drawn as a red sphere and can be clicked and moved
+	struct ShellSpot {
+		CKObject* owner = nullptr;
+		int number = 0;
+		Vector3 position;
+	};
+
 	// Another program around the same editor, such as Arthuritis: it brings its own toolbar and windows.
 	// Without a shell, the editor is the classic XXL Editor.
 	struct EditorShell {
@@ -39,10 +49,22 @@ namespace EditorUI {
 		// The user pressed Delete on an object in the 3D view
 		virtual void removeAsked(EditorInterface& ui, CKHook* hook) {}
 		// The same for beacons. The shell knows more about their objects than the editor
+		virtual void removeDetectorAsked(EditorInterface& ui, CKDetectorBase* detector) {}
 		virtual void removeBeaconAsked(EditorInterface& ui, CKBeaconKluster* kluster) {}
 		virtual void beaconCopied(EditorInterface& ui, CKBeaconKluster* kluster, int handlerIndex) {}
 		virtual void adjustCarriedBeacon(EditorInterface& ui, CKBeaconKluster* kluster, int handlerId, Matrix& place) {}
 		virtual CSGBranch* beaconModel(EditorInterface& ui, CKObject* handler) { return nullptr; }
+		// The sword of a squad was moved. Returns true if the shell moved the whole fight instead
+		virtual bool squadMoved(EditorInterface& ui, CKGrpSquadX2* squad, const Matrix& place) { return false; }
+		virtual void removeSquadAsked(EditorInterface& ui, CKGrpSquadX2* squad) {}
+		virtual std::vector<ShellSpot> spots(EditorInterface& ui) { return {}; }
+		virtual void moveSpot(EditorInterface& ui, const ShellSpot& spot, const Vector3& place) {}
+		virtual int copySpot(EditorInterface& ui, const ShellSpot& spot) { return -1; }	// the number of the new one
+		virtual bool removeSpot(EditorInterface& ui, const ShellSpot& spot) { return false; }
+		// Opens its own window about the selected thing, if it has something to show
+		virtual bool showDetails(EditorInterface& ui) { return false; }
+		// Lines of its own in the 3D view
+		virtual void draw3D(EditorInterface& ui) {}
 		// An object is carried: the shell can correct its place, for example put it on the floor
 		virtual void adjustCarried(EditorInterface& ui, CKSceneNode* node, Matrix& place) {}
 	};

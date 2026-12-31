@@ -363,6 +363,32 @@ void Names::update(EditorInterface& ui)
 	++m_version;
 }
 
+static void simpleNames(const KEnvironment& kenv, CKObject* object, const std::string& original, const std::string& full, std::string& french, std::string& english)
+{
+	french = shortenName(cleanName(original), Names::MAX_CHARS);
+	english = full.empty() ? french : shortEnglish(full, Names::MAX_CHARS);
+	// "Grille" was translated with "grate", but most of them are gates. Only the ones for climbing are grids
+	if (english.find("limb") == std::string::npos)
+		for (auto [word, better] : { std::pair("Grate", "Gate"), std::pair("grate", "gate") })
+			for (size_t p = 0; (p = english.find(word, p)) != std::string::npos; ++p)
+				if ((p == 0 || !std::isalpha((unsigned char)english[p - 1])) && (p + 5 == english.size() || !std::isalpha((unsigned char)english[p + 5]) || english[p + 5] == 's'))
+					english.replace(p, 5, better);
+	if (french.empty() || english.empty()) {
+		const char* typeName = EnglishNames::typeName(kenv, object);
+		const std::string text = shortenName(object->isSubclassOf<CKTrigger>() ? "Trigger without name" : typeName ? typeName : object->getClassName(), Names::MAX_CHARS);
+		if (french.empty()) french = text;
+		if (english.empty()) english = text;
+	}
+}
+
+std::string arthuritis::simpleName(const KEnvironment& kenv, CKObject* object, bool useFrench)
+{
+	const char* name = kenv.getObjectName(object);
+	std::string french, english;
+	simpleNames(kenv, object, strcmp(name, "?") ? EnglishNames::withoutPath(name) : "", EnglishNames::translate(kenv, name), french, english);
+	return useFrench ? french : english;
+}
+
 void Names::build(EditorInterface& ui)
 {
 	auto& kenv = ui.kenv;
@@ -390,20 +416,7 @@ void Names::build(EditorInterface& ui)
 		e.full = EnglishNames::translate(kenv, name);
 		e.key = fmt::format("{}\t{},{}\t{}", m_level, object->getClassCategory(), object->getClassID(), withoutTabs(name));
 		e.key += "\t" + std::to_string(++equalKeys[e.key]);
-		e.french = shortenName(cleanName(e.original), MAX_CHARS);
-		e.english = e.full.empty() ? e.french : shortEnglish(e.full, MAX_CHARS);
-		// "Grille" was translated with "grate", but most of them are gates. Only the ones for climbing are grids
-		if (e.english.find("limb") == std::string::npos)
-			for (auto [word, better] : { std::pair("Grate", "Gate"), std::pair("grate", "gate") })
-				for (size_t p = 0; (p = e.english.find(word, p)) != std::string::npos; ++p)
-					if ((p == 0 || !std::isalpha((unsigned char)e.english[p - 1])) && (p + 5 == e.english.size() || !std::isalpha((unsigned char)e.english[p + 5]) || e.english[p + 5] == 's'))
-						e.english.replace(p, 5, better);
-		if (e.french.empty() || e.english.empty()) {
-			const char* typeName = EnglishNames::typeName(kenv, object);
-			const std::string text = shortenName(typeName ? typeName : object->getClassName(), MAX_CHARS);
-			if (e.french.empty()) e.french = text;
-			if (e.english.empty()) e.english = text;
-		}
+		simpleNames(kenv, object, e.original, e.full, e.french, e.english);
 		if (auto own = m_own.find(e.key); own != m_own.end()) {
 			e.own = true;
 			e.english = e.french = own->second;

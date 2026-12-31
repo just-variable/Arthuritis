@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <filesystem>
 #include "GuiUtils.h"
+#include "CoreClasses/CKCinematicNode.h"
 
 const char * KEnvironment::platformExt[8] = { "K", "KWN", "KP2", "KGC", "KPP", "KRV", "KXE", "KP3"};
 
@@ -30,6 +31,7 @@ void KEnvironment::loadGame(const char * path, int version, int platform, bool i
 
 	auto gamefn = ConcatGamePath(gamePath, std::string("GAME.") + platformExt[platform]);
 
+	this->gameFile = std::filesystem::path(gamefn).u8string();
 	IOFile gameFile(gamefn.c_str(), "rb");
 	if (version < KVERSION_XXL2) {
 		uint32_t numGameObjects = gameFile.readUint32();
@@ -393,6 +395,7 @@ void KEnvironment::loadLevel(int lvlNumber)
 
 	if (version == KVERSION_XXL1)
 		loadAddendum(lvlNumber);
+	rawLinkBase = currentRawLinkBase();
 
 	this->loadingSector = -1;
 	for (auto &cat : levelObjects.categories)
@@ -469,6 +472,56 @@ struct OffsetStack {
 	OffsetStack(File *file) : file(file) {}
 };
 
+static const std::pair<int, int> rawLinkTypes[5] = { { 11, 3 }, { 11, 9 }, { 13, 45 }, { 13, 53 }, { 11, 19 } };
+
+KEnvironment::RawLinkBase KEnvironment::currentRawLinkBase() const
+{
+	RawLinkBase base = {};
+	if (version == KVERSION_ARTHUR)
+		for (size_t i = 0; i < base.size(); ++i)
+			base[i] = (uint32_t)levelObjects.getClassType(rawLinkTypes[i].first, rawLinkTypes[i].second).objects.size();
+	return base;
+}
+
+int KEnvironment::moveRawLinks(const RawLinkBase& from, const RawLinkBase& to)
+{
+	if (version != KVERSION_ARTHUR) return 0;
+	RawLinkBase most = {};
+	for (size_t i = 0; i < most.size(); ++i)
+		for (auto& sector : sectorObjects)
+			most[i] = std::max(most[i], (uint32_t)sector.getClassType(rawLinkTypes[i].first, rawLinkTypes[i].second).objects.size());
+	int count = 0;
+	auto move = [&](uint32_t& value) {
+		const uint32_t number = value >> 17;
+		for (size_t i = 0; i < from.size(); ++i)
+			if ((value & 0x1FFFF) == (uint32_t)(rawLinkTypes[i].first | rawLinkTypes[i].second << 6) && number >= from[i] && number < from[i] + most[i]) {
+				value += (to[i] - from[i]) << 17;
+				++count;
+				return true;
+			}
+		return false;
+	};
+	for (int category : { 2, 4, 6, 8 })	// the only ones with such links, see facts/raw-links-into-sectors.md
+		for (auto& type : levelObjects.categories[category].type)
+			for (CKObject* object : type.objects) {
+				// Its sector is not known, so its links stay numbers
+				if (CKParticleCinematicBloc* scene = object->dyncast<CKParticleCinematicBloc>())
+					for (auto& ref : scene->ckpcbUnk1)
+						if (!ref.bound) move(ref.id);
+				std::span<const uint8_t> raw = object->getUndecodedData();
+				if (CKUnknown* unknown = dynamic_cast<CKUnknown*>(object)) raw = unknown->mem;
+				uint8_t* bytes = const_cast<uint8_t*>(raw.data());
+				for (size_t p = 0; p + 4 <= raw.size(); ++p) {
+					uint32_t value;
+					memcpy(&value, bytes + p, 4);
+					if (!move(value)) continue;
+					memcpy(bytes + p, &value, 4);
+					p += 3;
+				}
+			}
+	return count;
+}
+
 void KEnvironment::saveLevel(int lvlNumber)
 {
 	// Notify objects of saving
@@ -487,6 +540,8 @@ void KEnvironment::saveLevel(int lvlNumber)
 	snprintf(lvlfn, sizeof(lvlfn), fnfmt, lvlNumber, lvlNumber, platformExt[platform]);
 
 	prepareSavingMap();
+	const RawLinkBase newRawLinkBase = currentRawLinkBase();
+	moveRawLinks(rawLinkBase, newRawLinkBase);
 
 	this->lvlUnk2 = 0;
 	for (auto &cat : this->levelObjects.categories) {
@@ -602,6 +657,7 @@ void KEnvironment::saveLevel(int lvlNumber)
 	if (version == KVERSION_XXL1)
 		saveAddendum(lvlNumber);
 
+	moveRawLinks(newRawLinkBase, rawLinkBase);
 	saveMap.clear();
 	saveUuidMap.clear();
 }
@@ -986,6 +1042,11 @@ CKObject * KEnvironment::getObjPnt(uint32_t objid, int sector)
 		sector = this->loadingSector;
 	if (objid == 0xFFFFFFFF)
 		return nullptr;
+	if (syncObjects) {
+		auto it = syncObjects->find(objid);
+		if (it == syncObjects->end()) ++syncMissing;
+		return it != syncObjects->end() ? it->second : nullptr;
+	}
 	unsigned int clcat = objid & 63;
 	unsigned int clid = (objid >> 6) & 2047;
 	unsigned int objnb = objid >> 17;
@@ -1045,8 +1106,13 @@ uint32_t KEnvironment::getObjID(CKObject * obj)
 {
 	if (obj == nullptr)
 		return 0xFFFFFFFF;
-	auto it = saveMap.find(obj);
-	assert(it != saveMap.end());
+	auto& numbers = syncUids ? *syncUids : saveMap;
+	auto it = numbers.find(obj);
+	if (it == numbers.end()) {
+		assert(missingRefs);
+		if (missingRefs) missingRefs->push_back(obj);
+		return 0xFFFFFFFF;
+	}
 	return it->second;
 }
 

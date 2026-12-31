@@ -13,7 +13,7 @@ Status: decoded by Claude, 2026-12-27
 - Speed, health and attack values of one enemy kind in one level. The best place to change enemy strength. The editor name "A3 enemy component" fits.
 
 **Unknown**
-- Which number is health, speed and so on.
+- Most numbers. Life points, eye colour and attack pauses are known: [enemy-strength.md](enemy-strength.md).
 - Fields named `unk` in the layout, or named only by number.
 
 Layout: `arthur-research/layouts/6_36.txt`

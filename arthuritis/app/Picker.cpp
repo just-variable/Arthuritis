@@ -126,7 +126,7 @@ namespace {
 		const bool searchChanged = list.drawSearch(target ? "Search..." : "Search: door, music, plate...");
 		if (list.sector) {
 			changed |= ImGui::Checkbox(fmt::format("Show only actions in this sector ({})###sector", list.sector).c_str(), &list.thisSector);
-			ImGui::SetItemTooltip("Only things in the same sector as the rule.");
+			ImGui::SetItemTooltip("Only things in the same sector as the trigger.");
 			if (list.thisSector) {
 				ImGui::SameLine();
 				changed |= ImGui::Checkbox("and the whole level", &list.wholeLevel);
@@ -139,7 +139,7 @@ namespace {
 			ImGui::Checkbox("Show only actions in this sector###sector", &off);
 			ImGui::EndDisabled();
 			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-				ImGui::SetTooltip("This rule belongs to the whole level, not to one sector.");
+				ImGui::SetTooltip("This trigger belongs to the whole level, not to one sector.");
 		}
 		ImGui::SameLine();
 		if (ImGui::Checkbox("Show everything", &list.everything)) {

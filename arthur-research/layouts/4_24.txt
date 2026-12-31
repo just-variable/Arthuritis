@@ -1,0 +1,41 @@
+class 4 24
+# Squad: how a group of enemies behaves, one state after the other
+use base/group.txt
+u32 stateCount
+repeat stateCount
+  repeat 16
+    f32 matrix
+  end
+  u8 stateA
+  ref stateRef
+  u8 followLeader
+  u8 lookAtLeader
+  u8 autoRespawn
+  u32 lookTarget
+  vec3 lookPlace
+  ref lookHook
+  u8 behavior
+  ref choreography 12
+  u8 stateB
+  f32 stateC
+end
+u32 respawnListCount
+repeat respawnListCount
+  u32 respawnCount
+  repeat respawnCount
+    u8 respawnPool
+    u8 respawnB
+    u32 timeCount
+    repeat timeCount
+      f32 time
+    end
+  end
+end
+u32 byteCount
+repeat byteCount
+  u8 byte
+end
+u32 veryUnk
+event start
+event enemyDead
+event squadDead

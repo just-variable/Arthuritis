@@ -63,3 +63,15 @@ after	12,160	deOnExit	0/100	no
 after	2,21	ckhpsUnk10	0/154	yes
 after	2,21	ogEvent5	0/154	no
 start	12,272	0/20	no
+event	2,3	0998	lightEvent1	now
+event	2,3	0999	lightEvent2	now
+state	2,3	0998	0/156	yes
+state	2,3	0999	0/156	no
+event	2,4	0999	lightEvent2	when it had light
+state	2,4	0999	0/157	no
+after	2,4	lightEvent1	0/157	yes
+after	2,4	lightEvent2	0/157	no
+after	2,8	lightEvent1	0/156	yes
+after	2,8	lightEvent2	0/156	no
+after	2,8	turnEvent3	0/161	yes
+after	2,8	turnEvent4	0/161	no

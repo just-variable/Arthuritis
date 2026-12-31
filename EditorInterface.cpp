@@ -80,6 +80,11 @@ namespace {
 		return isXXL2 ? ((node->unk1 & 4) && !(node->unk1 & 0x10)) : (node->unk1 & 2);
 	}
 
+	// Light effects of Arthur are drawn at the end, over everything else
+	struct Glow { RwGeometry* model; Matrix place; ProTexDict* textures; };
+	std::vector<Glow>* g_glows = nullptr;
+	const uint32_t GLOWS = 0x208;	// flags of a model. See facts/light-puzzles-how.md
+
 	void DrawSceneNode(CKSceneNode *node, const Matrix &transform, Renderer *gfx, ProGeoCache &geocache, ProTexDict *texdict, CCloneManager *clm, bool showTextures, bool showInvisibles, bool showClones, bool showBackgrounds, std::map<CSGBranch*, int> &nodeCloneIndexMap, bool isXXL2)
 	{
 		for (; node; node = node->next.get()) {
@@ -111,8 +116,10 @@ namespace {
 						CKAnyGeometry *rgeo = kgeo->duplicateGeo ? kgeo->duplicateGeo.get() : kgeo;
 						if (auto& rwminiclp = rgeo->clump)
 							if (RwGeometry *rwgeo = rwminiclp->atomic.geometry.get())
-								if((rwgeo->flags & RwGeometry::RWGEOFLAG_NATIVE) == 0)
-									geocache.getPro(rwgeo, texdict)->draw(showTextures);
+								if((rwgeo->flags & RwGeometry::RWGEOFLAG_NATIVE) == 0) {
+									if (g_glows && showTextures && (kgeo->flags & GLOWS) == GLOWS) g_glows->push_back({ rwgeo, globalTransform, texdict });
+									else geocache.getPro(rwgeo, texdict)->draw(showTextures);
+								}
 					}
 				}
 				if (node->isSubclassOf<CSGBranch>())
@@ -480,10 +487,55 @@ struct X2SquadSelection : UISelection {
 		mmm._44 = 1.0f;
 		return mmm;
 	}
-	void setTransform(const Matrix& mat) override { squad->phases[ui.showingChoreography].mat = mat; }
-	void onSelected() override { ui.selectedX2Squad = squad; }
+	void setTransform(const Matrix& mat) override {
+		if (!ui.shell || !ui.shell->squadMoved(ui, squad.get(), mat)) squad->phases[ui.showingChoreography].mat = mat;
+	}
+	void onSelected() override {
+		ui.selectedX2Squad = squad;
+		if (ui.shell && squad) ui.picked = squad->parentGroup.get();	// the fight
+	}
+	bool remove() override {
+		if (ui.shell && squad) ui.shell->removeSquadAsked(ui, squad.get());
+		return false;	// the shell asks first
+	}
 	std::string getInfo() override { return fmt::format("Squad {}", squad ? ui.kenv.getObjectName(squad.get()) : "Removed"); }
 	void onDetails() override { onSelected(); ui.wndShowSquads = true; }
+};
+
+// A red sphere of the shell
+struct SpotSelection : UISelection {
+	static const int ID = 210;
+
+	KWeakRef<CKObject> owner;
+	int number;
+
+	SpotSelection(EditorInterface& ui, const Vector3& hitpos, CKObject* owner, int number) : UISelection(ui, hitpos), owner(owner), number(number) {}
+
+	std::optional<ShellSpot> spot() {
+		if (ui.shell && owner)
+			for (auto& one : ui.shell->spots(ui))
+				if (one.owner == owner.get() && one.number == number) return one;
+		return std::nullopt;
+	}
+	static Vector3 middle(const ShellSpot& spot) { return spot.position + Vector3(0.0f, 0.5f, 0.0f); }
+
+	int getTypeID() override { return ID; }
+	bool hasTransform() override { return spot().has_value(); }
+	Matrix getTransform() override { return Matrix::getTranslationMatrix(middle(*spot())); }
+	void setTransform(const Matrix& mat) override {
+		if (auto one = spot()) ui.shell->moveSpot(ui, *one, mat.getTranslationVector() - Vector3(0.0f, 0.5f, 0.0f));
+	}
+	void onSelected() override { ui.picked = owner.get(); }
+	void duplicate() override {
+		if (auto one = spot())
+			if (const int copy = ui.shell->copySpot(ui, *one); copy != -1) number = copy;
+	}
+	bool remove() override {
+		auto one = spot();
+		return one && ui.shell->removeSpot(ui, *one);
+	}
+	std::string getInfo() override { return fmt::format("Spawn place {}", number + 1); }
+	void onDetails() override { onSelected(); if (ui.shell) ui.shell->showDetails(ui); }
 };
 
 struct BaseChoreoSpotSelection : UISelection {
@@ -583,7 +635,10 @@ struct X2ChoreoSpotSelection : BaseChoreoSpotSelection {
 		if (spotIndex < 0 || spotIndex >= (int)phase.choreography->keys[ui.showingChoreoKey]->slots.size()) return false;
 		return true;
 	}
-	void onSelected() override { ui.selectedX2Squad = squad; }
+	void onSelected() override {
+		ui.selectedX2Squad = squad;
+		if (ui.shell && squad) ui.picked = squad->parentGroup.get();
+	}
 };
 
 struct MarkerSelection : UISelection {
@@ -763,6 +818,7 @@ struct X2DetectorSelection : UISelection {
 	}
 	void onSelected() override {
 		ui.selectedX2Detector = detector;
+		if (ui.shell) ui.picked = detector.get();
 	}
 	std::string getInfo() override {
 		std::string name = ui.kenv.getObjectName(geometry.get());
@@ -775,6 +831,10 @@ struct X2DetectorSelection : UISelection {
 		return "Unknown Detector " + name;
 	}
 	void onDetails() override { onSelected(); ui.wndShowDetectors = true; }
+	bool remove() override {
+		if (ui.shell && detector) ui.shell->removeDetectorAsked(ui, detector.get());
+		return false;	// the shell asks first
+	}
 };
 
 EditorInterface::EditorInterface(KEnvironment & kenv, Window * window, Renderer * gfx, const std::string & gameModule)
@@ -993,6 +1053,7 @@ void EditorInterface::iter()
 		if (nearestRayHit) {
 			nearestRayHit->onSelected();
 		}
+		pickedNothing = !picked;
 	}
 
 	// Selection operation keys
@@ -1424,6 +1485,16 @@ void EditorInterface::moveHook(CKHook* hook, const Matrix& place)
 	moveGroundsOfHook(hook, before);
 }
 
+void EditorInterface::selectDetector(CKDetectorBase* detector)
+{
+	rayHits.clear();
+	Vector3 position(0.0f, 0.0f, 0.0f);
+	rayHits.push_back(std::make_unique<X2DetectorSelection>(*this, position, detector->dbGeometry.get(), detector));
+	nearestRayHit = rayHits.back().get();
+	nearestRayHit->hitPosition = nearestRayHit->getTransform().getTranslationVector();
+	nearestRayHit->onSelected();
+}
+
 void EditorInterface::selectBeacon(int sectorIndex, int klusterIndex, int handlerIndex, int beaconIndex)
 {
 	rayHits.clear();
@@ -1514,12 +1585,57 @@ void EditorInterface::moveGroundsOfHook(CKHook* hook, const Matrix& before)
 		for (auto& part : bridge->bridgeParts) add(part.ground);
 		add(bridge->bridgeWall);
 	}
+	else if (auto* gate = hook->dyncast<GameOG::CKHkArFightDoor>())
+		for (auto& ground : gate->gateWalls) add(ground);
+	else if (auto* cage = hook->dyncast<GameOG::CKHkArHeroCage>())
+		for (auto& ground : cage->cageGrounds) add(ground);
 	else if (auto* platform = hook->dyncast<GameX2::CKHkPlatform>()) {
 		for (auto& ground : platform->ckhpGrounds) add(ground);
 		movePlatform(platform, before);
 	}
+	else if (auto* breakable = hook->dyncast<GameX2::CKHkCrumblyZone>()) {
+		add(breakable->ckhczUnk1);
+		add(breakable->ckhczUnk20);
+		for (auto& ground : breakable->ckhczGroundList1) add(ground);
+		for (auto& ground : breakable->ckhczGroundList2) add(ground);
+	}
+	else if (auto* moving = hook->dyncast<GameX2::CKHkDynamicObject>()) {
+		if (moving->arUnkRef.bound && moving->arUnkRef.get())
+			if (CGround* ground = moving->arUnkRef->dyncast<CGround>()) grounds.push_back(ground);
+		// The game puts it back to this place every frame
+		for (int i = 0; i < 4; ++i)
+			for (int j = 0; j < 3; ++j) moving->ckhdoMatrix.m[i][j] = hook->node->transform.m[i][j];
+	}
+	else if (auto* character = hook->dyncast<GameX2::CKHkMovableCharacter>(); character && character->ogUnk1 != 2 && !character->ogObj1) {
+		// Where it begins, and the box it moves in
+		const Matrix now = hook->node->getGlobalMatrix();
+		const Vector3 way = now.getTranslationVector() - before.getTranslationVector();
+		if (!(now == before)) {
+			character->ckhmcUnk3 = { now._41, now._42, now._43 };
+			character->ogFloats[0] = std::atan2(-now._31, now._33);
+			if (character->ogUnk1 == 0 || character->ogUnk1 == 1) {
+				character->ogVec1 += way;
+				character->ogVec2 += way;
+			}
+		}
+	}
+	std::vector<CKSceneNode*> looseNodes;	// parts that are nodes of their own
+	if (auto* bar = hook->dyncast<GameOG::CKHkArBar>()) looseNodes = bar->looseNodes();
+	else if (auto* ray = hook->dyncast<GameOG::CKHkArLightRay>()) looseNodes = ray->looseNodes();
+	else if (auto* mirror = hook->dyncast<GameOG::CKHkArFixedMirror>())
+		for (auto& ray : mirror->mirrorRays)
+			if (ray)
+				for (CKSceneNode* loose : ray->looseNodes()) looseNodes.push_back(loose);
+	if (auto* mirror = hook->dyncast<GameOG::CKHkArTurningMirror>(); mirror && mirror->turnRay) looseNodes = mirror->turnRay->looseNodes();
+	if (auto* gate = hook->dyncast<GameOG::CKHkArFightDoor>(); gate && gate->key()) looseNodes.push_back(gate->key());
+	if (auto* cage = hook->dyncast<GameOG::CKHkArHeroCage>()) looseNodes = cage->looseNodes();
+	if (auto* breakable = hook->dyncast<GameX2::CKHkCrumblyZone>(); breakable && breakable->ckhczUnk3.bound && breakable->ckhczUnk3.get()) {
+		bool inside = false;	// the broken model
+		for (CKSceneNode* node = breakable->ckhczUnk3.get(); node; node = node->parent.get()) inside |= node == hook->node.get();
+		if (!inside) looseNodes.push_back(breakable->ckhczUnk3.get());
+	}
 	const Matrix after = hook->node->getGlobalMatrix();
-	if (grounds.empty() || after == before)
+	if ((grounds.empty() && looseNodes.empty()) || after == before)
 		return;
 	// The things can be resized, so the simple inverse for moved and turned things is not enough
 	auto affine = [](Matrix matrix) {
@@ -1530,13 +1646,18 @@ void EditorInterface::moveGroundsOfHook(CKHook* hook, const Matrix& before)
 	for (float number : move.v)
 		if (!std::isfinite(number)) return;	// it was squeezed flat, nothing can be calculated from that
 	const float taller = Vector3(move._21, move._22, move._23).len3();
-	if (auto* bar = hook->dyncast<GameOG::CKHkArBar>())
-		for (CKSceneNode* loose : bar->looseNodes()) {
-			const Matrix above = loose->parent ? affine(loose->parent->getGlobalMatrix()) : Matrix::getIdentity();
-			const Matrix local = affine(loose->getGlobalMatrix()) * move * above.getInverse4x4();
-			for (int i = 0; i < 4; ++i)
-				for (int j = 0; j < 3; ++j) loose->transform.m[i][j] = local.m[i][j];
-		}
+	for (CKSceneNode* loose : looseNodes) {
+		const Matrix above = loose->parent ? affine(loose->parent->getGlobalMatrix()) : Matrix::getIdentity();
+		const Matrix local = affine(loose->getGlobalMatrix()) * move * above.getInverse4x4();
+		for (int i = 0; i < 4; ++i)
+			for (int j = 0; j < 3; ++j) loose->transform.m[i][j] = local.m[i][j];
+	}
+	// The places the camera looks at
+	if (auto* gate = hook->dyncast<GameOG::CKHkArFightDoor>())
+		for (auto& look : gate->gateLooks)
+			if (look.camera && look.camera->node.bound && look.camera->node.get()) look.camera->beaconPlace = look.camera->node->getGlobalMatrix().getTranslationVector();
+	if (auto* cage = hook->dyncast<GameOG::CKHkArHeroCage>(); cage && cage->cageCamera && cage->cageCamera->node.bound && cage->cageCamera->node.get())
+		cage->cageCamera->beaconPlace = cage->cageCamera->node->getGlobalMatrix().getTranslationVector();
 	for (CGround* ground : grounds) {
 		ground->editing = std::nullopt;
 		ground->aabb = AABoundingBox();
@@ -1654,10 +1775,24 @@ void EditorInterface::IGSectorSelector()
 // Some things have parts that are nodes of their own: the thing itself instead of these
 CKSceneNode* EditorInterface::mainNode(CKSceneNode* node)
 {
-	if (node && kenv.version == KEnvironment::KVERSION_ARTHUR)
+	if (node && kenv.version == KEnvironment::KVERSION_ARTHUR) {
 		for (CKObject* obj : kenv.levelObjects.getClassType<GameOG::CKHkArBar>().objects)
 			for (CKSceneNode* loose : obj->cast<GameOG::CKHkArBar>()->looseNodes())
 				if (loose == node) return obj->cast<GameOG::CKHkArBar>()->node.get();
+		// The rays of a mirror belong to the mirror
+		for (CKObject* obj : kenv.levelObjects.getClassType<GameOG::CKHkArLightRay>().objects) {
+			auto* ray = obj->cast<GameOG::CKHkArLightRay>();
+			if (!ray->node.bound || (ray->node.get() != node && (!ray->raySecond.bound || ray->raySecond.get() != node))) continue;
+			CKHook* owner = ray->lightOwner.get();
+			if (owner && owner->node.bound && owner->node.get()) return owner->node.get();
+			return ray->node.get();
+		}
+		// The broken model of something that breaks
+		for (CKObject* obj : kenv.levelObjects.getClassType<GameX2::CKHkCrumblyZone>().objects) {
+			auto* breakable = obj->cast<GameX2::CKHkCrumblyZone>();
+			if (breakable->ckhczUnk3.bound && breakable->ckhczUnk3.get() == node && breakable->node.bound && breakable->node.get()) return breakable->node.get();
+		}
+	}
 	return node;
 }
 
@@ -1684,6 +1819,21 @@ bool EditorInterface::goToHookOfNode(CKSceneNode* node)
 	return hook != nullptr;
 }
 
+void EditorInterface::selectSpot(CKObject* owner, int number)
+{
+	rayHits.clear();
+	nearestRayHit = nullptr;
+	if (number < 0) return;
+	rayHits.push_back(std::make_unique<SpotSelection>(*this, Vector3(), owner, number));
+	nearestRayHit = rayHits.back().get();
+}
+
+int EditorInterface::selectedSpot(CKObject* owner)
+{
+	auto* now = nearestRayHit ? nearestRayHit->cast<SpotSelection>() : nullptr;
+	return now && now->owner.get() == owner ? now->number : -1;
+}
+
 void EditorInterface::selectEverywhere(CKObject* object)
 {
 	CKHook* hook = object ? object->dyncast<CKHook>() : nullptr;
@@ -1698,13 +1848,42 @@ void EditorInterface::selectEverywhere(CKObject* object)
 	else if (object && object->isSubclassOf<CKGroup>()) {
 		selectedGroup = object->cast<CKGroup>();
 		viewGroupInsteadOfHook = true;
+		// The sword is the handle of a fight
+		if (auto* fight = object->dyncast<GameX2::CKGrpFightZone>()) {
+			CKGrpSquadX2* squad = nullptr;
+			for (CKGroup* child = fight->childGroup.get(); child && !squad; child = child->nextGroup.get()) squad = child->dyncast<CKGrpSquadX2>();
+			auto inFight = [&](CKGrpSquadX2* one) { return one && one->parentGroup.get() == fight; };
+			if (auto* now = nearestRayHit ? nearestRayHit->cast<X2SquadSelection>() : nullptr; now && inFight(now->squad.get())) return;
+			if (auto* now = nearestRayHit ? nearestRayHit->cast<SpotSelection>() : nullptr; now && now->owner.get() == fight) return;
+			if (auto* now = nearestRayHit ? nearestRayHit->cast<X2ChoreoSpotSelection>() : nullptr; now && inFight(now->squad.get())) return;
+			int sector = -1;
+			if (auto* enemies = getX2PlusEnemyGroup())
+				for (int i = 0; i < (int)enemies->fightZoneGroups.size(); ++i)
+					if (enemies->fightZoneGroups[i].get() == fight->parentGroup.get()) sector = i;
+			if (squad && showSquadChoreos && (size_t)showingChoreography < squad->phases.size() && sector != -1 && isSectorShown(sector)) {
+				rayHits.clear();
+				Vector3 position = squad->phases[showingChoreography].mat.getTranslationVector();
+				rayHits.push_back(std::make_unique<X2SquadSelection>(*this, position, squad));
+				nearestRayHit = rayHits.back().get();
+				selectedX2Squad = squad;
+				return;
+			}
+		}
 	}
 	else if (object && object->isSubclassOf<CKTrigger>())
 		selectedTrigger = object->cast<CKTrigger>();
+	else if (CKDetectorBase* detector = object ? object->dyncast<CKDetectorBase>() : nullptr) {
+		X2DetectorSelection* now = nearestRayHit ? nearestRayHit->cast<X2DetectorSelection>() : nullptr;
+		if (detector->dbGeometry && !(now && now->detector.get() == detector)) selectDetector(detector);
+		picked = nullptr;
+		return;
+	}
 
 	// The 3D view. Other things, such as beacons, stay selected there
 	NodeSelection* old = nearestRayHit ? nearestRayHit->cast<NodeSelection>() : nullptr;
 	if (nearestRayHit && !old && !node)
+		return;
+	if (!object && old && old->node && !hookOfNode(old->node.get()))	// scenery
 		return;
 	if (old && hook && old->node && hookOfNode(old->node.get()) == hook)
 		return;
@@ -1741,6 +1920,8 @@ void EditorInterface::render()
 	if (showNodes && kenv.hasClass<CSGSectorRoot>() && kenv.hasClass<CKGeometry>()) {
 		CSGSectorRoot *rootNode = kenv.levelObjects.getObject<CSGSectorRoot>(0);
 		bool isXXL2 = kenv.version >= 2;
+		std::vector<Glow> glows;
+		if (kenv.version == KEnvironment::KVERSION_ARTHUR) g_glows = &glows;
 		DrawSceneNode(rootNode, camera.sceneMatrix, gfx, progeocache, &protexdict, clm, showTextures, showInvisibleNodes, showClones, showBackgrounds, nodeCloneIndexMap, isXXL2);
 		{
 			for (int str = 0; str < (int)kenv.numSectors; str++) {
@@ -1749,6 +1930,17 @@ void EditorInterface::render()
 				CSGSectorRoot * strRoot = kenv.sectorObjects[str].getObject<CSGSectorRoot>(0);
 				DrawSceneNode(strRoot, camera.sceneMatrix, gfx, progeocache, &str_protexdicts[str], clm, showTextures, showInvisibleNodes, showClones, showBackgrounds, nodeCloneIndexMap, isXXL2);
 			}
+		}
+		g_glows = nullptr;
+		if (!glows.empty()) {
+			gfx->disableAlphaClip();
+			gfx->setGlowDrawing(true);
+			for (auto& glow : glows) {
+				gfx->setTransformMatrix(glow.place);
+				progeocache.getPro(glow.model, glow.textures)->draw(showTextures);
+			}
+			gfx->setGlowDrawing(false);
+			if (enableAlphaClip) gfx->enableAlphaClip();
 		}
 	}
 
@@ -1980,6 +2172,25 @@ void EditorInterface::render()
 					}
 				}
 			}
+		}
+	}
+
+	if (shell) {
+		gfx->setTransformMatrix(camera.sceneMatrix);
+		gfx->unbindTexture(0);
+		gfx->setBlendColor(0xFFFFFFFF);
+		shell->draw3D(*this);
+		if (showSquadChoreos) {
+			ProGeometry* sphere = progeocache.getPro(sphereModel->geoList.geometries[0], &protexdict);
+			auto* now = nearestRayHit ? nearestRayHit->cast<SpotSelection>() : nullptr;
+			for (auto& spot : shell->spots(*this)) {
+				const bool chosen = now && now->owner.get() == spot.owner && now->number == spot.number;
+				gfx->setBlendColor(chosen ? 0xFF6060FF : 0xFF0000FF);	// red
+				gfx->setTransformMatrix(Matrix::getTranslationMatrix(SpotSelection::middle(spot)) * camera.sceneMatrix);
+				sphere->draw();
+			}
+			gfx->setBlendColor(0xFFFFFFFF);
+			gfx->setTransformMatrix(camera.sceneMatrix);
 		}
 	}
 
@@ -2432,16 +2643,23 @@ bool EditorInterface::openLevel(int number, bool original)
 	if (!kenv.openLevel(number, original))
 		return false;
 	levelNum = number;
+	foreignLevel = false;
 	prepareLevelGfx();
 	return true;
 }
 
 std::string EditorInterface::saveQuestion() const
 {
+	if (foreignLevel)
+		return fmt::format("This is the level of the host you edited together with.\n\nSaving it here replaces your own level {}. Do you want that?", levelNum);
 	if (kenv.openedLevel >= 0 && levelNum != kenv.openedLevel)
 		return fmt::format("Level {} is open, but the level number says {}.\n\nDo you really want to save level {} as level {}?", kenv.openedLevel, levelNum, kenv.openedLevel, levelNum);
 	if (kenv.openedVersion == KEnvironment::LevelVersion::ORIGINAL && kenv.savedVersion(levelNum) == KEnvironment::LevelVersion::OWN)
 		return fmt::format("You opened the original of level {}, but you also have your own saved version.\n\nSaving now replaces your own version. Do you want that?", levelNum);
+	if (kenv.version >= KEnvironment::KVERSION_ARTHUR)
+		for (CKObject* object : kenv.levelObjects.getClassType<CKTrigger>().objects)
+			if (!object->cast<CKTrigger>()->condition)
+				return fmt::format("The trigger \"{}\" has nothing under WHEN. The game crashes with it.\n\nBetter remove it first. Save anyway?", kenv.getObjectName(object));
 	return "";
 }
 
@@ -2493,9 +2711,10 @@ void EditorInterface::IGMain()
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Save")) {
-		bool doit = true;
+		bool doit = noSaving.empty();
+		if (!doit) MsgBox_Ok(g_window, noSaving.c_str(), MsgBoxIcon::Information);
 		const std::string question = saveQuestion();
-		if (!question.empty())
+		if (doit && !question.empty())
 			doit = MsgBox_YesNo(g_window, question.c_str(), MsgBoxIcon::Warning) == MsgBoxButton::Yes;
 		// Check for level's folder existence and create it if it doesn't exist
 		auto dir = std::filesystem::u8path(kenv.outGamePath) / fmt::format("LVL{:03d}", levelNum);
@@ -2557,7 +2776,7 @@ void EditorInterface::IGMain()
 	ImGui::TextUnformatted("Selected:");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!nearestRayHit || nearestRayHit->getTypeID() == 0);
-	if (ImGui::Button("Details") && nearestRayHit) {
+	if (ImGui::Button("Details") && nearestRayHit && !(shell && shell->showDetails(*this))) {
 		nearestRayHit->onDetails();
 	}
 	ImGui::EndDisabled();
@@ -2823,7 +3042,9 @@ void EditorInterface::checkMouseRay()
 												Vector3 trpos = slot.position.transform(phase.mat);
 												auto rbi = getRayAABBIntersection(camera.position, rayDir, trpos + Vector3(1, 2, 1), trpos - Vector3(1, 0, 1));
 												if (rbi.has_value()) {
-													rayHits.push_back(std::make_unique<X2ChoreoSpotSelection>(*this, *rbi, squad, spotIndex));
+													// Single places only together with the old window that is made for them
+													if (shell && !wndShowSquads) rayHits.push_back(std::make_unique<X2SquadSelection>(*this, *rbi, squad));
+													else rayHits.push_back(std::make_unique<X2ChoreoSpotSelection>(*this, *rbi, squad, spotIndex));
 												}
 												spotIndex++;
 											}
@@ -2837,6 +3058,11 @@ void EditorInterface::checkMouseRay()
 			}
 		}
 	}
+
+	if (shell && showSquadChoreos)
+		for (auto& spot : shell->spots(*this))
+			if (auto hit = getRaySphereIntersection(camera.position, rayDir, SpotSelection::middle(spot), 0.5f))
+				rayHits.push_back(std::make_unique<SpotSelection>(*this, *hit, spot.owner, spot.number));
 
 	// Markers
 	if (showMarkers && kenv.hasClass<CKSrvMarker>()) {

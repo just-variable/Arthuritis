@@ -12,7 +12,7 @@ Built 2026-12-28 for step 2.6 of Arthuritis.
 - Every window reports a click in `EditorInterface::picked`. Arthuritis reads it once per picture and calls `selectEverywhere`, which changes the other windows without opening them.
 - Comparing "is another object selected than before" was not enough: door, rule, door again went unnoticed.
 - The 3D view and windows never move by themselves. An object in a hidden sector is selected, but not marked in the 3D view.
-- Scenery has no logic, so clicking it does not change the selection in the map.
+- Scenery has no logic. Since 2026-12-30, clicking it or nothing selects nothing, see [the Triggers window](triggers-window.md).
 
 **Two bugs fixed on the way, both in `EditorInterface.cpp`**
 - Clicks exactly where triangles meet hit nothing, because of rounding errors. "Fly there" aims exactly at such a point of the pressure plate in level 3.

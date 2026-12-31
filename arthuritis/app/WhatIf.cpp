@@ -264,7 +264,7 @@ namespace {
 				const Tri now = on.known ? NO : MAYBE;
 				result.now = std::min(result.now, now);
 				result.ever = std::min(result.ever, on.known && !on.assumed ? NO : MAYBE);
-				result.needs.push_back("the rule group \"" + nameOfAny(ui, group) + "\" is on");
+				result.needs.push_back("the trigger group \"" + nameOfAny(ui, group) + "\" is on");
 			}
 			return result;
 		}
@@ -562,7 +562,7 @@ void WhatIf::check(EditorInterface& ui, MapWindow& map)
 		auto warn = [&](int command, std::string text) { warnings.push_back({ rule, command, std::move(text) }); };
 		forEachComparison(rule->condition.get(), [&](CKComparator* cmp) {
 			if (!cmp->leftCmpData.get() || !cmp->rightCmpData.get())
-				warn(-1, "A part of WHEN is not complete, so the rule may never start.");
+				warn(-1, "A part of WHEN is not complete, so the trigger may never start.");
 		});
 		for (int i = 0; i < (int)rule->actions.size(); ++i) {
 			auto& act = rule->actions[i];
@@ -630,7 +630,7 @@ CKObject* WhatIf::tree(EditorInterface& ui, MapWindow& map, int index, int depth
 		part(node.text, white, false);
 		break;
 	case Node::RULE:
-		part("rule", grey, false);
+		part("trigger", grey, false);
 		part(name, linkColor, true);
 		break;
 	case Node::COMMAND:
@@ -687,11 +687,11 @@ void WhatIf::window(EditorInterface& ui, MapWindow& map)
 				const auto events = eventsOf(ui, map, selected);
 				if (CKTrigger* rule = selected->dyncast<CKTrigger>()) {
 					ImGui::SameLine();
-					if (ImGui::Button("this rule starts")) followRule(ui, map, rule);
+					if (ImGui::Button("this trigger starts")) followRule(ui, map, rule);
 				}
 				else if (events.empty()) {
 					ImGui::SameLine();
-					ImGui::TextDisabled("no rule waits for anything it does");
+					ImGui::TextDisabled("no trigger waits for anything it does");
 				}
 				for (size_t i = 0; i < events.size(); ++i) {
 					ImGui::PushID((int)i);
@@ -719,11 +719,11 @@ void WhatIf::window(EditorInterface& ui, MapWindow& map)
 		}
 		if (ImGui::BeginTabItem(fmt::format("Warnings ({})###warnings", warnings.size()).c_str())) {
 			if (warnings.empty())
-				ImGui::TextDisabled("No rule in this level looks broken.");
+				ImGui::TextDisabled("No trigger in this level looks broken.");
 			for (size_t i = 0; i < warnings.size(); ++i) {
 				ImGui::PushID((int)i);
 				if (ImGui::Selectable(nameOfAny(ui, warnings[i].rule).c_str(), map.selected() == warnings[i].rule)) clicked = warnings[i].rule;
-				ImGui::SetItemTooltip("Shows the rule in Details.");
+				ImGui::SetItemTooltip("Shows the trigger in Details.");
 				ImGui::Indent();
 				ImGui::TextWrapped("%s", warnings[i].text.c_str());
 				ImGui::Unindent();
