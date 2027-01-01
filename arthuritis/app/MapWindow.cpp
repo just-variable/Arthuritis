@@ -1,5 +1,7 @@
 #include "MapWindow.h"
 #include "AddThings.h"
+#include "Fences.h"
+#include "Terrain.h"
 #include "WalkingMap.h"
 #include "Lift.h"
 #include "Light.h"
@@ -229,13 +231,15 @@ void MapWindow::followOtherWindows(EditorInterface& ui)
 {
 	if (CKObject* object = ui.picked) {
 		ui.picked = nullptr;
-		if (CKSceneNode* node = object->dyncast<CKSceneNode>())
+		if (CKSceneNode* node = object->dyncast<CKSceneNode>()) {
 			object = ui.hookOfNode(node);
+			if (CKSceneNode* whole = ui.selNode.get(); !object && whole && whole->isSubclassOf<CNode>()) logic.include(ui, object = whole);	// scenery
+		}
 		if (object && (object->isSubclassOf<CKDetectorBase>() || object->isSubclassOf<CKGroup>()))
 			logic.include(ui, object);	// also those that nothing uses
 		if (object && object != selected() && logic.find(object) != -1)
 			select(object);
-		else if (!object)	// scenery
+		else if (!object)
 			deselect();
 	}
 	else if (ui.pickedNothing)
@@ -1276,7 +1280,13 @@ void MapWindow::details(EditorInterface& ui)
 	ImGui::TextWrapped("%s%s", thing.original.c_str(), thing.sector ? fmt::format("  (sector {})", thing.sector).c_str() : "");
 	ImGui::PopStyleColor();
 
-	if (const char* sentence = whatItIs(thing.object))
+	if (thing.object->isSubclassOf<CKSceneNode>()) {
+		if (isTerrain(ui.kenv, thing.object)) terrainWindow(ui, thing.object);
+		else if (isNewFence(ui.kenv, thing.object)) ImGui::TextWrapped("Nobody can pass it or jump over it: it has an invisible wall that moves and turns with it. Triggers cannot use it.");
+		else if (fenceKind(ui.kenv, thing.object)) ImGui::TextWrapped("A fence of the game. It is only scenery: triggers cannot use it, and it never opens. What stops the heroes is an invisible wall in the ground, which stays where it is when you move the fence. You can add fences like this one in the Add window.");
+		else ImGui::TextWrapped("Only scenery. It does nothing, and triggers cannot use it.");
+	}
+	else if (const char* sentence = whatItIs(thing.object))
 		ImGui::TextWrapped("%s", sentence);
 	CKHook* hook = thing.object->dyncast<CKHook>();
 	if (Vector3 place; placeOfThing(thing.object, place)) {
@@ -1533,6 +1543,8 @@ void MapWindow::windows(EditorInterface& ui)
 		pointed.clear();
 		if (const int walls = repairBarriers(ui))
 			printf("Repaired the invisible wall of %d gates\n", walls);
+		if (const int cameras = repairCameras(ui))
+			printf("Removed %d leftover cameras\n", cameras);
 		whatIf.levelChanged();
 	}
 	updateLogic(ui, showMap || showDetails || logicNeeded || triggers.show || whatIf.show || levelLines.show && selected());

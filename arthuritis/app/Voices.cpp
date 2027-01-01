@@ -457,6 +457,24 @@ bool arthuritis::saveSound(const WavDocument& sound, const fs::path& path, bool 
 	return !ferror(file.file) && fflush(file.file) == 0;
 }
 
+bool arthuritis::saveVoiceText(const std::string& text, const fs::path& sound)
+{
+	// One line of plain text, in UTF-8
+	std::string words;
+	for (char c : text) {
+		if (c == 0) break;
+		if ((unsigned char)c > 32) words += c;
+		else if (!words.empty() && words.back() != ' ') words += ' ';
+	}
+	while (!words.empty() && words.back() == ' ') words.pop_back();
+	fs::path path = sound;
+	path.replace_extension(L".reference.txt");
+	IOFile file;
+	if (_wfopen_s(&file.file, path.c_str(), L"wb") || !file.file) return false;
+	fwrite(words.data(), 1, words.size(), file.file);
+	return !ferror(file.file) && fflush(file.file) == 0;
+}
+
 fs::path arthuritis::voiceFileName(const VoiceLine& line, bool mp3)
 {
 	std::wstring words;
@@ -470,19 +488,86 @@ fs::path arthuritis::voiceFileName(const VoiceLine& line, bool mp3)
 		/ (std::wstring(number.begin(), number.end()) + (words.empty() ? L"" : L" ") + words + (mp3 ? L".mp3" : L".wav"));
 }
 
-void VoiceExport::start(std::vector<VoiceLine> lines, const fs::path& folder, bool mp3)
+// The recordings of the game often reach full loudness. Some programs, such as TTS Audio Suite for ComfyUI, then take them
+// for another format and make them silent. So the loudest place becomes 90%, or 80% for MP3
+static void belowFullLoudness(WavDocument& sound, bool mp3)
+{
+	if (sound.pcmBitsPerSample != 16) return;
+	const size_t count = sound.data.size() / 2;
+	int16_t* samples = (int16_t*)sound.data.data();
+	int loudest = 0;
+	for (size_t i = 0; i < count; ++i) loudest = std::max(loudest, std::abs((int)samples[i]));
+	const int limit = mp3 ? 26214 : 29491;	// MP3 gets a bit louder again when it is played
+	if (loudest <= limit) return;
+	for (size_t i = 0; i < count; ++i) samples[i] = (int16_t)std::lround((double)samples[i] * limit / loudest);
+}
+
+// All lines behind each other in one file, and their words in the same order
+bool VoiceExport::saveTogether(const std::vector<VoiceLine>& lines, const fs::path& folder, bool mp3)
+{
+	WavDocument all;
+	std::vector<int16_t> samples;
+	std::string words;
+	std::set<int> speakers;
+	int joined = 0;
+	for (auto& line : lines) {
+		if (m_cancel) return false;
+		WavDocument sound;
+		// A line that cannot be read is left out of both, so that sound and words still fit together
+		if (!readVoice(line, sound) || (joined && sound.samplesPerSec != all.samplesPerSec)) ++failed;
+		else {
+			if (!joined) all = sound;
+			else {
+				samples.insert(samples.end(), (size_t)(all.samplesPerSec * PAUSE), 0);
+				words += ' ';
+			}
+			const int16_t* from = (const int16_t*)sound.data.data();
+			samples.insert(samples.end(), from, from + sound.data.size() / 2);
+			words += line.text;
+			speakers.insert(line.speaker);
+			++joined;
+		}
+		++done;
+	}
+	if (!joined) return false;
+	all.data.resize(samples.size() * 2);
+	memcpy(all.data.data(), samples.data(), samples.size() * 2);
+	belowFullLoudness(all, mp3);
+
+	// An earlier file is never replaced
+	const std::string name = fmt::format("{} {} lines", speakers.size() == 1 ? Voices::speakerName(*speakers.begin(), false) : "Voices", joined);
+	for (int number = 1;; ++number) {
+		m_file = folder / GuiUtils::utf8ToWchar(name + (number > 1 ? fmt::format(" ({})", number) : "") + (mp3 ? ".mp3" : ".wav"));
+		std::error_code ec;
+		fs::path text = m_file;
+		if (!fs::exists(m_file, ec) && !fs::exists(text.replace_extension(L".reference.txt"), ec)) break;
+	}
+	if (saveSound(all, m_file, mp3) && saveVoiceText(words, m_file)) return true;
+	failed = (int)lines.size();
+	return false;
+}
+
+void VoiceExport::start(std::vector<VoiceLine> lines, const fs::path& folder, bool mp3, bool together)
 {
 	stop();
+	m_file.clear();
 	count = (int)lines.size();
 	done = failed = 0;
 	m_cancel = false;
 	m_running = true;
-	m_thread = std::thread([this, lines = std::move(lines), folder, mp3] {
+	m_thread = std::thread([this, lines = std::move(lines), folder, mp3, together] {
 		const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+		if (together && !saveTogether(lines, folder, mp3)) m_file.clear();
 		for (auto& line : lines) {
-			if (m_cancel) break;
+			if (m_cancel || together) break;
 			WavDocument sound;
-			if (!readVoice(line, sound) || !saveSound(sound, folder / voiceFileName(line, mp3), mp3)) ++failed;
+			const fs::path path = folder / voiceFileName(line, mp3);
+			bool saved = readVoice(line, sound);
+			if (saved) {
+				belowFullLoudness(sound, mp3);
+				saved = saveSound(sound, path, mp3) && saveVoiceText(line.text, path);
+			}
+			if (!saved) ++failed;
 			++done;
 		}
 		if (SUCCEEDED(com)) CoUninitialize();

@@ -26,6 +26,7 @@ namespace arthuritis {
 		std::vector<char> m_selected;		// one for each line
 		int m_playing = -1, m_lastClicked = -1;
 		bool m_mp3 = true, m_exported = false;
+		bool m_together = false;			// all exported lines in one file
 		std::string m_folder, m_message;
 
 		void filters(EditorUI::EditorInterface& ui);

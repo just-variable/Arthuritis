@@ -255,10 +255,14 @@ struct NodeSelection : UISelection {
 		node->transform = (parentMat == Matrix::getIdentity()) ? place : place * parentMat.getInverse4x3();
 		if (CKHook* hook = ui.hookOfNode(node.get()); hook && hook->node.bound && hook->node.get() == node.get())
 			ui.moveGroundsOfHook(hook, before);
+		else if (ui.shell && !hook)
+			ui.shell->sceneryMoved(ui, node.get());
 	}
 	bool remove() override {
 		if (CKHook* hook = ui.shell && node ? ui.hookOfNode(node.get()) : nullptr)
 			ui.shell->removeAsked(ui, hook);
+		else if (ui.shell && node)
+			ui.shell->removeSceneryAsked(ui, node.get());
 		return false;	// the shell asks first
 	}
 	float getRadius() override {
@@ -1837,7 +1841,7 @@ int EditorInterface::selectedSpot(CKObject* owner)
 void EditorInterface::selectEverywhere(CKObject* object)
 {
 	CKHook* hook = object ? object->dyncast<CKHook>() : nullptr;
-	CKSceneNode* node = hook && hook->node.bound ? hook->node.get() : nullptr;
+	CKSceneNode* node = hook && hook->node.bound ? hook->node.get() : object ? object->dyncast<CKSceneNode>() : nullptr;	// or scenery
 	if (hook) {
 		selectedHook = hook;
 		viewGroupInsteadOfHook = false;
@@ -1885,7 +1889,7 @@ void EditorInterface::selectEverywhere(CKObject* object)
 		return;
 	if (!object && old && old->node && !hookOfNode(old->node.get()))	// scenery
 		return;
-	if (old && hook && old->node && hookOfNode(old->node.get()) == hook)
+	if (old && old->node && (hook ? hookOfNode(old->node.get()) == hook : node && old->node.get() == node))
 		return;
 	rayHits.clear();
 	nearestRayHit = nullptr;

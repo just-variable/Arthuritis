@@ -1,4 +1,6 @@
 #include "AddThings.h"
+#include "Fences.h"
+#include "Terrain.h"
 #include "WalkingMap.h"
 #include "Logic.h"
 #include "Names.h"
@@ -27,6 +29,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <cstring>
 #include <map>
 #include <memory>
@@ -444,6 +447,7 @@ namespace {
 		KEnvironment& src;	// where the original is: the same, or another level
 		int from, to;	// index of the sector files, -1 is the level file
 		const bool foreign = &kenv != &src;
+		bool scenery = false;	// its textures can be in any sector
 		std::vector<CKObject*> made;
 		std::map<CKSceneNode*, CKSceneNode*> nodes;
 
@@ -475,7 +479,7 @@ namespace {
 				for (auto& texture : source->piDict.textures) {
 					const std::string& name = texture.texture.name;
 					if (name.empty() || target.findTexture(name) != (size_t)-1) continue;
-					if (foreign && everywhere && everywhere->piDict.findTexture(name) != (size_t)-1) continue;
+					if ((foreign || scenery) && everywhere && everywhere->piDict.findTexture(name) != (size_t)-1) continue;
 					if (std::search(file.bytes.begin(), file.bytes.end(), name.c_str(), name.c_str() + name.size() + 1) != file.bytes.end())
 						target.textures.push_back(texture);
 				}
@@ -1076,6 +1080,65 @@ int arthuritis::sectorForNewThings(const KEnvironment& kenv)
 	return kenv.version == KEnvironment::KVERSION_ARTHUR && kenv.levelLoaded ? (int)kenv.numSectors : 0;
 }
 
+CGround* arthuritis::flatFloor(KEnvironment& kenv, int sector)
+{
+	CGround* best = nullptr;
+	float size = 20.0f * 20.0f;
+	for (CKObject* object : kenv.sectorObjects.at(sector - 1).getClassType<CGround>().objects) {
+		CGround* ground = object->cast<CGround>();
+		if (ground->vertices.empty() || ground->triangles.empty() || isGroundOfTerrain(kenv, ground)) continue;
+		const auto &low = ground->aabb.lowCorner, &high = ground->aabb.highCorner;
+		const float area = (high.x - low.x) * (high.z - low.z);
+		if (area <= size || std::any_of(ground->vertices.begin(), ground->vertices.end(), [&](const Vector3& v) { return std::abs(v.y - ground->vertices[0].y) > 0.01f; })) continue;
+		size = area;
+		best = ground;
+	}
+	return best;
+}
+
+int arthuritis::firstOwnSector(KEnvironment& kenv)
+{
+	int sector = sectorForNewThings(kenv);
+	while (sector > 1) {
+		CGround* floor = flatFloor(kenv, sector);
+		if (!floor || !isAdded(kenv, floor)) break;
+		--sector;
+	}
+	return sector;
+}
+
+int arthuritis::sectorAt(KEnvironment& kenv, const Vector3& place)
+{
+	const int last = sectorForNewThings(kenv);
+	int best = last;
+	float nearest = std::numeric_limits<float>::infinity();
+	for (int sector = last > 0 ? firstOwnSector(kenv) : last + 1; sector < last || (sector == last && best != last); ++sector)
+		if (CGround* floor = flatFloor(kenv, sector)) {
+			const auto &low = floor->aabb.lowCorner, &high = floor->aabb.highCorner;
+			const float x = std::max({ low.x - place.x, 0.0f, place.x - high.x }), z = std::max({ low.z - place.z, 0.0f, place.z - high.z });
+			if (x * x + z * z >= nearest) continue;
+			nearest = x * x + z * z;
+			best = sector;
+		}
+	return best;
+}
+
+int arthuritis::sectorOfFights(KEnvironment& kenv)
+{
+	for (CKObject* object : kenv.levelObjects.getClassType<CKGrpFightZone>().objects)
+		if (isAdded(kenv, object)) return (int)object->cast<CKGrpFightZone>()->zoneSomething;
+	return 0;
+}
+
+void arthuritis::nameNew(KEnvironment& kenv, CKObject* object, const std::string& name) { giveName(kenv, object, name); }
+
+// Where fights are, or will be
+static int sectorForFights(KEnvironment& kenv)
+{
+	const int here = arthuritis::sectorOfFights(kenv);
+	return here ? here : arthuritis::sectorForNewThings(kenv);
+}
+
 std::string arthuritis::whyNotCopied(KEnvironment& kenv, CKHook* hook)
 {
 	CKSceneNode* node = hook->node.bound ? hook->node.get() : nullptr;
@@ -1319,10 +1382,25 @@ bool arthuritis::isAdded(const KEnvironment& kenv, CKObject* object)
 	return !strncmp(name, "new_", 4) || !strncmp(name, "test_", 5);
 }
 
+CNode* arthuritis::copyScenery(EditorInterface& ui, CNode* original, KEnvironment& src, int to)
+{
+	auto& sector = ui.kenv.sectorObjects.at(to);
+	CSGSectorRoot* root = sector.getFirst<CSGSectorRoot>();
+	if (!root || !root->child || !sector.getFirst<CTextureDictionary>()) return nullptr;
+	Copier copier{ ui, ui.kenv, src, src.getObjectSector(original), to };
+	CNode* copy = copier.loose(original, root)->cast<CNode>();
+	// The model is in the level file, but some textures are only in the sectors where the game uses it
+	copier.scenery = true;
+	for (copier.from = 0; copier.from < (int)src.sectorObjects.size(); ++copier.from)
+		for (CKAnyGeometry* geo = original->geometry.get(); geo; geo = geo->nextGeo.get()) copier.textures(geo);
+	if (to < (int)ui.str_protexdicts.size()) ui.str_protexdicts.at(to).reset(sector.getFirst<CTextureDictionary>());
+	return copy;
+}
+
 CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vector3& place, KEnvironment* source)
 {
 	auto& kenv = ui.kenv;
-	const int to = sectorForNewThings(kenv) - 1;
+	const int to = sectorAt(kenv, place) - 1;
 	auto& src = source ? *source : kenv;
 	const bool foreign = &src != &kenv;
 	if (to < 0 || !whyNotCopied(src, original).empty() || (foreign && !canComeFromOtherLevels(original)))
@@ -1711,9 +1789,9 @@ CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vecto
 	return hook;
 }
 
-bool arthuritis::floorAt(EditorInterface& ui, const Vector3& place, CKHook* ignore, float& height)
+bool arthuritis::floorAt(EditorInterface& ui, const Vector3& place, CKHook* ignore, float& height, const CGround* without)
 {
-	const int sector = sectorForNewThings(ui.kenv);
+	const int sector = sectorAt(ui.kenv, place);
 	if (sector <= 0) return false;
 	CKMeshKluster* kluster = ui.kenv.sectorObjects[sector - 1].getFirst<CKMeshKluster>();
 	const auto own = ignore ? groundsOf(ignore) : std::vector<CGround*>();
@@ -1721,7 +1799,8 @@ bool arthuritis::floorAt(EditorInterface& ui, const Vector3& place, CKHook* igno
 	if (!kluster) return false;
 	for (auto& ref : kluster->grounds) {
 		CGround* ground = ref.get();
-		if (!ground || ground->isSubclassOf<CDynamicGround>() || std::find(own.begin(), own.end(), ground) != own.end()) continue;
+		if (!ground || ground->isSubclassOf<CDynamicGround>() || std::find(own.begin(), own.end(), ground) != own.end() || isWallOfFence(ui.kenv, ground)) continue;
+		if (ground == without) continue;
 		for (auto& triangle : ground->triangles) {
 			const Vector3 &a = ground->vertices[triangle.indices[0]], &b = ground->vertices[triangle.indices[1]], &c = ground->vertices[triangle.indices[2]];
 			const float area = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
@@ -1745,6 +1824,9 @@ std::vector<CGround*> arthuritis::groundsOfAdded(KEnvironment& kenv)
 	for (CKHook* hook : hooksOfGame(kenv))
 		if (isAdded(kenv, hook))
 			for (CGround* ground : groundsOf(hook)) grounds.push_back(ground);
+	for (auto& sector : kenv.sectorObjects)
+		for (CKObject* ground : sector.getClassType<CGround>().objects)
+			if (isWallOfFence(kenv, ground->cast<CGround>()) || isGroundOfTerrain(kenv, ground->cast<CGround>())) grounds.push_back(ground->cast<CGround>());
 	return grounds;
 }
 
@@ -1775,6 +1857,16 @@ static void snapBlock(Matrix& place)
 void arthuritis::stickToFloor(EditorInterface& ui, CKSceneNode* node, Matrix& place)
 {
 	CKHook* hook = ui.hookOfNode(node);
+	if (isNewFence(ui.kenv, node)) {
+		const Vector3 position = place.getTranslationVector();
+		if (float height; floorAt(ui, position, nullptr, height) && position.y - height < 4.0f) place._42 = height;
+		return;
+	}
+	if (isTerrain(ui.kenv, node)) {	// only from close by, so that it can also hang in the air
+		const Vector3 position = place.getTranslationVector();
+		if (float height; floorAt(ui, position, nullptr, height, groundOfTerrain(ui.kenv, node)) && position.y - height < 1.0f) place._42 = height;
+		return;
+	}
 	if (!hook || hook->node.get() != node || !isAdded(ui.kenv, hook) || hook->isSubclassOf<CKHkArLedge>()) return;	// ledges are in the air
 	if (hook->isSubclassOf<CKHkArPushStack>()) snapBlock(place);
 	const Vector3 position = place.getTranslationVector();
@@ -1943,7 +2035,7 @@ CKBeaconKluster* arthuritis::addMarker(EditorInterface& ui, const MarkerKind& ki
 {
 	auto& kenv = ui.kenv;
 	CKSrvBeacon* service = kenv.levelObjects.getFirst<CKSrvBeacon>();
-	const int sector = sectorForNewThings(kenv);
+	const int sector = sectorAt(kenv, place);
 	if (!service || sector <= 0 || sector >= (int)service->beaconSectors.size()) return nullptr;
 	// The upper half says what is inside a surprise: the most common of the level. The lower half is the direction
 	std::map<uint16_t, int> contents;
@@ -1965,6 +2057,7 @@ CKBeaconKluster* arthuritis::addMarker(EditorInterface& ui, const MarkerKind& ki
 
 std::string arthuritis::nameOfAdded(const KEnvironment& kenv, CKObject* object)
 {
+	if (object->isSubclassOf<CKSceneNode>()) return names().useFrench ? sceneryName(kenv, object).second : sceneryName(kenv, object).first;
 	if (!object->isSubclassOf<CKBeaconKluster>()) return names().of(object);
 	std::string name = kenv.getObjectName(object);
 	if (name.empty()) return "This marker";
@@ -2240,7 +2333,7 @@ namespace {
 	CGround* testFloor(KEnvironment& kenv, const Vector3*& hole)
 	{
 		// 9 x 9 points and the four corners of the hole, 8 triangles around it
-		for (CKObject* object : kenv.sectorObjects.back().getClassType<CGround>().objects) {
+		for (CKObject* object : kenv.sectorObjects.at(arthuritis::firstOwnSector(kenv) - 1).getClassType<CGround>().objects) {
 			CGround* ground = object->cast<CGround>();
 			if (shortOriginal(kenv, ground) == "Ground statique test" && ground->vertices.size() == 85 && ground->triangles.size() == 134) {
 				hole = &ground->vertices[81];
@@ -2599,7 +2692,7 @@ namespace {
 		int sector;
 		CKHkArSoldier* old = originalBrute(kenv, original, sector);
 		CKGrpArEnemy* group = kenv.levelObjects.getFirst<CKGrpArEnemy>();
-		const int to = sectorForNewThings(kenv) - 1;
+		const int to = sectorForFights(kenv) - 1;
 		if (!old || !group || to < 0) return nullptr;
 		Copier copier{ ui, kenv, kenv, sector - 1, to };
 		CKHkArSoldier* brute = copySoldier(copier, old, group, old, old->homePosition);
@@ -2843,7 +2936,7 @@ namespace {
 		for (auto& fight : kenv.levelObjects.getFirst<CKGrpArEnemy>()->fights)
 			for (int i : { FLYING_SEQUENCE, BRUTE_SEQUENCE })
 				if (!here && fight.moreLinks[i]) here = fight.moreLinks[i]->dyncast<CKHkArSequenceMgr>();
-		const int to = sectorForNewThings(kenv) - 1;
+		const int to = sectorForFights(kenv) - 1;
 		const bool foreign = &src != &kenv;
 		CKGroup* group = original ? groupOf(original, src.levelObjects.getFirst<CKGroupRoot>()) : nullptr;
 		if (group && foreign) {
@@ -2986,7 +3079,7 @@ namespace {
 
 std::string arthuritis::whyNoFights(KEnvironment& kenv)
 {
-	const int sector = sectorForNewThings(kenv);
+	const int sector = sectorForFights(kenv);
 	CKGrpArEnemy* group = kenv.levelObjects.getFirst<CKGrpArEnemy>();
 	if (sector <= 0 || !group || !anySoldier(kenv) || !kenv.levelObjects.getFirst<CCloneManager>() || kenv.levelObjects.getClassType<CKGrpFightZone>().objects.empty()
 		|| (int)group->branches.size() <= sector || (int)group->fightZoneGroups.size() <= sector || !group->branches[sector].get() || !group->fightZoneGroups[sector].get())
@@ -3005,7 +3098,8 @@ CKGrpFightZone* arthuritis::addFight(EditorInterface& ui, const Vector3& place, 
 	const auto oldFight = std::find_if(oldGroup->fights.begin(), oldGroup->fights.end(), [&](auto& fight) { return fight.zone.get() == original; });
 	CKGrpFightZone* like = kenv.levelObjects.getClassType<CKGrpFightZone>().objects[0]->cast<CKGrpFightZone>();
 	if (oldFight == oldGroup->fights.end() || !like->childGroup) return nullptr;
-	const int to = sectorForNewThings(kenv) - 1;
+	const int to = sectorAt(kenv, place) - 1;
+	if (sectorOfFights(kenv) && sectorOfFights(kenv) != to + 1) return nullptr;	// the enemies are only there
 	Copier copier{ ui, kenv, src, original->zoneSomething - 1, to };
 	CKGrpPoolSquad* pool = soldiersForFights(copier, original->fightData.pools.at(0).pool.get(), group, place);
 	if (!pool) return nullptr;
@@ -3311,7 +3405,7 @@ bool arthuritis::wakeSquad(KEnvironment& kenv, CKGrpFightZone* zone)
 void arthuritis::triggersForGate(EditorInterface& ui, CKGrpFightZone* zone, CKHkArFightDoor* gate, CKDetectorEvent* start)
 {
 	auto& kenv = ui.kenv;
-	const int sector = sectorForNewThings(kenv);
+	const int sector = sectorForFights(kenv);
 	CKObject* squad = zone->childGroup.get();
 	auto command = [](CKTrigger* rule, CKObject* target, uint16_t event, auto value) {
 		auto& act = rule->actions.emplace_back();
@@ -3387,7 +3481,7 @@ CKHkArHeroCage* arthuritis::addCage(EditorInterface& ui, CKGrpFightZone* zone, c
 	for (auto& other : src.levelObjects.getFirst<CKGrpArEnemy>()->fights)
 		if (!shake && other.links[CAGE] && other.links[CAPTURE_SHAKES[0]]) shake = other.links[CAPTURE_SHAKES[0]].get();
 	if (shake) {
-		Copier copier{ ui, kenv, src, 0, sectorForNewThings(kenv) - 1 };
+		Copier copier{ ui, kenv, src, 0, sectorForFights(kenv) - 1 };
 		CKObject* mine = copier.shared(shake);
 		giveName(kenv, mine, "new_capture");
 		for (int link : CAPTURE_SHAKES) fight->links[link] = mine;
@@ -3478,7 +3572,7 @@ void arthuritis::triggersForCage(EditorInterface& ui, CKGrpFightZone* zone)
 	CKHkArHeroCage* cage = cageOf(kenv, zone);
 	CKObject *squad = zone->childGroup.get(), *enemies = kenv.levelObjects.getFirst<CKGrpArEnemy>();
 	if (!cage || !squad) return;
-	const int sector = sectorForNewThings(kenv);
+	const int sector = sectorForFights(kenv);
 	auto command = [](CKTrigger* rule, CKObject* target, uint16_t event, auto value) {
 		if (std::any_of(rule->actions.begin(), rule->actions.end(), [&](auto& act) { return act.event == event && act.target.bound && act.target.get() == target; })) return;
 		auto& act = rule->actions.emplace_back();
@@ -4006,7 +4100,7 @@ bool arthuritis::setFlying(EditorInterface& ui, CKGrpFightZone* zone, int count,
 	}
 	if (!original) return false;
 	const Vector3 place = middleOf(zone);
-	Copier copier{ ui, kenv, src, from - 1, sectorForNewThings(kenv) - 1 };
+	Copier copier{ ui, kenv, src, from - 1, sectorForFights(kenv) - 1 };
 	CKGrpPoolSquad* pool = soldiersForFights(copier, original, group, place, FLYING, count);
 	CKHkArSequenceMgr* sequence = pool ? sequenceForFights(ui, src, FLYING_SEQUENCE) : nullptr;
 	if (!sequence) {
@@ -4251,7 +4345,7 @@ bool arthuritis::setArchers(EditorInterface& ui, CKGrpFightZone* zone, int count
 		entry.pool = pool;
 		entry.componentIndex = (uint8_t)settings;
 		entry.numEnemies = (uint16_t)count;
-		Copier copier{ ui, kenv, kenv, 0, sectorForNewThings(kenv) - 1 };
+		Copier copier{ ui, kenv, kenv, 0, sectorForFights(kenv) - 1 };
 		squad = copier.clone(main, -1, false);
 		EventClearer clearer;
 		squad->virtualReflectMembers(clearer, &kenv);
@@ -4318,20 +4412,20 @@ bool arthuritis::fitSoldiers(EditorInterface& ui, KEnvironment& src)
 	if (countSoldiers(pool) > wanted) return removeSoldiers(kenv, pool, wanted) == 0;
 	if (countSoldiers(pool) == wanted) return true;
 	CKHkArSoldier* like = pool->childHook ? pool->childHook->cast<CKHkArSoldier>() : anySoldier(kenv);
-	Copier copier{ ui, kenv, src, original->zoneSomething - 1, sectorForNewThings(kenv) - 1 };
+	Copier copier{ ui, kenv, src, original->zoneSomething - 1, sectorForFights(kenv) - 1 };
 	return growSoldiers(copier, original->fightData.pools.at(0).pool.get(), pool, like, wanted, like->homePosition);
 }
 
 int arthuritis::destroyObjects(KEnvironment& kenv, const std::vector<CKObject*>& objects) { return destroy(kenv, objects); }
 
 // An invisible area that notices heroes, made like the ones of the game: see facts/detectors-in-the-game.md
-CKDetectorEvent* arthuritis::addZone(EditorInterface& ui, bool ball, const Vector3& middle)
+CKDetectorEvent* arthuritis::addZone(EditorInterface& ui, bool ball, const Vector3& middle, int sector)
 {
 	auto& kenv = ui.kenv;
-	const int sector = sectorForNewThings(kenv);
+	if (sector < 0 && (sector = sectorAt(kenv, middle)) <= 0) return nullptr;
 	auto& lists = kenv.levelObjects.getClassType<CKSectorDetector>().objects;
 	CKDetectedMovable* who = whoCanBeNoticed(kenv).empty() ? nullptr : whoCanBeNoticed(kenv)[0].second;
-	if (sector <= 0 || sector >= (int)lists.size() || !who) return nullptr;
+	if (sector >= (int)lists.size() || !who) return nullptr;
 	const std::string name = freeName<CKDetectorEvent>(kenv, "new_zone_");
 	CMultiGeometry* shape = kenv.createAndInitObject<CMultiGeometry>();
 	if (ball) shape->mgShape.emplace<BoundingSphere>(middle, 2.0f);
@@ -4372,6 +4466,7 @@ std::vector<std::pair<std::string, CKDetectedMovable*>> arthuritis::whoCanBeNoti
 bool arthuritis::canBeRemoved(const KEnvironment& kenv, CKObject* object)
 {
 	if (CKHkArLightRay* ray = object ? object->dyncast<CKHkArLightRay>() : nullptr) return isAdded(kenv, ray) && !ray->lightOwner;	// others go with their mirror
+	if (object && object->isSubclassOf<CKSceneNode>()) return isNewFence(kenv, object) || isTerrain(kenv, object);
 	if (object && (object->isSubclassOf<CKDetectorEvent>() || object->isSubclassOf<CKGrpFightZone>())) return isAdded(kenv, object);
 	if (CKGrpSquadX2* squad = object ? object->dyncast<CKGrpSquadX2>() : nullptr)	// archers. The first squad goes with its fight
 		return isAdded(kenv, squad) && squad->parentGroup && squad->parentGroup->isSubclassOf<CKGrpFightZone>() && squad->parentGroup->childGroup.get() != squad;
@@ -4387,6 +4482,7 @@ Removal arthuritis::planRemoval(EditorInterface& ui, CKObject* object)
 		plan.reason = "Only things and triggers that you added can be removed so far.";
 		return plan;
 	}
+	if (object->isSubclassOf<CKSceneNode>()) return plan;	// no trigger can use a fence or a ground
 	if (object->isSubclassOf<CKBeaconKluster>()) return plan;	// nothing can link to a marker
 	CKHook* hook = object->dyncast<CKHook>();
 	CKGrpFightZone* fight = object->dyncast<CKGrpFightZone>();
@@ -4619,11 +4715,72 @@ void arthuritis::removeCondition(EditorInterface& ui, CKTrigger* rule, CKCompara
 	destroy(kenv, parts);
 }
 
+// A camera leaves its group
+static void unhookCamera(KEnvironment& kenv, CKHook* camera)
+{
+	CKGroup* cameras = groupOf(camera, kenv.levelObjects.getFirst<CKGroupRoot>());
+	if (!cameras) return;
+	auto out = [&](kobjref<CKHook>& first, kobjref<CKHook> CKHook::* next) {
+		for (kobjref<CKHook>* ref = &first; ref->get(); ref = &(ref->get()->*next))
+			if (ref->get() == camera) {
+				*ref = (camera->*next).get();
+				break;
+			}
+	};
+	out(cameras->childHook, &CKHook::next);
+	if (cameras->bundle) {
+		out(cameras->bundle->activeHook, &CKHook::x2nextLife);
+		out(cameras->bundle->inactiveHook, &CKHook::x2nextLife);
+	}
+}
+
+// A camera without an area crashes the game when it closes the level. See facts/crash-when-quitting-a-level.md
+int arthuritis::repairCameras(EditorInterface& ui)
+{
+	auto& kenv = ui.kenv;
+	if (!kenv.levelLoaded || kenv.version != KEnvironment::KVERSION_ARTHUR) return 0;
+	std::set<CKObject*> lost;
+	for (CKObject* object : kenv.levelObjects.getClassType<CKHkArCameraBeacon>().objects)
+		if (!object->cast<CKHkArCameraBeacon>()->beaconArea && isAdded(kenv, object)) lost.insert(object);
+	if (lost.empty()) return 0;
+	std::set<CKSceneNode*> used;
+	for (CKHook* hook : hooksOfGame(kenv))
+		for (CKSceneNode* node : looseNodes(hook)) used.insert(node);
+	// The model that still holds the camera is a leftover too, if nothing uses it
+	std::set<CKSceneNode*> models;
+	auto letGo = [&](KObjectList& list) {
+		for (CKObject* object : list.getClassType<CSGAnchor>().objects) {
+			CSGAnchor* anchor = object->cast<CSGAnchor>();
+			if (!lost.count(anchor->cameraBeacon.get())) continue;
+			anchor->cameraBeacon = nullptr;
+			bool needed = false;
+			CKSceneNode* top = anchor;
+			for (CKSceneNode* node = anchor; node && !node->isSubclassOf<CSGSectorRoot>(); node = node->parent.get()) {
+				needed = needed || used.count(node);
+				top = node;
+			}
+			if (!needed && top != anchor && top->parent) models.insert(top);
+		}
+	};
+	letGo(kenv.levelObjects);
+	for (auto& sector : kenv.sectorObjects) letGo(sector);
+	std::vector<CKObject*> parts(lost.begin(), lost.end());
+	for (CKObject* camera : lost) unhookCamera(kenv, camera->cast<CKHook>());
+	for (CKSceneNode* model : models) {
+		nodeParts(model, parts);
+		takeOut(model);
+	}
+	const int left = destroy(kenv, parts);
+	ui.progeocache.clear();
+	return (int)lost.size() - std::min(left, (int)lost.size());
+}
+
 int arthuritis::removeThing(EditorInterface& ui, CKObject* object)
 {
 	auto& kenv = ui.kenv;
 	Removal plan = planRemoval(ui, object);
 	if (!plan.reason.empty()) return 0;
+	if (object->isSubclassOf<CKSceneNode>()) return isTerrain(kenv, object) ? removeTerrain(ui, object) : removeFence(ui, object);
 	if (plan.cage) {
 		const int left = (plan.start ? removeThing(ui, plan.start) : 0) + removeThing(ui, plan.cage);
 		return left + removeThing(ui, object);	// without its cage now
@@ -4699,20 +4856,7 @@ int arthuritis::removeThing(EditorInterface& ui, CKObject* object)
 	if (hook->isSubclassOf<CKHkArFightDoor>() || hook->isSubclassOf<CKHkArHeroCage>()) {
 		for (CKHook* camera : withRays(hook)) {
 			if (!camera->isSubclassOf<CKHkArCameraBeacon>()) continue;
-			CKGroup* cameras = camera ? groupOf(camera, kenv.levelObjects.getFirst<CKGroupRoot>()) : nullptr;
-			if (!cameras) continue;
-			auto out = [&](kobjref<CKHook>& first, kobjref<CKHook> CKHook::* next) {
-				for (kobjref<CKHook>* ref = &first; ref->get(); ref = &(ref->get()->*next))
-					if (ref->get() == camera) {
-						*ref = (camera->*next).get();
-						break;
-					}
-			};
-			out(cameras->childHook, &CKHook::next);
-			if (cameras->bundle) {
-				out(cameras->bundle->activeHook, &CKHook::x2nextLife);
-				out(cameras->bundle->inactiveHook, &CKHook::x2nextLife);
-			}
+			unhookCamera(kenv, camera);
 		}
 	}
 
@@ -4754,6 +4898,7 @@ int arthuritis::removeThing(EditorInterface& ui, CKObject* object)
 	left += destroy(kenv, unused);
 	if (light) left += removeUnusedLights(kenv);
 	if (locked) left += removeUnusedGates(kenv);
+	left -= repairCameras(ui);	// if another model still held one of its cameras
 	if (CKGrpArPushStack* blocks = group ? group->dyncast<CKGrpArPushStack>() : nullptr) left += removeEmptyGroup(kenv, blocks);
 	ui.progeocache.clear();	// it finds models by their address, which can be used again
 	ui.gndmdlcache.clear();
@@ -4770,7 +4915,7 @@ void arthuritis::closeHoleOfTestPlate(EditorInterface& ui)
 	ground->triangles.push_back({ { 81, 83, 82 } });
 	ground->triangles.push_back({ { 82, 83, 84 } });
 	// The visible hole shrinks to a point
-	for (CKObject* object : kenv.sectorObjects.back().getClassType<CKGeometry>().objects) {
+	for (CKObject* object : kenv.sectorObjects.at(firstOwnSector(kenv) - 1).getClassType<CKGeometry>().objects) {
 		CKGeometry* geo = object->cast<CKGeometry>();
 		if (!shortOriginal(kenv, geo).starts_with("Test floor") || !geo->clump || !geo->clump->atomic.geometry) continue;
 		RwGeometry& model = *geo->clump->atomic.geometry;

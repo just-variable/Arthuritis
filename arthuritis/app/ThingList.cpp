@@ -118,6 +118,9 @@ int arthuritis::sectorOfThing(EditorInterface& ui, CKObject* object)
 	if (CKHook* hook = object->dyncast<CKHook>(); hook && hook->node.bound && hook->node.get())
 		if (int sector = ui.sectorOfNode(hook->node.get()); sector > 0)
 			return sector;
+	if (CKSceneNode* node = object->dyncast<CKSceneNode>())
+		if (int sector = ui.sectorOfNode(node); sector > 0)
+			return sector;
 	// 3: the folder it is in, such as "(/S00_Domaine racine/S01_Secteur_01/...)"
 	int result = 0;
 	if (const size_t path = name.find("(/"); path != name.npos)
@@ -132,6 +135,10 @@ bool arthuritis::placeOfThing(CKObject* object, Vector3& place)
 		if (!hook->node.bound || !hook->node.get())
 			return false;
 		place = hook->node->getGlobalMatrix().getTranslationVector();
+		return true;
+	}
+	if (CKSceneNode* node = object->dyncast<CKSceneNode>()) {
+		place = node->getGlobalMatrix().getTranslationVector();
 		return true;
 	}
 	if (CKDetectorBase* detector = object->dyncast<CKDetectorBase>(); detector && detector->dbGeometry.get()) {

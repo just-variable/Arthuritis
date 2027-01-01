@@ -21,7 +21,9 @@ Found 2026-12-30 by reading the game code and all levels. Each map is a (12,16) 
 **What the editor does** (`arthuritis/app/WalkingMap.cpp`)
 - A new block gets a map for the whole floor around it, if there is none. The floor of the test level gets four maps of 60 x 60, joined on all sides.
 - For a block that is already there: select it, then "Make it pushable" in the Details window. It also puts the block in the middle of a square.
+- Added [fences](fences-and-barriers.md) are walls on the map (since 2027-01-01).
 - Added gates, bars and plates are not walls on the map, because they can be moved. **Not tested:** what a block does when it is pushed into one of them.
+- Steep parts and high edges of [ground made with the editor](terrain.md) are walls on the map too.
 - The maps stay when the block is removed.
 
 **Checked on a copy of the test level:** all 14,400 squares of the floor are found the way the game does it, and 14,921 old squares still give the same answer.

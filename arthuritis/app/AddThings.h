@@ -14,6 +14,7 @@ struct CKHook;
 struct CKObject;
 struct CKSceneNode;
 struct CKTrigger;
+struct CNode;
 struct CSGBranch;
 struct CKGrpSquadX2;
 struct EventNode;
@@ -32,12 +33,21 @@ namespace arthuritis {
 	// Things can only be added to the last sector: anywhere else the numbers of later sounds and grounds would change,
 	// and some types with links to them are still raw bytes. See facts/adding-things-in-the-editor.md
 	int sectorForNewThings(const KEnvironment& kenv);
+	// The sectors made with the editor and the one before them can all get new things: nothing raw links to what is in them.
+	// This is the one with the floor at this place, or the nearest
+	int sectorAt(KEnvironment& kenv, const Vector3& place);
+	int firstOwnSector(KEnvironment& kenv);
+	int sectorOfFights(KEnvironment& kenv);	// all new fights are in the same sector: they share their enemies. 0 if there are none
+	CGround* flatFloor(KEnvironment& kenv, int sector);	// the big flat floor of a test sector, or nothing
+	void nameNew(KEnvironment& kenv, CKObject* object, const std::string& name);
 	// Empty if it can be copied, otherwise the reason
 	std::string whyNotCopied(KEnvironment& kenv, CKHook* hook);
 	std::vector<CKHook*> thingsToCopy(KEnvironment& kenv, bool forOtherLevel = false);	// one of each kind, plates first
 	bool canComeFromOtherLevels(CKHook* hook);
 	std::string lookOf(const KEnvironment& kenv, CKHook* hook);	// its type and models: the same for things that look the same
 	CKHook* copyThing(EditorUI::EditorInterface& ui, CKHook* original, const Vector3& place, KEnvironment* source = nullptr);	// source: the level of the original, if it is another one
+	// A model without a thing, for the sector file `to`. original: one of the level file of src
+	CNode* copyScenery(EditorUI::EditorInterface& ui, CNode* original, KEnvironment& src, int to);
 	// Some things are only a marker (beacon) in the sector. The game puts one from a pool there: breakable things, eggs, surprises
 	struct MarkerKind { int handler, id; std::string word, name; };
 	std::vector<MarkerKind> markersToAdd(EditorUI::EditorInterface& ui);
@@ -50,7 +60,7 @@ namespace arthuritis {
 	int destroyObjects(KEnvironment& kenv, const std::vector<CKObject*>& objects);
 
 	// Invisible areas that notice heroes
-	CKDetectorEvent* addZone(EditorUI::EditorInterface& ui, bool ball, const Vector3& middle);
+	CKDetectorEvent* addZone(EditorUI::EditorInterface& ui, bool ball, const Vector3& middle, int sector = -1);	// -1: the one with the floor there, 0: the common part
 	std::vector<std::pair<std::string, CKDetectedMovable*>> whoCanBeNoticed(KEnvironment& kenv);
 	void zoneWindow(KEnvironment& kenv, CKDetectorEvent* zone);	// settings in the Details window
 
@@ -136,7 +146,8 @@ namespace arthuritis {
 	bool isAdded(const KEnvironment& kenv, CKObject* object);	// made with copyThing or the scripts for the test level
 
 	// The floor straight below (or slightly above) a place. ignore: the thing itself
-	bool floorAt(EditorUI::EditorInterface& ui, const Vector3& place, CKHook* ignore, float& height);
+	// without: one more ground that is ignored
+	bool floorAt(EditorUI::EditorInterface& ui, const Vector3& place, CKHook* ignore, float& height, const CGround* without = nullptr);
 	Vector3 placeInFront(EditorUI::EditorInterface& ui);
 	std::vector<CGround*> groundsOfAdded(KEnvironment& kenv);	// of all added things
 	// Added things stick to the floor while they are carried close to it
@@ -181,6 +192,8 @@ namespace arthuritis {
 
 	// An older version lost the invisible wall of gates that were resized. Takes it from another gate like it. Returns how many
 	int repairBarriers(EditorUI::EditorInterface& ui);
+	// Cameras left over from a removed gate or cage. The game crashes on them when a level is closed
+	int repairCameras(EditorUI::EditorInterface& ui);
 
 	// The first plate of the test level sits in a hole in the floor. The hole closes when the plate leaves
 	void closeHoleOfTestPlate(EditorUI::EditorInterface& ui);

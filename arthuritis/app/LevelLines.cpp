@@ -112,7 +112,8 @@ namespace {
 
 void LevelLines::prepare(const Logic& logic)
 {
-	if (m_ready)
+	// A click on scenery or on an unused zone adds a thing without a new list of links
+	if (m_ready && m_links[0].size() == logic.things.size())
 		return;
 	for (auto& list : m_links)
 		list.assign(logic.things.size(), {});

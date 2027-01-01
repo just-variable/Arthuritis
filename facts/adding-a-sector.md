@@ -31,7 +31,7 @@ Game states (12,32) in the level file store **absolute file positions**: after e
 
 ## The floor
 
-- Center (-28, 200, 61), 120 x 120. The sky dome of level 3 is at a fixed place around the level (about 500 wide, up to y = 277), so the floor has to be inside it. It is above everything else.
+- Center (-28, 200, 61), 120 x 120. The sky dome of level 3 is at a fixed place around the level (about 500 wide at the bottom, up to y = 277, [much narrower at the height of the floor](how-to-add-a-sector-with-tunnel.md)), so the floor has to be inside it. It is above everything else.
 - The picture is the moss of the village ground from the shared textures.
 - The ground has walls around the edge that cannot be passed. Triangles of grounds face up (5,302 of 5,302 in level 3). Walls run in the direction of the triangle edges (92%).
 - The size at the start of a ground is triangles x 6 + vertices x 12 + walls x 4 (or x 12 with heights), rounded up to 4.

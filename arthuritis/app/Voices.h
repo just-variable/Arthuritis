@@ -65,17 +65,22 @@ namespace arthuritis {
 
 	bool readVoice(const VoiceLine& line, WavDocument& sound);	// the sound of this character only
 	bool saveSound(const WavDocument& sound, const std::filesystem::path& path, bool mp3);
+	bool saveVoiceText(const std::string& text, const std::filesystem::path& sound);	// its words, next to the sound: "0015 Hurry up.reference.txt"
 	std::filesystem::path voiceFileName(const VoiceLine& line, bool mp3);	// "Level 03/Arthur/0015 Hurry up.mp3"
 
 	// Saves many voice lines while the editor can still be used
 	struct VoiceExport {
 		~VoiceExport() { stop(); }
-		void start(std::vector<VoiceLine> lines, const std::filesystem::path& folder, bool mp3);
+		void start(std::vector<VoiceLine> lines, const std::filesystem::path& folder, bool mp3, bool together = false);	// together: all in one file
 		void stop();
 		bool running() const { return m_running; }
 		int count = 0;
 		std::atomic<int> done = 0, failed = 0;
+		const std::filesystem::path& file() const { return m_file; }	// when it has ended: the file with all of them, or empty
+		static constexpr float PAUSE = 0.3f, LONGEST = 1800.0f;	// seconds between two lines in one file, and of the whole file
 	private:
+		bool saveTogether(const std::vector<VoiceLine>& lines, const std::filesystem::path& folder, bool mp3);
+		std::filesystem::path m_file;
 		std::thread m_thread;
 		std::atomic<bool> m_running = false, m_cancel = false;
 	};

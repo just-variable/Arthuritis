@@ -8,6 +8,10 @@ Button **"Voice lines"** (speech bubble):
 - Filters for character, level, sector and language, and a search in the text. "Hide repeats" shows a line only once if it is in several levels.
 - **Play** next to each line.
 - **Select all**, **Export selected**, **Export all results**, as MP3 or WAV. The files are sorted into folders: `Level 03/Selenia/0025 I got it.mp3`.
+- **Since 2027-01-01** every exported sound gets a text file with its words next to it: `0025 I got it.reference.txt`, one line, UTF-8. TTS Audio Suite reads it by itself for [cloning](voice-cloning-setup.md). Checked with 240 exported files, English and French, MP3 and WAV.
+- **One file** (checkbox, since 2027-01-01): all exported lines are joined into one sound, in the order of the list, with 0.3 seconds between them, for example `Selenia 8 lines.wav`. Their words are joined in the same order in one `.reference.txt`. A line that cannot be read is left out of both. Up to 30 minutes. An older file is never replaced, the new one gets a number.
+- Exported sounds are a little quieter than in the game, because of [this problem](voice-cloning-silent-recordings.md).
+- Some texts contain `[button]`, where the game shows a picture of a button. Check what the voice really says before cloning with such a line.
 - One row is one character speaking without a break. If several characters speak in one recording, it is cut where the speaker changes.
 - The first time, reading all levels takes about 4 seconds.
 

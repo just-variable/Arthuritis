@@ -1,4 +1,8 @@
 #include "AddWindow.h"
+#include "Fences.h"
+#include "Terrain.h"
+#include "NewSector.h"
+#include "Together.h"
 #include "AddThings.h"
 #include "Catalog.h"
 #include "WalkingMap.h"
@@ -104,6 +108,10 @@ bool AddWindow::addFight(EditorInterface& ui, MapWindow& map, bool gate, bool br
 		m_message = "Enemies need a floor. Look at a floor first.";
 		return false;
 	}
+	if (const int there = sectorOfFights(ui.kenv); there && there != sectorAt(ui.kenv, place)) {
+		m_message = fmt::format("All new fights have to be in the same sector so far: sector {}.", there);
+		return false;
+	}
 	KEnvironment* other = OtherLevel::load(ui.kenv, 2);
 	auto* zone = other ? arthuritis::addFight(ui, place, *other) : nullptr;
 	if (!zone) {
@@ -123,6 +131,59 @@ bool AddWindow::addFight(EditorInterface& ui, MapWindow& map, bool gate, bool br
 	return true;
 }
 
+int AddWindow::newSector(EditorInterface& ui, MapWindow& map)
+{
+	m_message = together && together->active() ? "Not while you edit together: the other PC would not get the sector. Stop it first, then share the level again." : whyNoNewSector(ui);
+	if (!m_message.empty()) return 0;
+	const int number = addSector(ui);
+	if (!number) {
+		m_message = "This could not be added.";
+		return 0;
+	}
+	map.logic.changed();
+	map.updateLogic(ui);
+	m_message = fmt::format("Added: sector {}, with a loading tunnel in the edge of the floor in front of you. To get rid of it, load the level again without saving.", number);
+	return number;
+}
+
+CNode* AddWindow::addFence(EditorInterface& ui, MapWindow& map, const FenceKind& kind)
+{
+	KEnvironment* source = levelHasFence(ui.kenv, kind) ? &ui.kenv : nullptr;
+	for (size_t i = 0; i < kind.levels.size() && !source; ++i)
+		if (KEnvironment* other = OtherLevel::load(ui.kenv, kind.levels[i]); other && levelHasFence(*other, kind)) source = other;
+	CNode* fence = source ? arthuritis::addFence(ui, kind, placeInFront(ui), *source) : nullptr;
+	if (!fence) {
+		m_message = "This could not be added.";
+		return nullptr;
+	}
+	map.logic.changed();
+	map.updateLogic(ui);
+	map.selectAny(ui, fence);
+	ui.selNode = fence;
+	ui.selectEverywhere(fence);
+	m_message = "Added: " + nameOfAdded(ui.kenv, fence) + ". Heroes and enemies cannot pass it or jump over it.";
+	return fence;
+}
+
+CNode* AddWindow::addTerrain(EditorInterface& ui, MapWindow& map, TerrainKind kind)
+{
+	const Vector3 place = placeInFront(ui);
+	m_message = whyNoTerrain(ui.kenv, place);
+	if (!m_message.empty()) return nullptr;
+	CNode* node = arthuritis::addTerrain(ui, kind, place);
+	if (!node) {
+		m_message = "This could not be added.";
+		return nullptr;
+	}
+	map.logic.changed();
+	map.updateLogic(ui);
+	map.selectAny(ui, node);
+	ui.selNode = node;
+	ui.selectEverywhere(node);
+	m_message = "Added: " + nameOfAdded(ui.kenv, node) + (kind == TerrainKind::GROUND ? ". Its size is in the Details window." : ". Its steeper sides are darker.");
+	return node;
+}
+
 CKBeaconKluster* AddWindow::addMarker(EditorInterface& ui, const MarkerKind& kind)
 {
 	const Vector3 where = placeInFront(ui) + Vector3(0.0f, markerAboveFloor(kind.id), 0.0f);
@@ -131,7 +192,7 @@ CKBeaconKluster* AddWindow::addMarker(EditorInterface& ui, const MarkerKind& kin
 		m_message = "This could not be added.";
 		return nullptr;
 	}
-	const int sector = sectorForNewThings(ui.kenv);
+	const int sector = sectorAt(ui.kenv, where);
 	ui.showBeacons = true;
 	ui.selectBeacon(sector, (int)ui.kenv.levelObjects.getFirst<CKSrvBeacon>()->beaconSectors[sector].beaconKlusters.size() - 1, kind.handler, 0);
 	m_message = "Added: " + nameOfAdded(ui.kenv, kluster);
@@ -192,6 +253,18 @@ void AddWindow::makeRows(EditorInterface& ui)
 				m_rows.push_back(row);
 			}
 	}
+	for (TerrainKind kind : { TerrainKind::GROUND, TerrainKind::TEST_HILL }) {
+		const bool hill = kind == TerrainKind::TEST_HILL;
+		Row row{ "Ground", hill ? "terrain hill" : "terrain ground", hill ? "Test hill (4 slopes)" : "Ground (flat)", hill ? "Colline d'essai (4 pentes)" : "Sol (plat)" };
+		row.terrain = (int)kind;
+		m_rows.push_back(row);
+	}
+	for (int i = 0; i < (int)fenceKinds().size(); ++i) {
+		auto& kind = fenceKinds()[i];
+		Row row{ "Fences and barriers", kind.model, kind.english, kind.french, kind.levels };
+		row.fence = i;
+		m_rows.push_back(row);
+	}
 	for (bool gate : { false, true }) {
 		Row row{ "Fights", gate ? "fight gate" : "fight small", gate ? "Fight with a locked gate" : "Fight with two small seides", gate ? "Combat avec porte a cadenas" : "Combat contre deux petits seides", { 2 } };
 		row.fight = true;
@@ -243,7 +316,7 @@ void AddWindow::window(EditorInterface& ui, MapWindow& map)
 		ImGui::End();
 		return;
 	}
-	const int sector = sectorForNewThings(ui.kenv);
+	const int sector = sectorAt(ui.kenv, placeInFront(ui));
 	if (sector <= 0) {
 		ImGui::TextWrapped("Nothing can be added to this level.");
 		ImGui::End();
@@ -297,7 +370,7 @@ void AddWindow::window(EditorInterface& ui, MapWindow& map)
 				if (!canAdd(*row) && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip("%s", row->whyNot.empty() ? "This can only be added in a level that already has one." : row->whyNot.c_str());
 				else if (row->marker != -1 && !m_markers[row->marker].name.empty()) ImGui::SetItemTooltip("%s", m_markers[row->marker].name.c_str());
 				ImGui::TableNextColumn();
-				ImGui::TextDisabled("%s", row->zone != -1 ? "" : row->marker != -1 || row->levels.empty() ? "this one" : levelRanges(row->levels).c_str());
+				ImGui::TextDisabled("%s", row->zone != -1 || row->terrain != -1 ? "" : row->marker != -1 || row->levels.empty() ? "this one" : levelRanges(row->levels).c_str());
 				ImGui::PopID();
 			}
 			ImGui::TreePop();
@@ -310,6 +383,8 @@ void AddWindow::window(EditorInterface& ui, MapWindow& map)
 		const Row row = *chosen;	// the list can change while adding
 		if (row.marker != -1) addMarker(ui, m_markers[row.marker]);
 		else if (row.zone != -1) addZone(ui, map, row.zone == 1);
+		else if (row.terrain != -1) addTerrain(ui, map, (TerrainKind)row.terrain);
+		else if (row.fence != -1) addFence(ui, map, fenceKinds()[row.fence]);
 		else if (row.fight) addFight(ui, map, row.gate, row.brute);
 		else addRow(ui, map, row);
 	}
@@ -319,9 +394,11 @@ void AddWindow::window(EditorInterface& ui, MapWindow& map)
 		if (ImGui::Button(fmt::format("Show sector {}", sector).c_str()) && sector < (int)ui.shownSectors.size())
 			ui.shownSectors[sector] = true;
 	}
+	if (ImGui::Button("New sector with a tunnel")) newSector(ui, map);
+	ImGui::SetItemTooltip("Adds an empty sector with a floor, behind the edge of the floor you look at.\nA loading tunnel joins the two: one sector goes and the other one comes while the heroes walk through.");
 	if (!m_message.empty()) ImGui::TextWrapped("%s", m_message.c_str());
 	ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-	ImGui::TextWrapped("New things go into sector %d, the last one. To carry them: middle mouse button, then hold the white dot. They stick to the floor, except ledges. Push blocks also stand on squares of one metre. Hold Alt to place them freely. To turn: hold Ctrl and drag the ring. To remove: the Delete key. To make them do something: the Triggers window.", sector);
+	ImGui::TextWrapped("New things go into sector %d, the floor in front of you. To carry them: middle mouse button, then hold the white dot. They stick to the floor, except ledges. Push blocks also stand on squares of one metre. Hold Alt to place them freely. To turn: hold Ctrl and drag the ring. To remove: the Delete key. To make them do something: the Triggers window.", sector);
 	ImGui::PopStyleColor();
 
 	ImGui::End();

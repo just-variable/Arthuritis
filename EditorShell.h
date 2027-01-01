@@ -48,6 +48,9 @@ namespace EditorUI {
 		virtual void hookMoved(EditorInterface& ui, CKHook* hook) {}
 		// The user pressed Delete on an object in the 3D view
 		virtual void removeAsked(EditorInterface& ui, CKHook* hook) {}
+		// The same for scenery: models that belong to no object
+		virtual void sceneryMoved(EditorInterface& ui, CKSceneNode* node) {}
+		virtual void removeSceneryAsked(EditorInterface& ui, CKSceneNode* node) {}
 		// The same for beacons. The shell knows more about their objects than the editor
 		virtual void removeDetectorAsked(EditorInterface& ui, CKDetectorBase* detector) {}
 		virtual void removeBeaconAsked(EditorInterface& ui, CKBeaconKluster* kluster) {}

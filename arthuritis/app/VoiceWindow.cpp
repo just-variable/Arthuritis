@@ -241,11 +241,17 @@ void VoiceWindow::table()
 
 void VoiceWindow::exportLines(EditorInterface& ui, std::vector<VoiceLine> lines)
 {
+	float length = 0.0f;
+	for (auto& line : lines) length += line.length + VoiceExport::PAUSE;
+	if (m_together && length > VoiceExport::LONGEST) {
+		m_message = fmt::format("These lines are {:.0f} minutes long. One file can have up to {:.0f} minutes.", length / 60.0f, VoiceExport::LONGEST / 60.0f);
+		return;
+	}
 	const std::filesystem::path folder = GuiUtils::SelectFolderDialogBox(ui.g_window, "Where should the voice lines be saved?");
 	if (folder.empty()) return;
 	m_folder = GuiUtils::wcharToUtf8(folder.wstring());
 	m_message.clear();
-	m_export.start(std::move(lines), folder, m_mp3);
+	m_export.start(std::move(lines), folder, m_mp3, m_together);
 	m_exported = true;
 }
 
@@ -268,7 +274,12 @@ void VoiceWindow::exportButtons(EditorInterface& ui)
 	ImGui::SetItemTooltip("Small files.");
 	ImGui::SameLine();
 	if (ImGui::RadioButton("WAV", !m_mp3)) m_mp3 = false;
-	ImGui::SetItemTooltip("Large files, the sound exactly as in the game.");
+	ImGui::SetItemTooltip("Large files with the best quality.\nThe right choice for cloning a voice.");
+	ImGui::SameLine(0.0f, 24.0f);
+	ImGui::BeginDisabled(m_export.running());
+	ImGui::Checkbox("One file", &m_together);
+	ImGui::EndDisabled();
+	ImGui::SetItemTooltip("Joins all exported lines into one sound, in the order of the list,\nand their words into one .reference.txt in the same order.");
 	ImGui::SameLine(0.0f, 24.0f);
 
 	if (m_export.running()) {
@@ -293,12 +304,23 @@ void VoiceWindow::exportButtons(EditorInterface& ui)
 			exportLines(ui, std::move(lines));
 		}
 		ImGui::EndDisabled();
-		ImGui::SetItemTooltip("Saves every line that the filters show. You do not have to select them.");
+		ImGui::SetItemTooltip("Saves every line that the filters show. You do not have to select them.\nNext to each sound comes a .reference.txt with its words.");
 	}
 	if (m_exported && !m_export.running()) {
-		m_message = fmt::format("{} saved in {}", m_export.done - m_export.failed, m_folder);
+		if (m_export.file().empty()) m_message = m_together ? "Nothing was saved" : fmt::format("{} saved in {}", m_export.done - m_export.failed, m_folder);
+		else m_message = fmt::format("{} lines saved as {}", m_export.done - m_export.failed, GuiUtils::wcharToUtf8(m_export.file().wstring()));
 		if (m_export.failed) m_message += fmt::format(". {} could not be saved", m_export.failed.load());
 		m_exported = false;
+	}
+	if (m_together && selected) {
+		float length = 0.0f;
+		std::set<int> speakers;
+		for (size_t i = 0; i < m_selected.size(); ++i)
+			if (m_selected[i]) {
+				length += m_voices.lines[i].length + VoiceExport::PAUSE;
+				speakers.insert(m_voices.lines[i].speaker);
+			}
+		ImGui::TextDisabled("The selected lines are %.0f seconds together.%s", length - VoiceExport::PAUSE, speakers.size() > 1 ? " They are from several characters, so a cloned voice would be a mix." : "");
 	}
 	if (selected > selectedShown) ImGui::TextDisabled("%d of the selected lines are hidden by the filters.", selected - selectedShown);
 	if (!m_message.empty()) ImGui::TextWrapped("%s", m_message.c_str());

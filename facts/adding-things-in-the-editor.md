@@ -11,6 +11,7 @@ Built 2026-12-29 (step 4.5 of the roadmap). It uses the recipe from [adding a pl
 - New things are called `new_plate_01`, `new_gate_01`, `new_rule_01`.
 
 **Limits**
+- **Since 2026-12-31:** into the sector of the floor in front of you, if there are [several test floors](how-to-add-a-sector-with-tunnel.md). Before:
 - Only into the last sector, 10 in the test level. New sounds, recordings and moving grounds in another sector would change the numbers of later ones, and links in raw types cannot be updated yet, see [this risk](risk-stale-ids-in-raw-bytes.md).
 - Only plates and gates with simple models. In level 3 all 6 are possible, in all original levels 81 of 215. The others use clones or animated models, or gates that open by themselves.
 - Added things can be removed, see [removing things](removing-things.md).

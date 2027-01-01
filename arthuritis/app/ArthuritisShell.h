@@ -21,6 +21,8 @@ namespace arthuritis {
 		void adjustCarriedBeacon(EditorUI::EditorInterface& ui, CKBeaconKluster* kluster, int handlerId, Matrix& place) override;
 		CSGBranch* beaconModel(EditorUI::EditorInterface& ui, CKObject* handler) override;
 		void hookMoved(EditorUI::EditorInterface& ui, CKHook* hook) override;
+		void sceneryMoved(EditorUI::EditorInterface& ui, CKSceneNode* node) override;
+		void removeSceneryAsked(EditorUI::EditorInterface& ui, CKSceneNode* node) override;
 		void removeAsked(EditorUI::EditorInterface& ui, CKHook* hook) override;
 		bool squadMoved(EditorUI::EditorInterface& ui, CKGrpSquadX2* squad, const Matrix& place) override;
 		void removeSquadAsked(EditorUI::EditorInterface& ui, CKGrpSquadX2* squad) override;

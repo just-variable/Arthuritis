@@ -1,5 +1,7 @@
 #include "WalkingMap.h"
 #include "AddThings.h"
+#include "Fences.h"
+#include "Terrain.h"
 
 #include "EditorInterface.h"
 #include "KEnvironment.h"
@@ -24,6 +26,9 @@ namespace {
 	const uint8_t FREE = 1, WALL = 7;			// the values nearly all squares of the game have
 	const int LARGEST = 64;						// squares per side. The largest map of the game has 90 x 74
 	const float BELOW = 1.0f, ABOVE = 20.0f;	// a map is a box, blocks must stay in it while they fall or are stacked
+	const float NEAR_FENCE = 0.35f;				// wide enough that nobody slips through between two squares
+	const float NEAR_EDGE = 0.72f;				// the same on top of terrain
+	const float HEAD_ROOM = 2.5f;				// heroes can walk below something this high
 	const float STEP = 0.3f;					// a higher step is a wall
 	const int TREE = 107, TREE_LIST = 100;		// category 12
 
@@ -86,15 +91,40 @@ namespace {
 		return fine;
 	}
 
-	// The floor of the last sector without the things that were added: they can be moved later
+	// Is the middle of a square in a fence, or close to it? corners: like the walls of Fences.cpp, 2 is next to 0 and 3 is opposite
+	bool inFence(const std::vector<Vector3>& corners, const Square& square)
+	{
+		if (corners.size() != 4) return false;
+		const Vector3 start = corners[2], a = corners[0] - start, b = corners[1] - start, p = Vector3(square.first + 0.5f, start.y, square.second + 0.5f) - start;
+		for (const Vector3& way : { a, b }) {
+			const float length = way.len3(), along = p.dot(way) / std::max(length, 0.001f);
+			if (along < -NEAR_FENCE || along > length + NEAR_FENCE) return false;
+		}
+		return true;
+	}
+
+	std::vector<Square> squaresOfFence(const std::vector<Vector3>& corners)
+	{
+		std::vector<Square> squares;
+		if (corners.size() != 4) return squares;
+		const auto [lowX, highX] = std::minmax({ corners[0].x, corners[1].x, corners[2].x, corners[3].x });
+		const auto [lowZ, highZ] = std::minmax({ corners[0].z, corners[1].z, corners[2].z, corners[3].z });
+		for (int x = (int)std::floor(lowX) - 1; x <= (int)std::floor(highX) + 1; ++x)
+			for (int z = (int)std::floor(lowZ) - 1; z <= (int)std::floor(highZ) + 1; ++z)
+				if (inFence(corners, { x, z })) squares.push_back({ x, z });
+		return squares;
+	}
+
+	// The floor of a sector without the things that were added: they can be moved later. Sector 0: the tunnels
 	std::map<Square, std::vector<float>> floorSquares(EditorInterface& ui, int sector)
 	{
 		std::map<Square, std::vector<float>> squares;
-		CKMeshKluster* kluster = ui.kenv.sectorObjects[sector - 1].getFirst<CKMeshKluster>();
+		CKMeshKluster* kluster = ui.kenv.getObjectList(sector - 1).getFirst<CKMeshKluster>();
 		if (!kluster) return squares;
 		const auto things = arthuritis::groundsOfAdded(ui.kenv);
 		for (auto& ref : kluster->grounds) {
 			CGround* ground = ref.get();
+			if (sector == 0 && ground && !arthuritis::isAdded(ui.kenv, ground)) continue;
 			if (!ground || ground->isSubclassOf<CDynamicGround>() || std::find(things.begin(), things.end(), ground) != things.end()) continue;
 			for (auto& triangle : ground->triangles) {
 				const Vector3 &a = ground->vertices[triangle.indices[0]], &b = ground->vertices[triangle.indices[1]], &c = ground->vertices[triangle.indices[2]];
@@ -111,6 +141,12 @@ namespace {
 					}
 			}
 		}
+		// No maps where a fence stands
+		for (CGround* wall : things)
+			if (arthuritis::isWallOfFence(ui.kenv, wall))
+				for (const Square& square : squaresOfFence(wall->vertices))
+					if (auto it = squares.find(square); it != squares.end())
+						std::erase_if(it->second, [&](float y) { return y > wall->vertices[0].y + wall->param3 && y < wall->vertices[0].y; });
 		return squares;
 	}
 
@@ -132,6 +168,112 @@ namespace {
 	}
 }
 
+static void changeSquare(KEnvironment& kenv, const Square& square, float y, uint8_t from, uint8_t to)
+{
+	for (auto& map : kenv.levelObjects.getFirst<CKSrvPathFinding>()->nodes) {
+		const auto &low = map->boundingBox.lowCorner, &high = map->boundingBox.highCorner;
+		const float x = square.first + 0.5f, z = square.second + 0.5f;
+		if (x < low.x || x >= high.x || z < low.z || z >= high.z || y < low.y || y > high.y) continue;
+		const size_t at = (size_t)(z - low.z) * map->numCellsX + (size_t)(x - low.x);
+		if (at < map->cells.size() && map->cells[at] == from) map->cells[at] = to;
+	}
+}
+
+static bool floorUnder(EditorInterface& ui, const Square& square, float top, float& height)
+{
+	return arthuritis::floorAt(ui, Vector3(square.first + 0.5f, top, square.second + 0.5f), nullptr, height);
+}
+
+// The height of a ground there, and if it is too steep to walk
+static bool heightOf(const CGround* ground, float x, float z, float& height, bool& steep)
+{
+	static const float steepest = std::cos(arthuritis::STEEPEST_WALK / 57.2957795f);
+	bool found = false;
+	for (auto& triangle : ground->triangles) {
+		const Vector3 &a = ground->vertices[triangle.indices[0]], &b = ground->vertices[triangle.indices[1]], &c = ground->vertices[triangle.indices[2]];
+		const float area = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
+		if (std::abs(area) < 1e-6f) continue;
+		const float u = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / area, v = ((b.x - a.x) * (z - a.z) - (x - a.x) * (b.z - a.z)) / area;
+		if (u < -1e-4f || v < -1e-4f || u + v > 1.0001f) continue;
+		const float y = a.y + u * (b.y - a.y) + v * (c.y - a.y);
+		if (found && y <= height) continue;
+		const Vector3 up = (b - a).cross(c - a);
+		found = true;
+		height = y;
+		steep = std::abs(up.y) < up.len3() * steepest;
+	}
+	return found;
+}
+
+static bool hasMaps(KEnvironment& kenv) { return kenv.version == KEnvironment::KVERSION_ARTHUR && kenv.levelObjects.getFirst<CKSrvPathFinding>(); }
+
+// Walls for all fences and terrain. Some of them can share a square
+static void addedOnMap(EditorInterface& ui)
+{
+	auto& kenv = ui.kenv;
+	float height;
+	for (CGround* ground : arthuritis::groundsOfAdded(kenv)) {
+		if (arthuritis::isWallOfFence(kenv, ground)) {
+			for (const Square& square : squaresOfFence(ground->vertices))
+				if (floorUnder(ui, square, ground->vertices[0].y, height) && height > ground->vertices[0].y + ground->param3) changeSquare(kenv, square, height + 0.05f, FREE, WALL);
+		}
+		else if (arthuritis::isGroundOfTerrain(kenv, ground))
+			for (auto& square : arthuritis::blockedByTerrain(ui, ground)) changeSquare(kenv, { square.x, square.z }, square.floor + 0.05f, FREE, WALL);
+	}
+}
+
+void arthuritis::fencesOnMap(EditorInterface& ui, const std::vector<Vector3>& before)
+{
+	if (!hasMaps(ui.kenv)) return;
+	for (const Square& square : squaresOfFence(before))
+		if (float height; floorUnder(ui, square, before[0].y, height)) changeSquare(ui.kenv, square, height + 0.05f, WALL, FREE);
+	addedOnMap(ui);
+}
+
+std::vector<arthuritis::BlockedSquare> arthuritis::blockedByTerrain(EditorInterface& ui, CGround* ground)
+{
+	std::vector<BlockedSquare> blocked;
+	if (!ground || ground->triangles.empty() || !hasMaps(ui.kenv)) return blocked;
+	const auto &low = ground->aabb.lowCorner, &high = ground->aabb.highCorner;
+	const float bottom = ground->finiteWalls.empty() ? low.y : high.y + ground->param3;
+	// The floor the map was made for, without things that were added: some of them are high and have a top of their own
+	std::vector<CGround*> floors;
+	const auto things = groundsOfAdded(ui.kenv);
+	const int sector = ui.kenv.getObjectSector(ground);
+	if (CKMeshKluster* kluster = sector >= 0 ? ui.kenv.sectorObjects[sector].getFirst<CKMeshKluster>() : nullptr)
+		for (auto& ref : kluster->grounds)
+			if (CGround* other = ref.get(); other && !other->isSubclassOf<CDynamicGround>() && std::find(things.begin(), things.end(), other) == things.end()) floors.push_back(other);
+	for (int x = (int)std::floor(low.x) - 1; x <= (int)std::floor(high.x) + 1; ++x)
+		for (int z = (int)std::floor(low.z) - 1; z <= (int)std::floor(high.z) + 1; ++z) {
+			const float px = x + 0.5f, pz = z + 0.5f;
+			float floor = -std::numeric_limits<float>::infinity(), top = 0.0f;
+			bool steep = false;
+			for (CGround* other : floors)
+				if (float y; heightOf(other, px, pz, y, steep) && y <= high.y + STEP) floor = std::max(floor, y);
+			if (!std::isfinite(floor) || bottom - floor > HEAD_ROOM) continue;	// one can walk below it
+			steep = false;
+			const bool inside = heightOf(ground, px, pz, top, steep);
+			if (inside && top - floor <= STEP) continue;	// flat on the floor, or below it
+			bool edge = false;
+			for (auto& wall : ground->finiteWalls) {
+				const Vector3 &a = ground->vertices[wall.baseIndices[0]], &b = ground->vertices[wall.baseIndices[1]];
+				if (std::max(a.y, b.y) - floor <= STEP || std::min(wall.heights[0], wall.heights[1]) >= -STEP) continue;
+				const float dx = b.x - a.x, dz = b.z - a.z;
+				const float along = std::clamp(((px - a.x) * dx + (pz - a.z) * dz) / std::max(dx * dx + dz * dz, 1e-6f), 0.0f, 1.0f);
+				edge |= std::hypot(px - a.x - dx * along, pz - a.z - dz * along) < (inside ? NEAR_EDGE : NEAR_FENCE);
+			}
+			if (steep || edge) blocked.push_back({ x, z, floor });
+		}
+	return blocked;
+}
+
+void arthuritis::terrainOnMap(EditorInterface& ui, const std::vector<BlockedSquare>& before)
+{
+	if (!hasMaps(ui.kenv)) return;
+	for (auto& square : before) changeSquare(ui.kenv, { square.x, square.z }, square.floor + 0.05f, WALL, FREE);
+	addedOnMap(ui);
+}
+
 bool arthuritis::hasWalkingMap(KEnvironment& kenv, const Vector3& place)
 {
 	CKSrvPathFinding* service = kenv.levelObjects.getFirst<CKSrvPathFinding>();
@@ -145,12 +287,12 @@ bool arthuritis::hasWalkingMap(KEnvironment& kenv, const Vector3& place)
 	return false;
 }
 
-int arthuritis::makeWalkingMap(EditorInterface& ui, const Vector3& place)
+static int makeMaps(EditorInterface& ui, const Vector3& place, int sector)
 {
+	using arthuritis::hasWalkingMap;
 	auto& kenv = ui.kenv;
 	CKSrvPathFinding* service = kenv.levelObjects.getFirst<CKSrvPathFinding>();
-	const int sector = sectorForNewThings(kenv);
-	if (!service || sector <= 0 || kenv.version != KEnvironment::KVERSION_ARTHUR) return 0;
+	if (!service || sector < 0 || kenv.version != KEnvironment::KVERSION_ARTHUR) return 0;
 
 	// From this square to all squares that can be reached on foot
 	const auto floor = floorSquares(ui, sector);
@@ -250,6 +392,63 @@ int arthuritis::makeWalkingMap(EditorInterface& ui, const Vector3& place)
 			join(kenv, other->second, map, back);
 		}
 	return (int)maps.size();
+}
+
+int arthuritis::makeWalkingMap(EditorInterface& ui, const Vector3& place)
+{
+	const int sector = sectorAt(ui.kenv, place);
+	const int made = sector > 0 ? makeMaps(ui, place, sector) : 0;
+	if (made) addedOnMap(ui);	// terrain is not in the new maps yet
+	return made;
+}
+
+int arthuritis::makeTunnelMap(EditorInterface& ui, const Vector3& first, const Vector3& second, const Vector3& out)
+{
+	auto& kenv = ui.kenv;
+	const int made = makeMaps(ui, first + out * 1.5f, 0);
+	auto* service = kenv.levelObjects.getFirst<CKSrvPathFinding>();
+	auto mapAt = [&](const Vector3& place) -> CKPFGraphNode* {
+		for (auto& map : service->nodes) {
+			const auto &low = map->boundingBox.lowCorner, &high = map->boundingBox.highCorner;
+			if (place.x < low.x || place.x >= high.x || place.z < low.z || place.z >= high.z || place.y < low.y || place.y > high.y) continue;
+			const size_t square = (size_t)(place.z - low.z) * map->numCellsX + (size_t)(place.x - low.x);
+			if (square < map->cells.size() && map->cells[square] != WALL) return map.get();
+		}
+		return nullptr;
+	};
+	int ways = 0;
+	const Vector3 right(std::abs(out.z), 0.0f, std::abs(out.x));
+	for (const Vector3& door : { first, second }) {
+		// Squares of the door that are free on both sides, joined to one strip for each pair of maps
+		struct Strip { CKPFGraphNode *low, *high; float from, to; };
+		std::vector<Strip> strips;
+		const Vector3 up(0.0f, 0.1f, 0.0f), across(right.z, 0.0f, right.x);
+		for (float side = -3.5f; side < 4.0f; side += 1.0f) {
+			const Vector3 middle = door + right * side + up;
+			CKPFGraphNode *low = mapAt(middle - across * 0.5f), *high = mapAt(middle + across * 0.5f);
+			const float at = middle.dot(right);
+			if (!low || !high || low == high) continue;
+			if (!strips.empty() && strips.back().low == low && strips.back().high == high && at - strips.back().to < 1.1f) strips.back().to = at;
+			else strips.push_back({ low, high, at, at });
+		}
+		const bool alongX = right.x > 0.5f;
+		const float line = door.dot(across);
+		for (auto& strip : strips) {
+			auto box = [&](CKPFGraphNode* map, float start, float end) {
+				AABoundingBox result;
+				const float low = map->boundingBox.lowCorner.y, high = map->boundingBox.highCorner.y;
+				result.lowCorner = alongX ? Vector3(strip.from, low, start) : Vector3(start, low, strip.from);
+				result.highCorner = alongX ? Vector3(strip.to, high, end) : Vector3(end, high, strip.to);
+				return result;
+			};
+			const auto here = box(strip.low, line - 0.5f, line), beyond = box(strip.high, line, line + 0.5f);
+			join(kenv, strip.low, strip.high, { { here, beyond } });
+			join(kenv, strip.high, strip.low, { { beyond, here } });
+			++ways;
+		}
+	}
+	printf("Tunnel: %d maps, %d ways to the floors\n", made, ways);
+	return made;
 }
 
 bool arthuritis::canBePushed(EditorInterface& ui, CKHook* block)

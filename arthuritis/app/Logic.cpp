@@ -1,6 +1,8 @@
 #include "Logic.h"
 #include "SquadWords.h"
 #include "AddThings.h"
+#include "Fences.h"
+#include "Terrain.h"
 #include "Names.h"
 #include "Describe.h"
 #include "RuleEditor.h"
@@ -25,6 +27,7 @@
 
 #include <cctype>
 #include <cstring>
+#include <tuple>
 
 using namespace arthuritis;
 using EditorUI::EditorInterface;
@@ -251,6 +254,11 @@ int Logic::add(EditorInterface& ui, CKObject* object)
 		const char* type = info && info->name ? info->name : EnglishNames::typeName(kenv, object);
 		t.type = type ? type : object->getClassName();
 		t.sector = sectorOfName(t.original);
+		if (CKSceneNode* node = object->dyncast<CKSceneNode>()) {	// models have no names of their own in the lists
+			std::tie(t.english, t.french) = sceneryName(kenv, node);
+			t.type = isTerrain(kenv, node) ? "Ground" : fenceKind(kenv, node) ? "Fence or barrier" : "Scenery";
+			t.sector = std::max(0, ui.sectorOfNode(node));
+		}
 		if (t.french.empty())
 			t.french = shortenName(cleanName(t.original), Names::MAX_CHARS);
 		if (t.french.empty())
@@ -396,6 +404,9 @@ bool Logic::update(EditorInterface& ui, bool periodic)
 			std::unordered_set<CKObject*> existing;
 			for (auto& category : ui.kenv.levelObjects.categories)
 				for (auto& type : category.type)
+					existing.insert(type.objects.begin(), type.objects.end());
+			for (auto& sector : ui.kenv.sectorObjects)	// scenery
+				for (auto& type : sector.categories[CKSceneNode::CATEGORY].type)
 					existing.insert(type.objects.begin(), type.objects.end());
 			std::erase_if(m_included, [&](CKObject* object) { return !existing.contains(object); });
 		}

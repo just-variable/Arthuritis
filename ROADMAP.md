@@ -4,9 +4,9 @@
 
 It is based on XXL Editor and made for the PC disc version of the game. From phase 2 on it gets its own program, called **Arthuritis**.
 
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-01
 **We are here:** Phase 2 is done except for its big test (2.13), which waits. Now phase 4, with a test level. Phase 3 is on hold
-**Next step:** loading areas between sectors (4.14). Still to be tried in the game: flying seides (4.13), moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
+**Next step:** open and save the test level in the new version, then see if the game still stops when the level is closed. After that, try the tunnel to a second test floor in the game (4.14). Also still to be tried: the ground and the test hill (4.17), which decide how the ball tool is made, fences (4.16), flying seides (4.13), moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
 
 ## How to use this document
 
@@ -385,17 +385,29 @@ Everything is tried in a **test level**: a copy of level 3 as a new level 11, in
 - Level 3, and so the test level, has no enemy with a key: enemies have to come from another level.
 - *Done when* a new gate opens after a fight in the game.
 
-**4.14 Loading areas between sectors ⬜**
+**4.14 Loading areas between sectors 🔶**
 - We know [how the game loads sectors](facts/how-loading-works.md): airlocks in the common part, started by triggers.
 - Needs things, zones and a floor in the common part first.
 - *Done when* heroes walk through a new U tunnel from one sector into another.
+- **Built:** the Add window has a button that adds a new sector with a floor and a U tunnel: [how](facts/how-to-add-a-sector-with-tunnel.md). The test in the game is missing.
 
 **4.15 Editing together ✅**
 - One hosts, others join with a code. You see each other, and selected things are locked: [how it works](facts/editing-together.md).
 - Joining from a second PC works ✅
 - *Done when* you edited a level together from two PCs.
 
+**4.16 Fences and barriers 🔶**
+- [Seven kinds](facts/fences-and-barriers.md) can be added, with an invisible wall that stops the heroes. The test in the game is missing.
+- *Done when* heroes, enemies and friends cannot pass a new fence in the game.
+
 **Later in this phase:** things that open by themselves. Enemies should become visible in the 3D view too. Today the editor does not draw them for Arthur.
+
+**4.17 Terrain 🔶**
+- Asked for by the user: [shape the ground with balls of matter](facts/idea-terrain-editor.md).
+- ✅ A flat ground of any size, also high up, and a test hill with four slopes: [how](facts/terrain.md).
+- ⬜ Try both in the game: on which sides of the hill can heroes walk?
+- ⬜ Ball tool and eraser, smoothing.
+- ⬜ Choose textures and kinds of ground. Caves and overhangs last.
 
 ## Phase 5: First public version ⬜
 
@@ -435,6 +447,14 @@ An easy way to share and install mods, a complete guide and a stable release. Mo
 
 ## Changes
 
+- **2027-01-01:** terrain started (4.17), asked for by the user: a flat ground and a test hill can be added. The test in the game is missing.
+- **2027-01-01:** the editor stopped after a click on scenery, because the lines in the level had an old list. Fixed: [what happened](facts/editor-crash-when-clicking-scenery.md). Reported by the user.
+- **2027-01-01:** the game stopped when a level was closed: a leftover of a removed gate. The editor repairs such levels when it opens them: [crash when quitting a level](facts/crash-when-quitting-a-level.md). Reported by the user. The test in the game is missing.
+- **2027-01-01:** fences and barriers can be added (4.16), and a click on scenery shows its name: [how](facts/fences-and-barriers.md). Asked for by the user. The test in the game is missing.
+- **2027-01-01:** voice lines can be exported as one file with one text, as a longer sample for cloning: [voice lines](facts/voice-lines.md). Asked for by the user.
+- **2027-01-01:** exported voice lines stay below full loudness, so that voice cloning does not [take them for silence](facts/voice-cloning-silent-recordings.md).
+- **2027-01-01:** exported voice lines come with their words in a `.reference.txt`, for cloning voices: [voice lines](facts/voice-lines.md). Asked for by the user.
+- **2026-12-31:** a new sector with a floor and a tunnel can be added (4.14): [how](facts/how-to-add-a-sector-with-tunnel.md). The test in the game is missing.
 - **2026-12-31:** new window "Voice lines": all voices of the game with filters, a play button and export as MP3 or WAV. Asked for by the user: [how](facts/voice-lines.md).
 - **2026-12-31:** flying seides can be added to fights (4.13): [how](facts/how-to-add-flying-seides.md). The test in the game is missing.
 - **2026-12-31:** archers can be added to fights (4.13): [how](facts/how-to-add-archers.md). They work in the game.

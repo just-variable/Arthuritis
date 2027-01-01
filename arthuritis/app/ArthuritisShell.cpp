@@ -1,6 +1,8 @@
 #include "ArthuritisShell.h"
 #include "Light.h"
 #include "AddThings.h"
+#include "Fences.h"
+#include "Terrain.h"
 #include "Names.h"
 #include "WalkingMap.h"
 #include "Picker.h"
@@ -28,6 +30,7 @@ void arthuritis::Shell::toolbar(EditorInterface& ui, const ToolbarTools& tools)
 		EnglishNames::shortNames = [](CKObject* object) -> const std::string& { return names().of(object); };
 
 	installPickers(map);
+	adding.together = &together;
 
 	if (const std::string& opened = ui.openedLevelText(); opened != m_windowTitle) {
 		m_windowTitle = opened;
@@ -144,7 +147,7 @@ bool arthuritis::Shell::squadMoved(EditorInterface& ui, CKGrpSquadX2* squad, con
 std::vector<EditorUI::ShellSpot> arthuritis::Shell::spots(EditorInterface& ui)
 {
 	std::vector<EditorUI::ShellSpot> list;
-	const int sector = sectorForNewThings(ui.kenv);
+	const int sector = sectorOfFights(ui.kenv);
 	if (ui.kenv.version != KEnvironment::KVERSION_ARTHUR || sector <= 0 || !ui.isSectorShown(sector)) return list;
 	for (CKObject* object : ui.kenv.levelObjects.getClassType<GameX2::CKGrpFightZone>().objects) {
 		if (!isAdded(ui.kenv, object)) continue;	// the fights of the game have beacons there
@@ -222,6 +225,18 @@ void arthuritis::Shell::windows(EditorInterface& ui)
 void arthuritis::Shell::hookMoved(EditorInterface& ui, CKHook* hook)
 {
 	arthuritis::hookMoved(ui, hook);
+}
+
+void arthuritis::Shell::sceneryMoved(EditorInterface& ui, CKSceneNode* node)
+{
+	CKObject* object = (CKObject*)node;
+	if (isNewFence(ui.kenv, object)) fenceMoved(ui, object);
+	if (isTerrain(ui.kenv, object)) terrainMoved(ui, object);
+}
+
+void arthuritis::Shell::removeSceneryAsked(EditorInterface& ui, CKSceneNode* node)
+{
+	map.removing.ask(ui, (CKObject*)node);
 }
 
 void arthuritis::Shell::removeAsked(EditorInterface& ui, CKHook* hook)

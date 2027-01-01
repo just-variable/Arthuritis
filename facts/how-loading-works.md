@@ -36,6 +36,8 @@ State 0/5 "loaded" tells if a sector is ready. A sector also reports when loadin
 
 ## What a new airlock in the editor needs
 
+**Update 2026-12-31:** the editor can add a U tunnel with a new sector now, see [how](how-to-add-a-sector-with-tunnel.md). The list below is from before.
+
 - Zones, gates and triggers can be added already, but **only in the last sector**. An airlock has to be in sector 0, or it disappears together with its sector.
 - So the next steps are: things and zones in sector 0, and a floor there (terrain).
 - The U tunnel is the best first one: two zones and two triggers for each way, no gates.
