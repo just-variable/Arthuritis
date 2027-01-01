@@ -229,6 +229,7 @@ std::pair<std::string, std::string> arthuritis::sceneryName(const KEnvironment& 
 	std::string number;
 	if (const size_t line = name.rfind('_'); line != name.npos && line + 1 < name.size() && std::all_of(name.begin() + line + 1, name.end(), [](unsigned char c) { return std::isdigit(c) != 0; }))
 		number = " " + std::to_string(atoi(name.c_str() + line + 1));
+	if (isPile(kenv, node)) return { "Hill" + number, "Colline" + number };
 	if (isTerrain(kenv, node)) return isTestHill(kenv, node) ? std::pair("Test hill" + number, "Colline d'essai" + number) : std::pair("Ground" + number, "Sol" + number);
 	if (const FenceKind* kind = fenceKind(kenv, node)) return { kind->english + number, kind->french + number };
 	for (char& c : name) c = (char)std::tolower((unsigned char)c);

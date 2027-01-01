@@ -189,6 +189,8 @@ static bool heightOf(const CGround* ground, float x, float z, float& height, boo
 {
 	static const float steepest = std::cos(arthuritis::STEEPEST_WALK / 57.2957795f);
 	bool found = false;
+	const auto &low = ground->aabb.lowCorner, &high = ground->aabb.highCorner;
+	if (x < low.x - 0.01f || x > high.x + 0.01f || z < low.z - 0.01f || z > high.z + 0.01f) return false;
 	for (auto& triangle : ground->triangles) {
 		const Vector3 &a = ground->vertices[triangle.indices[0]], &b = ground->vertices[triangle.indices[1]], &c = ground->vertices[triangle.indices[2]];
 		const float area = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
@@ -212,14 +214,19 @@ static void addedOnMap(EditorInterface& ui)
 {
 	auto& kenv = ui.kenv;
 	float height;
+	std::map<std::string, std::vector<CGround*>> terrain;	// by the name of the piece
 	for (CGround* ground : arthuritis::groundsOfAdded(kenv)) {
 		if (arthuritis::isWallOfFence(kenv, ground)) {
 			for (const Square& square : squaresOfFence(ground->vertices))
 				if (floorUnder(ui, square, ground->vertices[0].y, height) && height > ground->vertices[0].y + ground->param3) changeSquare(kenv, square, height + 0.05f, FREE, WALL);
 		}
-		else if (arthuritis::isGroundOfTerrain(kenv, ground))
-			for (auto& square : arthuritis::blockedByTerrain(ui, ground)) changeSquare(kenv, { square.x, square.z }, square.floor + 0.05f, FREE, WALL);
+		else if (arthuritis::isGroundOfTerrain(kenv, ground)) {
+			const std::string name = kenv.getObjectName(ground);
+			terrain[name.substr(0, name.find("_floor"))].push_back(ground);
+		}
 	}
+	for (auto& [name, grounds] : terrain)
+		for (auto& square : arthuritis::blockedByTerrain(ui, grounds)) changeSquare(kenv, { square.x, square.z }, square.floor + 0.05f, FREE, WALL);
 }
 
 void arthuritis::fencesOnMap(EditorInterface& ui, const std::vector<Vector3>& before)
@@ -230,40 +237,45 @@ void arthuritis::fencesOnMap(EditorInterface& ui, const std::vector<Vector3>& be
 	addedOnMap(ui);
 }
 
-std::vector<arthuritis::BlockedSquare> arthuritis::blockedByTerrain(EditorInterface& ui, CGround* ground)
+std::vector<arthuritis::BlockedSquare> arthuritis::blockedByTerrain(EditorInterface& ui, const std::vector<CGround*>& grounds)
 {
 	std::vector<BlockedSquare> blocked;
-	if (!ground || ground->triangles.empty() || !hasMaps(ui.kenv)) return blocked;
-	const auto &low = ground->aabb.lowCorner, &high = ground->aabb.highCorner;
-	const float bottom = ground->finiteWalls.empty() ? low.y : high.y + ground->param3;
+	if (grounds.empty() || !hasMaps(ui.kenv)) return blocked;
+	float bottom = std::numeric_limits<float>::infinity();
+	for (CGround* ground : grounds)
+		if (!ground->triangles.empty()) bottom = std::min(bottom, ground->finiteWalls.empty() ? ground->aabb.lowCorner.y : ground->aabb.highCorner.y + ground->param3);
 	// The floor the map was made for, without things that were added: some of them are high and have a top of their own
 	std::vector<CGround*> floors;
 	const auto things = groundsOfAdded(ui.kenv);
-	const int sector = ui.kenv.getObjectSector(ground);
+	const int sector = ui.kenv.getObjectSector(grounds[0]);
 	if (CKMeshKluster* kluster = sector >= 0 ? ui.kenv.sectorObjects[sector].getFirst<CKMeshKluster>() : nullptr)
 		for (auto& ref : kluster->grounds)
 			if (CGround* other = ref.get(); other && !other->isSubclassOf<CDynamicGround>() && std::find(things.begin(), things.end(), other) == things.end()) floors.push_back(other);
-	for (int x = (int)std::floor(low.x) - 1; x <= (int)std::floor(high.x) + 1; ++x)
-		for (int z = (int)std::floor(low.z) - 1; z <= (int)std::floor(high.z) + 1; ++z) {
-			const float px = x + 0.5f, pz = z + 0.5f;
-			float floor = -std::numeric_limits<float>::infinity(), top = 0.0f;
-			bool steep = false;
-			for (CGround* other : floors)
-				if (float y; heightOf(other, px, pz, y, steep) && y <= high.y + STEP) floor = std::max(floor, y);
-			if (!std::isfinite(floor) || bottom - floor > HEAD_ROOM) continue;	// one can walk below it
-			steep = false;
-			const bool inside = heightOf(ground, px, pz, top, steep);
-			if (inside && top - floor <= STEP) continue;	// flat on the floor, or below it
-			bool edge = false;
-			for (auto& wall : ground->finiteWalls) {
-				const Vector3 &a = ground->vertices[wall.baseIndices[0]], &b = ground->vertices[wall.baseIndices[1]];
-				if (std::max(a.y, b.y) - floor <= STEP || std::min(wall.heights[0], wall.heights[1]) >= -STEP) continue;
-				const float dx = b.x - a.x, dz = b.z - a.z;
-				const float along = std::clamp(((px - a.x) * dx + (pz - a.z) * dz) / std::max(dx * dx + dz * dz, 1e-6f), 0.0f, 1.0f);
-				edge |= std::hypot(px - a.x - dx * along, pz - a.z - dz * along) < (inside ? NEAR_EDGE : NEAR_FENCE);
+	for (CGround* ground : grounds) {
+		if (ground->triangles.empty()) continue;
+		const auto &low = ground->aabb.lowCorner, &high = ground->aabb.highCorner;
+		for (int x = (int)std::floor(low.x) - 1; x <= (int)std::floor(high.x) + 1; ++x)
+			for (int z = (int)std::floor(low.z) - 1; z <= (int)std::floor(high.z) + 1; ++z) {
+				const float px = x + 0.5f, pz = z + 0.5f;
+				float floor = -std::numeric_limits<float>::infinity(), top = 0.0f;
+				bool steep = false;
+				for (CGround* other : floors)
+					if (float y; heightOf(other, px, pz, y, steep) && y <= high.y + STEP) floor = std::max(floor, y);
+				if (!std::isfinite(floor) || bottom - floor > HEAD_ROOM) continue;	// one can walk below it
+				steep = false;
+				const bool inside = heightOf(ground, px, pz, top, steep);
+				if (inside && top - floor <= STEP) continue;	// flat on the floor, or below it
+				bool edge = false;
+				for (auto& wall : ground->finiteWalls) {
+					const Vector3 &a = ground->vertices[wall.baseIndices[0]], &b = ground->vertices[wall.baseIndices[1]];
+					if (std::max(a.y, b.y) - floor <= STEP || std::min(wall.heights[0], wall.heights[1]) >= -STEP) continue;
+					const float dx = b.x - a.x, dz = b.z - a.z;
+					const float along = std::clamp(((px - a.x) * dx + (pz - a.z) * dz) / std::max(dx * dx + dz * dz, 1e-6f), 0.0f, 1.0f);
+					edge |= std::hypot(px - a.x - dx * along, pz - a.z - dz * along) < (inside ? NEAR_EDGE : NEAR_FENCE);
+				}
+				if (steep || edge) blocked.push_back({ x, z, floor });
 			}
-			if (steep || edge) blocked.push_back({ x, z, floor });
-		}
+	}
 	return blocked;
 }
 

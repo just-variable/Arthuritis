@@ -54,4 +54,5 @@ struct ProGeoCache {
 	ProGeometry* getPro(RwGeometry* geo, ProTexDict* proTexDict);
 	ProGeometry* getPro(const std::shared_ptr<RwGeometry>& geo, ProTexDict* proTexDict) { return getPro(geo.get(), proTexDict); }
 	void clear() { dict.clear(); }
+	void forget(RwGeometry* geo) { dict.erase(geo); }	// it is about to be deleted or changed
 };

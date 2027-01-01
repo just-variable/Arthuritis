@@ -5,6 +5,7 @@
 #include "EditorShell.h"
 #include "FindWindow.h"
 #include "MapWindow.h"
+#include "Matter.h"
 #include "Together.h"
 #include "VoiceWindow.h"
 #include "Walk.h"
@@ -31,6 +32,7 @@ namespace arthuritis {
 		int copySpot(EditorUI::EditorInterface& ui, const EditorUI::ShellSpot& spot) override;
 		bool removeSpot(EditorUI::EditorInterface& ui, const EditorUI::ShellSpot& spot) override;
 		bool showDetails(EditorUI::EditorInterface& ui) override;
+		const char* mouseTool() override;
 		void draw3D(EditorUI::EditorInterface& ui) override;
 		void adjustCarried(EditorUI::EditorInterface& ui, CKSceneNode* node, Matrix& place) override;
 
@@ -40,6 +42,7 @@ namespace arthuritis {
 		Walk walk;
 		Together together;
 		VoiceWindow voices;
+		MatterTool matter;
 	
 private:
 	std::string m_windowTitle;

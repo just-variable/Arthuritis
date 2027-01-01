@@ -6,7 +6,7 @@ It is based on XXL Editor and made for the PC disc version of the game. From pha
 
 **Last updated:** 2027-01-01
 **We are here:** Phase 2 is done except for its big test (2.13), which waits. Now phase 4, with a test level. Phase 3 is on hold
-**Next step:** open and save the test level in the new version, then see if the game still stops when the level is closed. After that, try the tunnel to a second test floor in the game (4.14). Also still to be tried: the ground and the test hill (4.17), which decide how the ball tool is made, fences (4.16), flying seides (4.13), moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
+**Next step:** open and save the test level in the new version, then see if the game still stops when the level is closed. After that, try the tunnel to a second test floor in the game (4.14). Also still to be tried: the ground, the test hill and hills of matter (4.17), fences (4.16), flying seides (4.13), moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
 
 ## How to use this document
 
@@ -406,7 +406,8 @@ Everything is tried in a **test level**: a copy of level 3 as a new level 11, in
 - Asked for by the user: [shape the ground with balls of matter](facts/idea-terrain-editor.md).
 - ✅ A flat ground of any size, also high up, and a test hill with four slopes: [how](facts/terrain.md).
 - ⬜ Try both in the game: on which sides of the hill can heroes walk?
-- ⬜ Ball tool and eraser, smoothing.
+- ✅ Balls of matter: drop, erase, smooth, undo. Sides that are too steep slide down.
+- ⬜ Try a hill of matter in the game.
 - ⬜ Choose textures and kinds of ground. Caves and overhangs last.
 
 ## Phase 5: First public version ⬜
@@ -447,6 +448,7 @@ An easy way to share and install mods, a complete guide and a stable release. Mo
 
 ## Changes
 
+- **2027-01-01:** hills can be made with [balls of matter](facts/terrain.md) (4.17). The test in the game is missing.
 - **2027-01-01:** terrain started (4.17), asked for by the user: a flat ground and a test hill can be added. The test in the game is missing.
 - **2027-01-01:** the editor stopped after a click on scenery, because the lines in the level had an old list. Fixed: [what happened](facts/editor-crash-when-clicking-scenery.md). Reported by the user.
 - **2027-01-01:** the game stopped when a level was closed: a leftover of a removed gate. The editor repairs such levels when it opens them: [crash when quitting a level](facts/crash-when-quitting-a-level.md). Reported by the user. The test in the game is missing.

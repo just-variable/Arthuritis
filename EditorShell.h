@@ -66,6 +66,8 @@ namespace EditorUI {
 		virtual bool removeSpot(EditorInterface& ui, const ShellSpot& spot) { return false; }
 		// Opens its own window about the selected thing, if it has something to show
 		virtual bool showDetails(EditorInterface& ui) { return false; }
+		// A tool of the shell works with the mouse in the 3D view: clicks select nothing. Returns the help for the bottom line, or null
+		virtual const char* mouseTool() { return nullptr; }
 		// Lines of its own in the 3D view
 		virtual void draw3D(EditorInterface& ui) {}
 		// An object is carried: the shell can correct its place, for example put it on the floor

@@ -47,6 +47,7 @@ void arthuritis::Shell::toolbar(EditorInterface& ui, const ToolbarTools& tools)
 	tools.groupStart("Logic");
 	tools.button("Find", &find.show, 4, "One list to find everything: objects, triggers, cutscenes, sounds and more. (Ctrl + F)");
 	tools.button("Add", &adding.show, 11, "Puts new things into the level, such as plates, gates and lifts.");
+	tools.button("Terrain", &matter.show, 3, "Shape the ground with balls of matter: drop them, pile them up, take some away.");
 	tools.button("Logic map", &map.showMap, 10, "What causes what: objects, triggers, scenes and sounds with lines between them.");
 	tools.button("Details", &map.showDetails, 15, "Everything about the selected thing.");
 	tools.button("Lines in the level", &map.levelLines.show, 2, "Lines in the 3D view from the selected thing to everything it is connected to.\nThe arrow points at what is changed.");
@@ -218,6 +219,7 @@ void arthuritis::Shell::windows(EditorInterface& ui)
 	find.window(ui, map);
 	adding.window(ui, map);
 	voices.window(ui);
+	matter.window(ui, map);
 	map.removing.window(ui, map);	// the last one
 	together.window(ui, map);
 }
@@ -244,10 +246,21 @@ void arthuritis::Shell::removeAsked(EditorInterface& ui, CKHook* hook)
 	map.removing.ask(ui, (CKObject*)hook);
 }
 
+const char* arthuritis::Shell::mouseTool()
+{
+	if (!matter.active()) return nullptr;
+	switch (matter.mode) {
+	case MatterTool::DROP: return "TERRAIN   Hold the left button: drop matter   Mouse wheel: size of the ball   Escape: stop";
+	case MatterTool::ERASE: return "TERRAIN   Hold the left button: take matter away   Mouse wheel: size of the ball   Escape: stop";
+	}
+	return "TERRAIN   Hold the left button: smooth   Mouse wheel: size of the ball   Escape: stop";
+}
+
 void arthuritis::Shell::draw3D(EditorInterface& ui)
 {
 	if (ui.kenv.version != KEnvironment::KVERSION_ARTHUR || !ui.kenv.levelLoaded) return;
 	together.draw3D(ui);
+	matter.draw3D(ui);
 	const uint32_t yellow = 0xFFFFE040;
 	for (auto& line : lightLines(ui.kenv, map.selected())) {
 		if (!ui.isSectorShown(line.sector)) continue;

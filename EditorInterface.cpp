@@ -1052,7 +1052,8 @@ void EditorInterface::iter()
 	camera.updateMatrix();
 
 	// Mouse ray selection. Letting go of a dragged object must not select another one
-	if (g_window->getMousePressed(SDL_BUTTON_LEFT) && !(g_window->isMouseLook() && ImGuizmo::IsUsing()) && !carry.active) {
+	const char* shellTool = shell ? shell->mouseTool() : nullptr;
+	if (!shellTool && g_window->getMousePressed(SDL_BUTTON_LEFT) && !(g_window->isMouseLook() && ImGuizmo::IsUsing()) && !carry.active) {
 		checkMouseRay();
 		if (nearestRayHit) {
 			nearestRayHit->onSelected();
@@ -1102,7 +1103,7 @@ void EditorInterface::iter()
 	ImGuizmo::BeginFrame();
 	ImGuizmo::SetRect(0.0f, 0.0f, (float)g_window->getWidth(), (float)g_window->getHeight());
 
-	auto* selection = nearestRayHit;
+	auto* selection = shellTool ? nullptr : nearestRayHit;
 	const bool canCarry = crosshairActive && io.MouseDown[0] && selection && selection->hasTransform();
 	if (carry.active && !(canCarry && carry.selection == selection))
 		carry.active = false;
@@ -1142,7 +1143,7 @@ void EditorInterface::iter()
 		}
 	}
 	{
-		const char* help = carry.active
+		const char* help = shellTool ? shellTool : carry.active
 			? "HOLDING   Move or turn: take it with you   Mouse wheel: closer or further   Let go of the button: drop it here"
 			: walking
 			? "WALKING   WASD: walk   2x W: run   Space: jump   2x Space: fly   Middle mouse: cursor or camera"

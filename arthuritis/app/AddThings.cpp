@@ -1789,7 +1789,7 @@ CKHook* arthuritis::copyThing(EditorInterface& ui, CKHook* original, const Vecto
 	return hook;
 }
 
-bool arthuritis::floorAt(EditorInterface& ui, const Vector3& place, CKHook* ignore, float& height, const CGround* without)
+bool arthuritis::floorAt(EditorInterface& ui, const Vector3& place, CKHook* ignore, float& height, const std::vector<CGround*>& without)
 {
 	const int sector = sectorAt(ui.kenv, place);
 	if (sector <= 0) return false;
@@ -1800,7 +1800,7 @@ bool arthuritis::floorAt(EditorInterface& ui, const Vector3& place, CKHook* igno
 	for (auto& ref : kluster->grounds) {
 		CGround* ground = ref.get();
 		if (!ground || ground->isSubclassOf<CDynamicGround>() || std::find(own.begin(), own.end(), ground) != own.end() || isWallOfFence(ui.kenv, ground)) continue;
-		if (ground == without) continue;
+		if (std::find(without.begin(), without.end(), ground) != without.end()) continue;
 		for (auto& triangle : ground->triangles) {
 			const Vector3 &a = ground->vertices[triangle.indices[0]], &b = ground->vertices[triangle.indices[1]], &c = ground->vertices[triangle.indices[2]];
 			const float area = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
@@ -1864,7 +1864,7 @@ void arthuritis::stickToFloor(EditorInterface& ui, CKSceneNode* node, Matrix& pl
 	}
 	if (isTerrain(ui.kenv, node)) {	// only from close by, so that it can also hang in the air
 		const Vector3 position = place.getTranslationVector();
-		if (float height; floorAt(ui, position, nullptr, height, groundOfTerrain(ui.kenv, node)) && position.y - height < 1.0f) place._42 = height;
+		if (float height; floorAt(ui, position, nullptr, height, groundsOfTerrain(ui.kenv, node)) && position.y - height < 1.0f) place._42 = height;
 		return;
 	}
 	if (!hook || hook->node.get() != node || !isAdded(ui.kenv, hook) || hook->isSubclassOf<CKHkArLedge>()) return;	// ledges are in the air

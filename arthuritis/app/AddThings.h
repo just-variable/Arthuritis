@@ -146,8 +146,8 @@ namespace arthuritis {
 	bool isAdded(const KEnvironment& kenv, CKObject* object);	// made with copyThing or the scripts for the test level
 
 	// The floor straight below (or slightly above) a place. ignore: the thing itself
-	// without: one more ground that is ignored
-	bool floorAt(EditorUI::EditorInterface& ui, const Vector3& place, CKHook* ignore, float& height, const CGround* without = nullptr);
+	// without: more grounds that are ignored
+	bool floorAt(EditorUI::EditorInterface& ui, const Vector3& place, CKHook* ignore, float& height, const std::vector<CGround*>& without = {});
 	Vector3 placeInFront(EditorUI::EditorInterface& ui);
 	std::vector<CGround*> groundsOfAdded(KEnvironment& kenv);	// of all added things
 	// Added things stick to the floor while they are carried close to it

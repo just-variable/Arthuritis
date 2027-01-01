@@ -22,7 +22,7 @@ namespace arthuritis {
 
 	// Steep parts and high edges of ground that was made with the editor are walls on the map. before: what was blocked when it was moved or removed
 	struct BlockedSquare { int x, z; float floor; };	// floor: the height of the map there
-	std::vector<BlockedSquare> blockedByTerrain(EditorUI::EditorInterface& ui, CGround* ground);
+	std::vector<BlockedSquare> blockedByTerrain(EditorUI::EditorInterface& ui, const std::vector<CGround*>& grounds);	// all of one piece
 	void terrainOnMap(EditorUI::EditorInterface& ui, const std::vector<BlockedSquare>& before);
 
 	// Can heroes push this added block? If not: it is not in the middle of a square, or has no map around it
