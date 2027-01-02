@@ -31,6 +31,7 @@ struct CKCinematicNode : CKMemberReflectable<CKCategory<8>> {
 struct CKCinematicBloc : CKMRSubclass<CKCinematicBloc, CKCinematicNode, 33> {
 	kobjref<CKCinematicSceneData> cbSceneData;
 	int32_t cbSekensIndex = -1;
+	kobjref<CKObject> cbArSekens; // Arthur: a link, not an index
 	int32_t cbSekensLineIndex = -1;
 	kobjref<CKObject> cbSekensMarker;
 	float cbUnk8 = 0.1f;

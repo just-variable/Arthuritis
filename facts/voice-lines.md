@@ -7,6 +7,10 @@ Decoded and built 2026-12-31. Checked with all 13 levels that have voices. All E
 Button **"Voice lines"** (speech bubble):
 - Filters for character, level, sector and language, and a search in the text. "Hide repeats" shows a line only once if it is in several levels.
 - **Play** next to each line.
+- **Groups** (since 2027-01-01): the button **Group** next to Play puts a line into a group, such as "Angry". **+** in its list makes a new one. The column "Group" shows it, and the filter next to the character finds it: Selenia and Angry. A line is in one group at most. An empty group has an **x** in the list to remove it.
+  - The same recording is often in several levels. All of them get the group. Same means: same character, text and length. 17 of 460 repeated texts also have recordings with other lengths, those stay separate.
+  - Groups count for all languages: level, recording and part of all 4538 lines are the same in the five languages (checked).
+  - Kept in `Documents/Arthuritis/voice-groups.tsv`, next to the own names. A new version of the editor does not touch it.
 - **Select all**, **Export selected**, **Export all results**, as MP3 or WAV. The files are sorted into folders: `Level 03/Selenia/0025 I got it.mp3`.
 - **Since 2027-01-01** every exported sound gets a text file with its words next to it: `0025 I got it.reference.txt`, one line, UTF-8. TTS Audio Suite reads it by itself for [cloning](voice-cloning-setup.md). Checked with 240 exported files, English and French, MP3 and WAV.
 - **One file** (checkbox, since 2027-01-01): all exported lines are joined into one sound, in the order of the list, with 0.3 seconds between them, for example `Selenia 8 lines.wav`. Their words are joined in the same order in one `.reference.txt`. A line that cannot be read is left out of both. Up to 30 minutes. An older file is never replaced, the new one gets a number.
@@ -54,4 +58,4 @@ The names are in `arthuritis/data/voices.tsv` and can be changed there.
 - The normal reader of these headers (`rwReadHeader`) remembers a version number that is used when a level is saved. The voices are read without it.
 - MP3 files are made by Windows itself (Media Foundation), 128 kbit/s.
 
-Code: `Voices.cpp` and `VoiceWindow.cpp` in `arthuritis/app`.
+Code: `Voices.cpp`, `VoiceGroups.cpp` and `VoiceWindow.cpp` in `arthuritis/app`.

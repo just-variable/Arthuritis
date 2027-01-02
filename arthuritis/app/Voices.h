@@ -4,11 +4,13 @@
 
 #include <atomic>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <string>
 #include <thread>
 #include <vector>
 
+struct CKSekens;
 struct KEnvironment;
 
 namespace arthuritis {
@@ -62,6 +64,19 @@ namespace arthuritis {
 		void readTexts(KEnvironment& open);
 		void addLines(KEnvironment& open, const Level& level);
 	};
+
+	// What is said in the dialogues of the open level, line by line, with the time in the recording
+	struct SpokenLine {
+		std::string text;
+		int speaker = -1;
+		float start = 0.0f, length = 0.0f;
+		int version = 0;				// some dialogues have several versions, and the game chooses one
+	};
+	struct Speech {
+		std::vector<SpokenLine> lines;
+		std::vector<VoiceLine> recordings;	// one for each version, from start to end
+	};
+	std::map<const CKSekens*, Speech> readSpeech(KEnvironment& open, int level, int language);
 
 	bool readVoice(const VoiceLine& line, WavDocument& sound);	// the sound of this character only
 	bool saveSound(const WavDocument& sound, const std::filesystem::path& path, bool mp3);

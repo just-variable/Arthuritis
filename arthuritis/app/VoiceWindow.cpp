@@ -36,8 +36,8 @@ void VoiceWindow::window(EditorInterface& ui)
 {
 	if (!show) return;
 	ImGui::SetNextWindowPos({ 60.0f, 110.0f }, ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize({ 980.0f, 560.0f }, ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSizeConstraints({ 620.0f, 280.0f }, { 10000.0f, 10000.0f });
+	ImGui::SetNextWindowSize({ 1100.0f, 560.0f }, ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSizeConstraints({ 800.0f, 280.0f }, { 10000.0f, 10000.0f });
 	ImGui::SetNextWindowBgAlpha(1.0f);
 	if (!ImGui::Begin("Voice lines", &show)) {
 		ImGui::End();
@@ -46,6 +46,7 @@ void VoiceWindow::window(EditorInterface& ui)
 	if (m_started && m_game != ui.kenv.gamePath) m_started = m_read = false;
 	if (!m_started) {
 		m_voices.start(ui.kenv);
+		m_groups.load();
 		m_game = ui.kenv.gamePath;
 		m_started = true;
 		m_playing = m_lastClicked = -1;
@@ -96,12 +97,14 @@ void VoiceWindow::filters(EditorInterface& ui)
 	};
 
 	std::map<int, int> speakers;
+	std::map<int, int> groups;
 	std::set<int> levels, sectors;
 	for (auto& line : m_voices.lines) {
 		levels.insert(line.level);
 		if (m_level != ALL && line.level != m_level) continue;
 		++speakers[line.speaker];
 		sectors.insert(line.sectors.begin(), line.sectors.end());
+		if (m_speaker == ALL || line.speaker == m_speaker) ++groups[m_groups.of(line)];
 	}
 	// The ones who speak most come first
 	std::vector<std::pair<int, std::string>> choices = { { ALL, "All characters" } };
@@ -110,6 +113,10 @@ void VoiceWindow::filters(EditorInterface& ui)
 	std::sort(sorted.begin(), sorted.end());
 	for (auto& [count, speaker] : sorted) choices.push_back({ speaker, fmt::format("{} ({})", Voices::speakerName(speaker, french), -count) });
 	combo("##character", 210.0f, m_speaker, choices);
+
+	choices = { { ALL, "All groups" }, { VoiceGroups::NONE, "No group" } };
+	for (auto& group : m_groups.all()) choices.push_back({ group.id, fmt::format("{} ({})", group.name, groups[group.id]) });
+	combo("##group", 130.0f, m_group, choices);
 
 	choices = { { ALL, "All levels" } };
 	for (int level : levels) choices.push_back({ level, fmt::format("Level {}", level) });
@@ -155,6 +162,7 @@ void VoiceWindow::filter()
 		auto& line = m_voices.lines[i];
 		if (m_level != ALL && line.level != m_level) continue;
 		if (m_speaker != ALL && line.speaker != m_speaker) continue;
+		if (m_group != ALL && m_groups.of(line) != m_group) continue;
 		if (m_sector == 0 && !line.sectors.empty()) continue;
 		if (m_sector > 0 && std::find(line.sectors.begin(), line.sectors.end(), m_sector) == line.sectors.end()) continue;
 		if (!search.empty() && lowerCase(line.text).find(search) == std::string::npos) continue;
@@ -178,19 +186,81 @@ void VoiceWindow::play(int number)
 	else m_message = "Windows has no speakers or headphones to play this.";
 }
 
+bool VoiceWindow::groupButton(const VoiceLine& line)
+{
+	const int now = m_groups.of(line);
+	int chosen = now;
+	bool listChanged = false;
+	if (ImGui::Button("Group", { -1.0f, 0.0f })) {
+		m_naming = false;
+		m_newGroup.clear();
+		ImGui::OpenPopup("groups");
+	}
+	ImGui::SetItemTooltip("Puts this line into a group, such as \"Angry\".");
+	ImGui::SetNextWindowPos({ ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y }, ImGuiCond_Appearing);
+	ImGui::SetNextWindowSizeConstraints({ 190.0f, 0.0f }, { 400.0f, 420.0f });
+	if (!ImGui::BeginPopup("groups")) return false;
+
+	if (ImGui::MenuItem("No group", nullptr, now == VoiceGroups::NONE)) chosen = VoiceGroups::NONE;
+	int unwanted = VoiceGroups::NONE;
+	for (auto& group : m_groups.all()) {
+		ImGui::PushID(group.id);
+		const bool empty = m_groups.isEmpty(group.id);
+		if (empty) {
+			if (ImGui::SmallButton("x")) unwanted = group.id;
+			ImGui::SetItemTooltip("Removes this group. No line is in it.");
+			ImGui::SameLine();
+		}
+		if (ImGui::MenuItem(group.name.c_str(), nullptr, now == group.id)) chosen = group.id;
+		ImGui::PopID();
+	}
+	if (unwanted != VoiceGroups::NONE) {
+		m_groups.removeEmpty(unwanted);
+		listChanged = true;
+	}
+	ImGui::Separator();
+	if (!m_naming) {
+		if (ImGui::Button("+", { -1.0f, 0.0f })) m_naming = true;
+		ImGui::SetItemTooltip("New group");
+	}
+	else {
+		if (m_newGroup.empty() && !ImGui::IsAnyItemActive()) ImGui::SetKeyboardFocusHere();
+		ImGui::SetNextItemWidth(140.0f);
+		bool add = ImGui::InputTextWithHint("##name", "Name of the group", (char*)m_newGroup.c_str(), m_newGroup.capacity() + 1, ImGuiInputTextFlags_CallbackResize | ImGuiInputTextFlags_EnterReturnsTrue, GuiUtils::IGStdStringInputCallback, &m_newGroup);
+		ImGui::SameLine();
+		const bool named = !VoiceGroups::tidy(m_newGroup).empty();
+		ImGui::BeginDisabled(!named);
+		add |= ImGui::Button("Add");
+		ImGui::EndDisabled();
+		if (add && named) {
+			chosen = m_groups.add(m_newGroup);
+			listChanged = true;
+			ImGui::CloseCurrentPopup();
+		}
+	}
+	ImGui::EndPopup();
+
+	if (chosen != now) m_groups.set(line, chosen, m_voices.lines);
+	if ((chosen != now || listChanged) && !m_groups.save()) m_message = "The groups could not be saved in Documents/Arthuritis.";
+	return chosen != now;
+}
+
 void VoiceWindow::table()
 {
 	if (m_playing != -1 && !EditorUI::IsSndPlaying()) m_playing = -1;
-	if (!ImGui::BeginTable("Lines", 7, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable)) return;
+	if (!ImGui::BeginTable("Lines", 9, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable)) return;
 	ImGui::TableSetupScrollFreeze(0, 1);
 	ImGui::TableSetupColumn("##selected", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize, 24.0f);
+	ImGui::TableSetupColumn("##group", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize, 52.0f);
 	ImGui::TableSetupColumn("##play", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoResize, 48.0f);
 	ImGui::TableSetupColumn("Character", ImGuiTableColumnFlags_WidthFixed, 140.0f);
+	ImGui::TableSetupColumn("Group", ImGuiTableColumnFlags_WidthFixed, 100.0f);
 	ImGui::TableSetupColumn("Level", ImGuiTableColumnFlags_WidthFixed, 42.0f);
 	ImGui::TableSetupColumn("Sector", ImGuiTableColumnFlags_WidthFixed, 90.0f);
 	ImGui::TableSetupColumn("Length", ImGuiTableColumnFlags_WidthFixed, 54.0f);
 	ImGui::TableSetupColumn("Text");
 	ImGui::TableHeadersRow();
+	bool regrouped = false;
 	ImGuiListClipper clipper;
 	clipper.Begin((int)m_shown.size());
 	while (clipper.Step())
@@ -209,6 +279,8 @@ void VoiceWindow::table()
 				m_lastClicked = row;
 			}
 			ImGui::TableNextColumn();
+			regrouped |= groupButton(line);
+			ImGui::TableNextColumn();
 			if (m_playing == number) {
 				if (ImGui::Button("Stop", { -1.0f, 0.0f })) {
 					EditorUI::StopSnd();
@@ -219,6 +291,8 @@ void VoiceWindow::table()
 			ImGui::TableNextColumn();
 			ImGui::AlignTextToFramePadding();
 			ImGui::TextUnformatted(Voices::speakerName(line.speaker, names().useFrench).c_str());
+			ImGui::TableNextColumn();
+			ImGui::TextUnformatted(m_groups.name(m_groups.of(line)).c_str());
 			ImGui::TableNextColumn();
 			ImGui::Text("%d", line.level);
 			ImGui::TableNextColumn();
@@ -237,6 +311,7 @@ void VoiceWindow::table()
 			ImGui::PopID();
 		}
 	ImGui::EndTable();
+	if (regrouped && m_group != ALL) filter();
 }
 
 void VoiceWindow::exportLines(EditorInterface& ui, std::vector<VoiceLine> lines)

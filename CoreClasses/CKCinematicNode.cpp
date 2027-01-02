@@ -18,7 +18,10 @@ void CKCinematicBloc::reflectMembers2(MemberListener &r, KEnvironment* kenv) {
 	r.reflect(cnGroupBloc, "cnGroupBloc");
 	r.reflect(cnFlags, "cnFlags");
 	if (kenv->version < KEnvironment::KVERSION_OLYMPIC) {
-		r.reflect(cbSekensIndex, "cbSekensIndex");
+		if (kenv->version == KEnvironment::KVERSION_ARTHUR)
+			r.reflect(cbArSekens, "cbArSekens");
+		else
+			r.reflect(cbSekensIndex, "cbSekensIndex");
 		r.reflect(cbSekensLineIndex, "cbSekensLineIndex");
 	}
 	else {

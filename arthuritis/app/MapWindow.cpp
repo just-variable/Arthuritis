@@ -1,5 +1,6 @@
 #include "MapWindow.h"
 #include "AddThings.h"
+#include "GameGrounds.h"
 #include "Fences.h"
 #include "Terrain.h"
 #include "WalkingMap.h"
@@ -1541,6 +1542,7 @@ void MapWindow::windows(EditorInterface& ui)
 		m_nothing = false;
 		triggers.forget();
 		pointed.clear();
+		restoreFloors(ui.kenv);	// the level file has holes below the hills
 		if (const int walls = repairBarriers(ui))
 			printf("Repaired the invisible wall of %d gates\n", walls);
 		if (const int cameras = repairCameras(ui))

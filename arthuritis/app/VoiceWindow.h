@@ -1,5 +1,6 @@
 #pragma once
 
+#include "VoiceGroups.h"
 #include "Voices.h"
 
 namespace EditorUI { struct EditorInterface; }
@@ -17,9 +18,12 @@ namespace arthuritis {
 
 		Voices m_voices;
 		VoiceExport m_export;
+		VoiceGroups m_groups;
+		std::string m_newGroup;
+		bool m_naming = false;				// the dropdown asks for the name of a new group
 		bool m_started = false, m_read = false;
 		std::string m_game;					// the game folder they were read from
-		int m_level = ALL, m_sector = ALL, m_speaker = ALL;	// sector 0: lines of the whole level
+		int m_level = ALL, m_sector = ALL, m_speaker = ALL, m_group = ALL;	// sector 0: lines of the whole level
 		std::string m_search;
 		bool m_once = false;				// hides lines that were already in the list
 		std::vector<int> m_shown;			// numbers in m_voices.lines
@@ -31,6 +35,7 @@ namespace arthuritis {
 
 		void filters(EditorUI::EditorInterface& ui);
 		void table();
+		bool groupButton(const VoiceLine& line);	// true: it is in another group now
 		void exportButtons(EditorUI::EditorInterface& ui);
 		void exportLines(EditorUI::EditorInterface& ui, std::vector<VoiceLine> lines);
 	};

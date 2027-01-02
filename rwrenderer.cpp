@@ -51,6 +51,7 @@ ProGeometry::ProGeometry(Renderer * gfx, RwGeometry * geo, ProTexDict * proTexDi
 			verts[i].color = geo->colors[i];
 		else
 			verts[i].color = 0xFFFFFFFF;
+		soft |= (verts[i].color >> 24) < 0xF0;
 		if (!geo->texSets.empty() && !geo->texSets[0].empty()) {
 			auto &guv = geo->texSets[0][i];
 			verts[i].u = guv[0];

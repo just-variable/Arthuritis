@@ -1,5 +1,6 @@
 #pragma once
 
+#include <filesystem>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -33,6 +34,7 @@ namespace arthuritis {
 		const std::vector<CKObject*>& favourites() const { return m_favourites; }	// of this level, sorted by name
 		void setFile(const std::string& path);	// default: Documents/Arthuritis/own-names.tsv
 		const std::string& file() const { return m_path; }
+		std::filesystem::path folder();			// where the files of the user are
 		int version() const { return m_version; }	// changes when any name changed
 
 	private:
@@ -53,6 +55,7 @@ namespace arthuritis {
 		void sortFavourites();
 	};
 	Names& names();
+	bool writeUserFile(const std::filesystem::path& path, const std::string& text);	// the old one stays if something goes wrong
 	std::string simpleName(const KEnvironment& kenv, CKObject* object, bool french);	// the same without own names and numbers, also for other levels
 
 	// Removes codes and folders, so that only the words stay: "S03_mec_Porte_01" -> "Porte 01"

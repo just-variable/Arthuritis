@@ -83,6 +83,7 @@ namespace {
 	// Light effects of Arthur are drawn at the end, over everything else
 	struct Glow { RwGeometry* model; Matrix place; ProTexDict* textures; };
 	std::vector<Glow>* g_glows = nullptr;
+	std::vector<Glow>* g_soft = nullptr;	// floors of Arthur fade into each other: drawn after what lies below them
 	const uint32_t GLOWS = 0x208;	// flags of a model. See facts/light-puzzles-how.md
 
 	void DrawSceneNode(CKSceneNode *node, const Matrix &transform, Renderer *gfx, ProGeoCache &geocache, ProTexDict *texdict, CCloneManager *clm, bool showTextures, bool showInvisibles, bool showClones, bool showBackgrounds, std::map<CSGBranch*, int> &nodeCloneIndexMap, bool isXXL2)
@@ -118,7 +119,8 @@ namespace {
 							if (RwGeometry *rwgeo = rwminiclp->atomic.geometry.get())
 								if((rwgeo->flags & RwGeometry::RWGEOFLAG_NATIVE) == 0) {
 									if (g_glows && showTextures && (kgeo->flags & GLOWS) == GLOWS) g_glows->push_back({ rwgeo, globalTransform, texdict });
-									else geocache.getPro(rwgeo, texdict)->draw(showTextures);
+									else if (ProGeometry* pro = geocache.getPro(rwgeo, texdict); g_soft && showTextures && pro->soft) g_soft->push_back({ rwgeo, globalTransform, texdict });
+									else pro->draw(showTextures);
 								}
 					}
 				}
@@ -1053,7 +1055,9 @@ void EditorInterface::iter()
 
 	// Mouse ray selection. Letting go of a dragged object must not select another one
 	const char* shellTool = shell ? shell->mouseTool() : nullptr;
-	if (!shellTool && g_window->getMousePressed(SDL_BUTTON_LEFT) && !(g_window->isMouseLook() && ImGuizmo::IsUsing()) && !carry.active) {
+	const bool resizing = guizmoOperation == 3 && shell && !shellTool && shell->canResize(*this);
+	const bool atHandle = resizing && shell->resizeTool(*this);
+	if (!shellTool && !atHandle && g_window->getMousePressed(SDL_BUTTON_LEFT) && !(g_window->isMouseLook() && ImGuizmo::IsUsing()) && !carry.active) {
 		checkMouseRay();
 		if (nearestRayHit) {
 			nearestRayHit->onSelected();
@@ -1103,7 +1107,7 @@ void EditorInterface::iter()
 	ImGuizmo::BeginFrame();
 	ImGuizmo::SetRect(0.0f, 0.0f, (float)g_window->getWidth(), (float)g_window->getHeight());
 
-	auto* selection = shellTool ? nullptr : nearestRayHit;
+	auto* selection = shellTool || resizing ? nullptr : nearestRayHit;
 	const bool canCarry = crosshairActive && io.MouseDown[0] && selection && selection->hasTransform();
 	if (carry.active && !(canCarry && carry.selection == selection))
 		carry.active = false;
@@ -1925,8 +1929,8 @@ void EditorInterface::render()
 	if (showNodes && kenv.hasClass<CSGSectorRoot>() && kenv.hasClass<CKGeometry>()) {
 		CSGSectorRoot *rootNode = kenv.levelObjects.getObject<CSGSectorRoot>(0);
 		bool isXXL2 = kenv.version >= 2;
-		std::vector<Glow> glows;
-		if (kenv.version == KEnvironment::KVERSION_ARTHUR) g_glows = &glows;
+		std::vector<Glow> glows, soft;
+		if (kenv.version == KEnvironment::KVERSION_ARTHUR) g_glows = &glows, g_soft = &soft;
 		DrawSceneNode(rootNode, camera.sceneMatrix, gfx, progeocache, &protexdict, clm, showTextures, showInvisibleNodes, showClones, showBackgrounds, nodeCloneIndexMap, isXXL2);
 		{
 			for (int str = 0; str < (int)kenv.numSectors; str++) {
@@ -1936,7 +1940,16 @@ void EditorInterface::render()
 				DrawSceneNode(strRoot, camera.sceneMatrix, gfx, progeocache, &str_protexdicts[str], clm, showTextures, showInvisibleNodes, showClones, showBackgrounds, nodeCloneIndexMap, isXXL2);
 			}
 		}
-		g_glows = nullptr;
+		g_glows = g_soft = nullptr;
+		if (!soft.empty()) {
+			gfx->setSoftDrawing(true);
+			for (auto& one : soft) {
+				gfx->setTransformMatrix(one.place);
+				progeocache.getPro(one.model, one.textures)->draw(showTextures);
+			}
+			gfx->setSoftDrawing(false);
+			if (!enableAlphaClip) gfx->disableAlphaClip();
+		}
 		if (!glows.empty()) {
 			gfx->disableAlphaClip();
 			gfx->setGlowDrawing(true);
@@ -2734,7 +2747,11 @@ void EditorInterface::IGMain()
 		}
 		// Do the save!
 		if (doit) {
+			if (shell)
+				shell->beforeSave(*this);
 			kenv.saveLevel(levelNum);
+			if (shell)
+				shell->afterSave(*this);
 			kenv.openedLevel = levelNum;
 			kenv.openedVersion = KEnvironment::LevelVersion::OWN;
 			++levelSaves;
@@ -2776,6 +2793,15 @@ void EditorInterface::IGMain()
 	ImGui::RadioButton("Rotate", &guizmoOperation, 1);
 	ImGui::SameLine();
 	ImGui::RadioButton("Scale", &guizmoOperation, 2);
+	if (shell) {
+		ImGui::SameLine();
+		const bool possible = shell->canResize(*this);
+		ImGui::BeginDisabled(!possible);
+		ImGui::RadioButton("Resize", &guizmoOperation, 3);
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGui::SetTooltip(possible ? "Drag a side or a corner of the flat ground. The opposite side stays where it is." : "Only for flat grounds: select one first.");
+	}
 	ImGui::DragFloat3("Cursor", &cursorPosition.x, 0.1f);
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted("Selected:");

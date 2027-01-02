@@ -1,5 +1,7 @@
 # Cinematics
 
+**Newer and easier to read:** [how cutscenes work](how-cutscenes-work.md) and [cameras](scene-cameras.md). Found there: the field `cbSekensIndex` of every step is a link to a dialogue for Arthur too, not an index.
+
 **Confirmed**
 - Scene layout: `CoreClasses/CKLogic.cpp:706-792`. Arthur adds a second u16 of flags (`arcsUnk1a`) and `arthurOnlyByte`.
 - Block layouts: `CoreClasses/CKCinematicNode.cpp`. The dialogue block points to a dialogue object in Arthur, not an index (lines 181-187).

@@ -1,6 +1,7 @@
 #include "ArthuritisShell.h"
 #include "Light.h"
 #include "AddThings.h"
+#include "GameGrounds.h"
 #include "Fences.h"
 #include "Terrain.h"
 #include "Names.h"
@@ -60,6 +61,7 @@ void arthuritis::Shell::toolbar(EditorInterface& ui, const ToolbarTools& tools)
 	tools.separator();
 
 	tools.groupStart("More");
+	tools.button("Cutscenes", &scenes.show, 20, "Cutscenes, dialogues and cameras of this level.\nSee step by step what happens, look through the cameras and listen to the voices.");
 	tools.button("Voice lines", &voices.show, 23, "Everything the characters say, in all levels.\nListen to it, or save it as MP3 or WAV files.");
 	tools.button("Together", &together.show, 12, "Edit a level with somebody on another PC.");
 	bool openAdvanced = false;
@@ -196,7 +198,10 @@ bool arthuritis::Shell::showDetails(EditorInterface& ui)
 
 void arthuritis::Shell::windows(EditorInterface& ui)
 {
-	if (std::exchange(m_levelLoads, (int)ui.levelLoads) != (int)ui.levelLoads && ui.kenv.levelLoaded && ui.kenv.version == KEnvironment::KVERSION_ARTHUR) giveTargets(ui.kenv);
+	if (std::exchange(m_levelLoads, (int)ui.levelLoads) != (int)ui.levelLoads && ui.kenv.levelLoaded && ui.kenv.version == KEnvironment::KVERSION_ARTHUR) {
+		giveTargets(ui.kenv);
+		blendOldPiles(ui.kenv);
+	}
 	// Enemies need a walking map where the fight was put down
 	if (m_fightMoved && !ui.g_window->getMouseDown(SDL_BUTTON_LEFT)) {
 		m_fightMoved = false;
@@ -214,11 +219,12 @@ void arthuritis::Shell::windows(EditorInterface& ui)
 					if (const Vector3 floor(spot.position.x, height, spot.position.z); !hasWalkingMap(ui.kenv, floor)) makeWalkingMap(ui, floor);
 		}
 	}
-	map.logicNeeded = find.show || adding.show || map.triggers.show;
+	map.logicNeeded = find.show || adding.show || scenes.show || map.triggers.show;
 	map.windows(ui);
 	find.window(ui, map);
 	adding.window(ui, map);
 	voices.window(ui);
+	scenes.window(ui, map);
 	matter.window(ui, map);
 	map.removing.window(ui, map);	// the last one
 	together.window(ui, map);
@@ -251,9 +257,27 @@ const char* arthuritis::Shell::mouseTool()
 	if (!matter.active()) return nullptr;
 	switch (matter.mode) {
 	case MatterTool::DROP: return "TERRAIN   Hold the left button: drop matter   Mouse wheel: size of the ball   Escape: stop";
+	case MatterTool::SLIDE: return "TERRAIN   Hold the left button: paint where heroes slide down   Mouse wheel: size   Escape: stop";
+	case MatterTool::WALK: return "TERRAIN   Hold the left button: paint where heroes can walk again   Mouse wheel: size   Escape: stop";
+	case MatterTool::TEXTURE: return "TERRAIN   Hold the left button: paint the texture, or click a side of a ground   Mouse wheel: size   Escape: stop";
 	case MatterTool::ERASE: return "TERRAIN   Hold the left button: take matter away   Mouse wheel: size of the ball   Escape: stop";
 	}
 	return "TERRAIN   Hold the left button: smooth   Mouse wheel: size of the ball   Escape: stop";
+}
+
+bool arthuritis::Shell::canResize(EditorInterface& ui) { return isFlatGround(ui.kenv, map.selected()); }
+bool arthuritis::Shell::resizeTool(EditorInterface& ui) { return resizeGround(ui, map.selected()); }
+
+void arthuritis::Shell::beforeSave(EditorInterface& ui)
+{
+	arthuritis::refreshGrounds(ui.kenv);
+	arthuritis::orderGrounds(ui.kenv);	// first without the copies, so that it stays like this afterwards
+	if (arthuritis::cutFloors(ui.kenv)) arthuritis::orderGrounds(ui.kenv);
+}
+
+void arthuritis::Shell::afterSave(EditorInterface& ui)
+{
+	arthuritis::restoreFloors(ui.kenv);
 }
 
 void arthuritis::Shell::draw3D(EditorInterface& ui)

@@ -1,5 +1,7 @@
 # Cameras
 
+**Newer:** [where they stand and who uses them](scene-cameras.md).
+
 **Confirmed**
 - Arthur uses the XXL2 camera layout, plus a fog data reference and four unnamed fields (`CoreClasses/CKCamera.cpp:27-51`).
 - The Cameras window lists cameras, edits them, and can view from or set them to the current view (`EditorUI/IGCameraEditor.cpp`).

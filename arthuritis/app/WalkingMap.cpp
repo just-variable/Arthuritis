@@ -243,7 +243,7 @@ std::vector<arthuritis::BlockedSquare> arthuritis::blockedByTerrain(EditorInterf
 	if (grounds.empty() || !hasMaps(ui.kenv)) return blocked;
 	float bottom = std::numeric_limits<float>::infinity();
 	for (CGround* ground : grounds)
-		if (!ground->triangles.empty()) bottom = std::min(bottom, ground->finiteWalls.empty() ? ground->aabb.lowCorner.y : ground->aabb.highCorner.y + ground->param3);
+		if (!ground->triangles.empty()) bottom = std::min(bottom, ground->param3 < 0.0f ? ground->aabb.highCorner.y + ground->param3 : ground->aabb.lowCorner.y);
 	// The floor the map was made for, without things that were added: some of them are high and have a top of their own
 	std::vector<CGround*> floors;
 	const auto things = groundsOfAdded(ui.kenv);

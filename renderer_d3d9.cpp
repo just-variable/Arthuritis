@@ -375,6 +375,12 @@ struct RendererD3D9 : public Renderer {
 		ddev->SetRenderState(D3DRS_DESTBLEND, on ? D3DBLEND_ONE : D3DBLEND_ZERO);
 		ddev->SetRenderState(D3DRS_ZWRITEENABLE, on ? FALSE : TRUE);
 	}
+	void setSoftDrawing(bool on) override {
+		ddev->SetRenderState(D3DRS_SRCBLEND, on ? D3DBLEND_SRCALPHA : D3DBLEND_BLENDFACTOR);
+		ddev->SetRenderState(D3DRS_DESTBLEND, on ? D3DBLEND_INVSRCALPHA : D3DBLEND_ZERO);
+		ddev->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
+		ddev->SetRenderState(D3DRS_ALPHAREF, on ? 4 : 240);
+	}
 	void setBlendColor(uint32_t color) override {
 		ddev->SetRenderState(D3DRS_BLENDFACTOR, BGRA_TO_RGBA(color));
 	}

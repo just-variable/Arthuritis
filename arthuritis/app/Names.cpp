@@ -115,29 +115,37 @@ namespace {
 		return std::filesystem::u8path(namesFile).parent_path() / "favourites.tsv";
 	}
 
-	void writeFile(const std::filesystem::path& path, const std::string& text)
-	{
-		std::error_code error;
-		std::filesystem::create_directories(path.parent_path(), error);
-		// First complete in a second file, so that nothing is lost if something goes wrong
-		auto temporary = path;
-		temporary += ".new";
-		{
-			std::ofstream out(temporary, std::ios::binary);
-			out << text;
-			out.flush();
-			if (!out)
-				return;
-		}
-		std::filesystem::rename(temporary, path, error);
-	}
-
 	std::string withoutTabs(std::string s)
 	{
 		for (char& c : s)
 			if (c == '\t' || c == '\n' || c == '\r') c = ' ';
 		return s;
 	}
+}
+
+bool arthuritis::writeUserFile(const std::filesystem::path& path, const std::string& text)
+{
+	std::error_code error;
+	std::filesystem::create_directories(path.parent_path(), error);
+	// First complete in a second file, so that nothing is lost if something goes wrong
+	auto temporary = path;
+	temporary += ".new";
+	{
+		std::ofstream out(temporary, std::ios::binary);
+		out << text;
+		out.flush();
+		if (!out)
+			return false;
+	}
+	std::filesystem::rename(temporary, path, error);
+	return !error;
+}
+
+std::filesystem::path Names::folder()
+{
+	if (m_path.empty())
+		m_path = documentsFile();
+	return std::filesystem::u8path(m_path).parent_path();
 }
 
 int arthuritis::sectorOfName(const std::string& name)
@@ -293,7 +301,7 @@ void Names::save()
 	std::string text = "# Own names from Arthuritis: level, type, original name, number among equals, own name\n";
 	for (auto& [key, name] : std::map<std::string, std::string>(m_own.begin(), m_own.end()))
 		text += key + '\t' + name + '\n';
-	writeFile(std::filesystem::u8path(m_path), text);
+	writeUserFile(std::filesystem::u8path(m_path), text);
 }
 
 void Names::saveFavourites()
@@ -301,7 +309,7 @@ void Names::saveFavourites()
 	std::string text = "# Favourites from Arthuritis: level, type, original name, number among equals\n";
 	for (auto& key : m_favouriteKeys)
 		text += key + '\n';
-	writeFile(favouritesFile(m_path), text);
+	writeUserFile(favouritesFile(m_path), text);
 }
 
 bool Names::isFavourite(const CKObject* object) const

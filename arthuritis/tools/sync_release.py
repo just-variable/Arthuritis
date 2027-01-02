@@ -3,17 +3,26 @@
     python sync_release.py host      on the PC that builds the editor
     python sync_release.py client    on the PC that receives the files
 
-The host's network address comes from --address, or from a file named
-sync_address.txt next to this script (not in git, as it differs per setup).
+Works over a cable and over Wi-Fi: the client looks for the host in the local
+network by itself. Both PCs need the same sync_address.txt next to this script
+(not in git). It holds a secret key, which the host adds at its first start, and
+optionally addresses of the host, one per line, that are preferred (the cable).
 
-Changes only go from host to client. Needs nothing but Python 3.8 or newer.
+Changes only go from host to client. The client accepts files only from a host
+with the same key. Nothing is encrypted. Needs only Python 3.8 or newer.
 """
 import argparse
 import hashlib
+import hmac
+import http.client
+import ipaddress
 import json
 import os
+import secrets
 import shutil
+import socket
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -23,12 +32,14 @@ from pathlib import Path
 
 PORT = 8765
 CHECK_EVERY = 2  # seconds
+SEARCH_TIME = 1.5
 
 # Settings that belong to one PC (window positions, project paths): never copied.
 NOT_SYNCED = {"arthuritis-windows.ini", "projectpaths.txt"}
 
 STATE_FILE = ".sync-state.json"  # client: which files came from the host
 TEMP_SUFFIX = ".sync-part"
+ANY = "0.0.0.0"  # host: listen on every network of this PC
 
 HERE = Path(__file__).resolve().parent
 ADDRESS_FILE = HERE / "sync_address.txt"
@@ -36,6 +47,35 @@ ADDRESS_FILE = HERE / "sync_address.txt"
 
 def log(text):
     print(time.strftime("%H:%M:%S"), text, flush=True)
+
+
+def read_settings():
+    """(addresses, key) from sync_address.txt. The key is None if there is none."""
+    addresses, key = [], None
+    if ADDRESS_FILE.exists():
+        for line in ADDRESS_FILE.read_text("utf-8-sig").splitlines():
+            words = line.split()
+            if len(words) == 2 and words[0] == "key":
+                key = words[1].encode()
+            elif len(words) == 1:
+                addresses.append(words[0])
+    return addresses, key
+
+
+def create_key():
+    old = ADDRESS_FILE.read_text("utf-8-sig").rstrip() if ADDRESS_FILE.exists() else ""
+    key = secrets.token_hex(16)
+    ADDRESS_FILE.write_text((old + "\n" if old else "") + "key " + key + "\n", "utf-8")
+    log("Made a new key. Copy %s to the other PC, next to the script." % ADDRESS_FILE)
+    return key.encode()
+
+
+def sign(key, purpose, data):
+    return hmac.new(key, purpose + b":" + data, hashlib.sha256).hexdigest()
+
+
+def signed_by(key, purpose, data, signature):
+    return hmac.compare_digest(sign(key, purpose, data).encode(), signature.encode())
 
 
 def hash_file(path, cache):
@@ -76,12 +116,35 @@ def list_files(folder, cache):
     return files
 
 
-def run_host(folder, address, port):
+def answer_searches(address, port, key):
+    """Tells clients that look for the host in the network where it is."""
+    wrong = set()
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.bind((address, port))
+        while True:
+            try:
+                data, sender = sock.recvfrom(1024)
+                words = data.decode("ascii").split(" ")
+                if len(words) != 3 or words[0] != "arthuritis-sync":
+                    continue
+                if signed_by(key, b"search", words[1].encode(), words[2]):
+                    sock.sendto(sign(key, b"found", words[1].encode()).encode(), sender)
+                elif sender[0] not in wrong:
+                    wrong.add(sender[0])
+                    log("%s has another key. Copy sync_address.txt to it again." % sender[0])
+            except (OSError, ValueError):
+                pass  # Windows reports clients that went away here
+
+
+def run_host(folder, address, port, key):
     cache = {}
     seen = set()
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
+            if not signed_by(key, b"ask", self.path.encode(), self.headers.get("X-Sync", "")):
+                self.send_error(403)
+                return
             if self.client_address[0] not in seen:
                 seen.add(self.client_address[0])
                 log("Connected: " + self.client_address[0])
@@ -91,9 +154,11 @@ def run_host(folder, address, port):
                 self.send_error(503, "Release folder not readable")
                 log("Cannot read the folder: %s" % error)
                 return
-            if self.path == "/list":
+            if self.path.startswith("/list/"):
                 data = json.dumps(files).encode()
                 self.send_response(200)
+                # Signed with the client's random number, so an old list is no use.
+                self.send_header("X-Sync", sign(key, b"list", self.path.encode() + data))
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
@@ -122,6 +187,9 @@ def run_host(folder, address, port):
         allow_reuse_address = False  # otherwise Windows lets two hosts share the port
         daemon_threads = True
 
+        def verify_request(self, request, client_address):
+            return ipaddress.ip_address(client_address[0]).is_private  # never the internet
+
         def handle_error(self, request, client_address):
             log("Connection to %s was interrupted." % client_address[0])
 
@@ -135,10 +203,11 @@ def run_host(folder, address, port):
         except OSError as error:
             if not warned:
                 log("Cannot use %s:%s yet (%s)." % (address, port, error))
-                log("Is the cable plugged in, or is the host already running? Trying again...")
+                log("Is the host already running? Trying again...")
                 warned = True
             time.sleep(5)
-    log("Host ready on %s:%s" % (address, port))
+    threading.Thread(target=answer_searches, args=(address, port, key), daemon=True).start()
+    log("Host ready, over cable and Wi-Fi." if address == ANY else "Host ready on %s" % address)
     log("Sharing %s" % folder)
     server.serve_forever()
 
@@ -152,11 +221,57 @@ def safe_path(folder, name):
     return path
 
 
-def download(opener, base, name, wanted, path):
+def find_host(addresses, port, key):
+    """Asks the known addresses and every network of this PC. None if no answer."""
+    number = secrets.token_hex(16)
+    question = ("arthuritis-sync %s %s" % (number, sign(key, b"search", number.encode()))).encode()
+    try:
+        own = socket.gethostbyname_ex(socket.gethostname())[2]
+    except OSError:
+        own = []
+    # One socket per network: Windows sends a broadcast into only one of them.
+    socks, found = [], []
+    try:
+        for source, targets in [("", addresses)] + [(ip, ["255.255.255.255"]) for ip in own]:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            socks.append(sock)
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            sock.setblocking(False)
+            try:
+                sock.bind((source, 0))
+            except OSError:
+                continue  # that network is off
+            for target in targets:
+                try:
+                    sock.sendto(question, (target, port))
+                except OSError:
+                    pass
+        end = time.monotonic() + SEARCH_TIME
+        while time.monotonic() < end and not (addresses and addresses[0] in found):
+            for sock in socks:
+                try:
+                    data, sender = sock.recvfrom(1024)
+                    if signed_by(key, b"found", number.encode(), data.decode("ascii")):
+                        found.append(sender[0])
+                except (OSError, ValueError):
+                    pass  # nothing there yet
+            time.sleep(0.05)
+    finally:
+        for sock in socks:
+            sock.close()
+    return next((a for a in addresses if a in found), found[0] if found else None)
+
+
+def ask(opener, base, path, key):
+    request = urllib.request.Request(base + path, headers={"X-Sync": sign(key, b"ask", path.encode())})
+    return opener.open(request, timeout=15)
+
+
+def download(opener, base, key, name, wanted, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_name(path.name + TEMP_SUFFIX)
     try:
-        with opener.open(base + "/file/" + urllib.parse.quote(name), timeout=15) as reply:
+        with ask(opener, base, "/file/" + urllib.parse.quote(name), key) as reply:
             with open(part, "wb") as f:
                 shutil.copyfileobj(reply, f, 1 << 20)
         if hash_file(part, {}) != wanted:
@@ -168,10 +283,14 @@ def download(opener, base, name, wanted, path):
             part.unlink()
 
 
-def sync_once(opener, base, folder, cache, blocked):
+def sync_once(opener, base, key, folder, cache, blocked):
     """Brings the folder up to date once. Returns the number of changes."""
-    with opener.open(base + "/list", timeout=15) as reply:
-        files = json.load(reply)
+    question = "/list/" + secrets.token_hex(16)
+    with ask(opener, base, question, key) as reply:
+        data = reply.read()
+        if not signed_by(key, b"list", question.encode() + data, reply.headers.get("X-Sync", "")):
+            raise ValueError("the answer does not have our key")
+    files = json.loads(data)
     state_path = folder / STATE_FILE
     try:
         synced = set(json.loads(state_path.read_text("utf-8")))
@@ -193,7 +312,7 @@ def sync_once(opener, base, folder, cache, blocked):
             if not path.exists() or hash_file(path, cache) != wanted:
                 if path.exists():
                     open(path, "r+b").close()  # fails here if the file is in use
-                if not download(opener, base, name, wanted, path):
+                if not download(opener, base, key, name, wanted, path):
                     continue
                 changes += 1
                 log("Updated " + name)
@@ -220,27 +339,46 @@ def sync_once(opener, base, folder, cache, blocked):
     return changes
 
 
-def run_client(folder, address, port):
+def run_client(folder, addresses, port, key):
     folder.mkdir(parents=True, exist_ok=True)
-    base = "http://%s:%s" % (address, port)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     cache, blocked = {}, set()
-    connected = None
+    host = None
+    connected = False
+    problem = None  # the last one shown, so it is not repeated
     log("Receiving into %s" % folder)
     while True:
         try:
-            changes = sync_once(opener, base, folder, cache, blocked)
+            if not host:
+                host = find_host(addresses, port, key)
+                if not host:
+                    # Maybe only the search is blocked: try the known addresses in turn.
+                    for address in addresses:
+                        try:
+                            socket.create_connection((address, port), timeout=2).close()
+                            host = address
+                            break
+                        except OSError:
+                            pass
+                if not host:
+                    raise OSError("host not found. Is it running, and in the same network?")
+            changes = sync_once(opener, "http://%s:%s" % (host, port), key, folder, cache, blocked)
             if not connected:
-                log("Connected to host.")
+                log("Connected to host %s." % host)
             if (changes or not connected) and not blocked:
                 log("Up to date. Waiting for changes...")
-            connected = True
-        except urllib.error.HTTPError:
-            pass  # the host is busy with that file or folder; try again
-        except (OSError, ValueError) as error:
-            if connected is not False:
-                log("No sync with host %s (%s). Trying again..." % (base, error))
-            connected = False
+            problem, connected = None, True
+        except (OSError, ValueError, http.client.HTTPException) as error:
+            if isinstance(error, urllib.error.HTTPError) and error.code != 403:
+                pass  # the host is busy with that file or folder; try again
+            else:
+                text = str(error)
+                if isinstance(error, urllib.error.HTTPError):
+                    text = "the host has another key. Copy its sync_address.txt to this PC"
+                if text != problem:
+                    log("No sync (%s). Trying again..." % text)
+                problem = text
+                host, connected = None, False  # search again: it may be on the other network now
         time.sleep(CHECK_EVERY)
 
 
@@ -254,17 +392,18 @@ def main():
     parser.add_argument("mode", choices=["host", "client"])
     parser.add_argument("--folder", type=Path, default=default_folder,
                         help="folder to share or to receive into (default: %(default)s)")
-    parser.add_argument("--address", help="address of the host, in both modes (default: read from sync_address.txt)")
+    parser.add_argument("--address", help="host: use only this address of this PC; client: try this address first")
     parser.add_argument("--port", type=int, default=PORT)
     args = parser.parse_args()
-    address = args.address
-    if not address:
-        if not ADDRESS_FILE.exists():
-            raise FileNotFoundError("Give --address, or put the host's address in %s" % ADDRESS_FILE)
-        address = ADDRESS_FILE.read_text("utf-8-sig").strip()
+    folder = args.folder.resolve()
+    addresses, key = read_settings()
     os.system("title Release sync - " + args.mode)
-    run = run_host if args.mode == "host" else run_client
-    run(args.folder.resolve(), address, args.port)
+    if args.mode == "host":
+        run_host(folder, args.address or ANY, args.port, key or create_key())
+    else:
+        if not key:
+            raise ValueError("No key. Start the host once, then copy its sync_address.txt to %s" % HERE)
+        run_client(folder, ([args.address] if args.address else []) + addresses, args.port, key)
 
 
 if __name__ == "__main__":

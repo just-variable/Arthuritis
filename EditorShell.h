@@ -68,6 +68,12 @@ namespace EditorUI {
 		virtual bool showDetails(EditorInterface& ui) { return false; }
 		// A tool of the shell works with the mouse in the 3D view: clicks select nothing. Returns the help for the bottom line, or null
 		virtual const char* mouseTool() { return nullptr; }
+		// Handles to change the size of the selected thing. resizeTool is called every frame meanwhile, and returns true if the mouse is at a handle
+		virtual bool canResize(EditorInterface& ui) { return false; }
+		virtual bool resizeTool(EditorInterface& ui) { return false; }
+		// Last changes before the level is written
+		virtual void beforeSave(EditorInterface& ui) {}
+		virtual void afterSave(EditorInterface& ui) {}
 		// Lines of its own in the 3D view
 		virtual void draw3D(EditorInterface& ui) {}
 		// An object is carried: the shell can correct its place, for example put it on the floor

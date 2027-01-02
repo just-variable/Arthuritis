@@ -4,9 +4,9 @@
 
 It is based on XXL Editor and made for the PC disc version of the game. From phase 2 on it gets its own program, called **Arthuritis**.
 
-**Last updated:** 2027-01-01
+**Last updated:** 2027-01-02
 **We are here:** Phase 2 is done except for its big test (2.13), which waits. Now phase 4, with a test level. Phase 3 is on hold
-**Next step:** open and save the test level in the new version, then see if the game still stops when the level is closed. After that, try the tunnel to a second test floor in the game (4.14). Also still to be tried: the ground, the test hill and hills of matter (4.17), fences (4.16), flying seides (4.13), moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
+**Next step:** open and save the test level in the new version, then see if the game still stops when the level is closed. In the editor: look at the new cutscene window and decide what should be editable first (4.18). Also still to be tried in the game: the tunnel to a second test floor (4.14), fences (4.16), flying seides (4.13), moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
 
 ## How to use this document
 
@@ -407,8 +407,26 @@ Everything is tried in a **test level**: a copy of level 3 as a new level 11, in
 - ✅ A flat ground of any size, also high up, and a test hill with four slopes: [how](facts/terrain.md).
 - ⬜ Try both in the game: on which sides of the hill can heroes walk?
 - ✅ Balls of matter: drop, erase, smooth, undo. Sides that are too steep slide down.
-- ⬜ Try a hill of matter in the game.
-- ⬜ Choose textures and kinds of ground. Caves and overhangs last.
+- ✅ Heroes walked through hills: the game takes the [first ground of its list](facts/which-ground-the-game-picks.md). The editor sorts them when saving.
+- ✅ They still got into steep sides: now the floor below a hill has an exact [hole](facts/how-heroes-walk-up.md). Walking and climbing confirmed in the game, sinking in at the foot repaired afterwards (test missing).
+- ✅ [Slide brush](facts/sliding-grounds.md): paint where heroes slide down. Works in the game.
+- ✅ Sand physics can be switched off: towers and holes with vertical sides.
+- ✅ Resize tool for flat grounds, also for the height. New ground is in the Terrain window now.
+- ✅ Smooth makes real slopes out of vertical sides, and Erase has soft edges: [how](facts/terrain.md). The test in the game is missing.
+- ✅ Smooth and Erase turn a flat ground into a hill, and Undo turns it back. The test in the game is missing.
+- ✅ Erasing a hill to the end crashed the editor.
+- ⬜ Try a hill of matter in the game again.
+- ✅ [Texture brush](facts/textures-in-models.md) with a choice of pictures. The test in the game is missing.
+- ✅ Textures blend into each other and into the floor, [like in the original levels](facts/textures-in-models.md). The first try in the game showed hard borders, because the layers were [not marked as see-through](facts/see-through-models.md). Repaired, and confirmed in the game by the user.
+- ⬜ Textures of other levels, kinds of ground. Caves and overhangs last.
+
+**4.18 Cutscenes, voice lines and cameras 🔶**
+- Asked for by the user.
+- ✅ Research: [cutscenes](facts/how-cutscenes-work.md), [cameras](facts/scene-cameras.md), [what starts voice lines](facts/how-dialogues-start.md).
+- ✅ A [window](facts/cutscene-window.md) shows each cutscene as a list of steps. Look through its cameras, listen to its lines, or play it.
+- ⬜ Change them: move a camera to your view, cut or glide, which line ends a shot.
+- ⬜ A new, simple conversation that a plate starts.
+- ⬜ Own voices.
 
 ## Phase 5: First public version ⬜
 
@@ -448,6 +466,12 @@ An easy way to share and install mods, a complete guide and a stable release. Mo
 
 ## Changes
 
+- **2027-01-02:** repaired: painted textures had hard borders in the game (4.17). Found by the user, who confirmed that they blend now.
+- **2027-01-02:** painted textures blend (4.17), and there is a window for [cutscenes, voice lines and cameras](facts/cutscene-window.md) (4.18). Both asked for by the user.
+- **2027-01-02:** researched, nothing built yet: [how cutscenes work](facts/how-cutscenes-work.md), [cameras](facts/scene-cameras.md) and [what starts voice lines](facts/how-dialogues-start.md). Asked for by the user.
+- **2027-01-02:** Smooth makes real slopes, Erase has soft edges, the height of a flat ground can be changed with the mouse, and Smooth or Erase turn a flat ground into a hill, and there is a texture brush (4.17). Sliding works in the game.
+- **2027-01-01:** voice lines can be put into groups and filtered by them: [voice lines](facts/voice-lines.md). Asked for by the user.
+- **2027-01-01:** repaired: heroes walked into hills (two reasons), and erasing a whole hill crashed the editor (4.17). New: slide brush, building without sand physics, resizing flat grounds.
 - **2027-01-01:** hills can be made with [balls of matter](facts/terrain.md) (4.17). The test in the game is missing.
 - **2027-01-01:** terrain started (4.17), asked for by the user: a flat ground and a test hill can be added. The test in the game is missing.
 - **2027-01-01:** the editor stopped after a click on scenery, because the lines in the level had an old list. Fixed: [what happened](facts/editor-crash-when-clicking-scenery.md). Reported by the user.

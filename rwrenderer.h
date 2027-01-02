@@ -33,6 +33,7 @@ struct ProGeometry {
 	std::unique_ptr<RIndexBuffer> ibuf;
 	size_t numTris;
 	std::string textureName;
+	bool soft = false;	// some corners are see-through
 
 	texture_t ptdTexId = nullptr;
 	uint32_t ptdVersion = 0;

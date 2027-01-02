@@ -1,6 +1,5 @@
 #include "AddWindow.h"
 #include "Fences.h"
-#include "Terrain.h"
 #include "NewSector.h"
 #include "Together.h"
 #include "AddThings.h"
@@ -165,25 +164,6 @@ CNode* AddWindow::addFence(EditorInterface& ui, MapWindow& map, const FenceKind&
 	return fence;
 }
 
-CNode* AddWindow::addTerrain(EditorInterface& ui, MapWindow& map, TerrainKind kind)
-{
-	const Vector3 place = placeInFront(ui);
-	m_message = whyNoTerrain(ui.kenv, place);
-	if (!m_message.empty()) return nullptr;
-	CNode* node = arthuritis::addTerrain(ui, kind, place);
-	if (!node) {
-		m_message = "This could not be added.";
-		return nullptr;
-	}
-	map.logic.changed();
-	map.updateLogic(ui);
-	map.selectAny(ui, node);
-	ui.selNode = node;
-	ui.selectEverywhere(node);
-	m_message = "Added: " + nameOfAdded(ui.kenv, node) + (kind == TerrainKind::GROUND ? ". Its size is in the Details window." : ". Its steeper sides are darker.");
-	return node;
-}
-
 CKBeaconKluster* AddWindow::addMarker(EditorInterface& ui, const MarkerKind& kind)
 {
 	const Vector3 where = placeInFront(ui) + Vector3(0.0f, markerAboveFloor(kind.id), 0.0f);
@@ -252,12 +232,6 @@ void AddWindow::makeRows(EditorInterface& ui)
 				row.here = hook;
 				m_rows.push_back(row);
 			}
-	}
-	for (TerrainKind kind : { TerrainKind::GROUND, TerrainKind::TEST_HILL }) {
-		const bool hill = kind == TerrainKind::TEST_HILL;
-		Row row{ "Ground", hill ? "terrain hill" : "terrain ground", hill ? "Test hill (4 slopes)" : "Ground (flat)", hill ? "Colline d'essai (4 pentes)" : "Sol (plat)" };
-		row.terrain = (int)kind;
-		m_rows.push_back(row);
 	}
 	for (int i = 0; i < (int)fenceKinds().size(); ++i) {
 		auto& kind = fenceKinds()[i];
@@ -370,7 +344,7 @@ void AddWindow::window(EditorInterface& ui, MapWindow& map)
 				if (!canAdd(*row) && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip("%s", row->whyNot.empty() ? "This can only be added in a level that already has one." : row->whyNot.c_str());
 				else if (row->marker != -1 && !m_markers[row->marker].name.empty()) ImGui::SetItemTooltip("%s", m_markers[row->marker].name.c_str());
 				ImGui::TableNextColumn();
-				ImGui::TextDisabled("%s", row->zone != -1 || row->terrain != -1 ? "" : row->marker != -1 || row->levels.empty() ? "this one" : levelRanges(row->levels).c_str());
+				ImGui::TextDisabled("%s", row->zone != -1 ? "" : row->marker != -1 || row->levels.empty() ? "this one" : levelRanges(row->levels).c_str());
 				ImGui::PopID();
 			}
 			ImGui::TreePop();
@@ -383,7 +357,6 @@ void AddWindow::window(EditorInterface& ui, MapWindow& map)
 		const Row row = *chosen;	// the list can change while adding
 		if (row.marker != -1) addMarker(ui, m_markers[row.marker]);
 		else if (row.zone != -1) addZone(ui, map, row.zone == 1);
-		else if (row.terrain != -1) addTerrain(ui, map, (TerrainKind)row.terrain);
 		else if (row.fence != -1) addFence(ui, map, fenceKinds()[row.fence]);
 		else if (row.fight) addFight(ui, map, row.gate, row.brute);
 		else addRow(ui, map, row);

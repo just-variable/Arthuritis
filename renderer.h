@@ -58,6 +58,7 @@ struct Renderer {
 	virtual void enableScissor() = 0;
 	virtual void disableScissor() = 0;
 	virtual void setScissorRect(int x, int y, int w, int h) = 0;
+	virtual void setSoftDrawing(bool on) {}	// see-through where the model says so
 	virtual void setBlendColor(uint32_t color) = 0;
 	// Light is added to what is behind, without hiding it
 	virtual void setGlowDrawing(bool on) {}

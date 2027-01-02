@@ -219,15 +219,84 @@ void Voices::setLanguage(KEnvironment& open, int language)
 	for (int i = 0; i < m_next; ++i) addLines(open, m_levels[i]);
 }
 
-void Voices::readTexts(KEnvironment& open)
+static std::vector<std::string> textsOf(KEnvironment& open, int language)
 {
+	std::vector<std::string> list;
 	IOFile file;
-	if (_wfopen_s(&file.file, (fs::u8path(open.gamePath) / fmt::format("{:02}GLOC.KWN", m_language)).c_str(), L"rb") || !file.file) return;
+	if (_wfopen_s(&file.file, (fs::u8path(open.gamePath) / fmt::format("{:02}GLOC.KWN", language)).c_str(), L"rb") || !file.file) return list;
 	KLocalPack pack;
 	pack.addFactory<Loc_CLocManager>();
 	pack.deserialize(&open, &file);
 	if (auto* texts = pack.get<Loc_CLocManager>())
-		for (auto& text : texts->stdStrings) m_texts.push_back(plainText(text));
+		for (auto& text : texts->stdStrings) list.push_back(plainText(text));
+	return list;
+}
+
+void Voices::readTexts(KEnvironment& open) { m_texts = textsOf(open, m_language); }
+
+std::map<const CKSekens*, Speech> arthuritis::readSpeech(KEnvironment& open, int level, int language)
+{
+	std::map<const CKSekens*, Speech> result;
+	auto* service = open.levelObjects.getFirst<CKSrvSekensor>();
+	auto* manager = open.getGlobal<CLocManager>();
+	if (!service || !manager) return result;
+	const auto texts = textsOf(open, language);
+
+	// The texts are there without the sounds too
+	KLocalPack pack;
+	Loc_CKSrvSekensor* times = nullptr;
+	IOFile file, speechFile;
+	RwStream speech;
+	size_t sounds = 0;
+	fs::path speechPath;
+	std::error_code ec;
+	for (const std::string* folder : { &open.gamePath, &open.outGamePath }) {
+		const fs::path place = open.levelFile(*folder, level).parent_path();
+		if (folder->empty() || !fs::is_directory(place / "SPEECH", ec)) continue;
+		speechPath = place / "SPEECH" / fmt::format("{}_WIN0.RWS", language);
+		if (!openSpeech(speechPath, speechFile, speech, sounds)) break;
+		if (_wfopen_s(&file.file, (place / fmt::format("{:02}LLOC{:02}.KWN", language, level)).c_str(), L"rb") || !file.file) break;
+		pack.addFactory<Loc_CKSrvSekensor>();
+		pack.deserialize(&open, &file);
+		times = pack.get<Loc_CKSrvSekensor>();
+		break;
+	}
+
+	for (size_t d = 0; d < service->sekens.size(); ++d) {
+		const CKSekens* dialogue = service->sekens[d].get();
+		if (!dialogue) continue;
+		Speech& own = result[dialogue];
+		const auto* time = times && d < times->locSekens.size() && times->locSekens[d].locLines.size() == dialogue->sekLines.size() ? &times->locSekens[d] : nullptr;
+		for (size_t i = 0; i < dialogue->sekLines.size(); ++i) {
+			auto& line = own.lines.emplace_back();
+			if (const int text = (int)dialogue->sekLines[i].mUnk0; text >= 0) {
+				if (text < (int)texts.size()) line.text = texts[text];
+				if (text < (int)manager->lmArStdStrInfo.size()) line.speaker = (int)manager->lmArStdStrInfo[text];
+			}
+			line.length = time ? time->locLines[i].duration : 2.0f;	// a guess
+			line.version = time ? time->locLines[i].someByte : 0;
+		}
+		const int versions = time ? std::max<int>(time->numVoiceLines, 1) : 1;
+		for (int version = 0; version < versions; ++version) {
+			VoiceLine recording;
+			recording.level = level;
+			recording.recording = time ? (int)time->arSekensIndex + version : -1;
+			const bool known = time && time->numVoiceLines && recording.recording < (int)speech.info.segments.size();
+			if (known) recording.file = speechPath, recording.length = lengthOf(speech.info, recording.recording);
+			float sum = 0.0f;
+			for (size_t i = 0; i < own.lines.size(); ++i) if (own.lines[i].version == version) sum += own.lines[i].length + dialogue->sekLines[i].mUnk1;
+			const bool pauses = !known || std::abs(sum - recording.length) < 0.15f;	// they are part of nearly all recordings
+			float at = 0.0f;
+			for (size_t i = 0; i < own.lines.size(); ++i) {
+				if (own.lines[i].version != version) continue;
+				own.lines[i].start = at;
+				at += own.lines[i].length + (pauses ? dialogue->sekLines[i].mUnk1 : 0.0f);
+			}
+			if (!known) recording.length = at;
+			own.recordings.push_back(std::move(recording));
+		}
+	}
+	return result;
 }
 
 void Voices::addLines(KEnvironment& open, const Level& level)
