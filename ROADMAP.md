@@ -6,7 +6,7 @@ It is based on XXL Editor and made for the PC disc version of the game. From pha
 
 **Last updated:** 2027-01-02
 **We are here:** Phase 2 is done except for its big test (2.13), which waits. Now phase 4, with a test level. Phase 3 is on hold
-**Next step:** open and save the test level in the new version, then see if the game still stops when the level is closed. In the editor: look at the new cutscene window and decide what should be editable first (4.18). Also still to be tried in the game: the tunnel to a second test floor (4.14), fences (4.16), flying seides (4.13), moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
+**Next step:** build a path of planks with posts and stairs in the test level and walk on it in the game (4.19). In the editor: look at the new cutscene window and decide what should be editable first (4.18). Also still to be tried in the game: the tunnel to a second test floor (4.14), fences (4.16), flying seides (4.13), moving things and characters (4.11) and the zones (4.12). About 820 short names still need a better version (2.5): they are ready as a [text task](facts/text-tasks.md) for a fast local model.
 
 ## How to use this document
 
@@ -428,6 +428,13 @@ Everything is tried in a **test level**: a copy of level 3 as a new level 11, in
 - ⬜ A new, simple conversation that a plate starts.
 - ⬜ Own voices.
 
+**4.19 Planks, posts and decorations 🔶**
+- ✅ We know how plank paths work: the planks are only a model, the heroes walk on an invisible floor ([facts](facts/scenery-and-planks.md))
+- ✅ 118 kinds in the Add window: planks and stairs to walk on, posts, village things, lamps, totems, plants, grass, mushrooms, roots, metal
+- ✅ "Go on with the same" for longer paths, and a switch that makes decorations solid
+- ⬜ Test in the game
+- ⬜ Friends and enemies on raised planks
+
 ## Phase 5: First public version ⬜
 
 **Milestone:** another person makes a small remix with only our guide.
@@ -466,6 +473,7 @@ An easy way to share and install mods, a complete guide and a stable release. Mo
 
 ## Changes
 
+- **2027-01-02:** new step 4.19: [planks, stairs, posts and decorations](facts/scenery-and-planks.md) can be added. Asked for by the user. The test in the game is missing. Leaving the repaired test level works, confirmed by the user.
 - **2027-01-02:** repaired: painted textures had hard borders in the game (4.17). Found by the user, who confirmed that they blend now.
 - **2027-01-02:** painted textures blend (4.17), and there is a window for [cutscenes, voice lines and cameras](facts/cutscene-window.md) (4.18). Both asked for by the user.
 - **2027-01-02:** researched, nothing built yet: [how cutscenes work](facts/how-cutscenes-work.md), [cameras](facts/scene-cameras.md) and [what starts voice lines](facts/how-dialogues-start.md). Asked for by the user.

@@ -15,7 +15,7 @@ namespace EditorUI { struct EditorInterface; }
 namespace arthuritis {
 	struct MapWindow;
 	struct Together;
-	struct FenceKind;
+	struct SceneryKind;
 
 	// Puts new things into the level
 	struct AddWindow {
@@ -25,7 +25,7 @@ namespace arthuritis {
 		CKHook* add(EditorUI::EditorInterface& ui, MapWindow& map, CKHook* original, KEnvironment* source = nullptr);	// in front of the camera
 		bool addZone(EditorUI::EditorInterface& ui, MapWindow& map, bool ball);
 		bool addFight(EditorUI::EditorInterface& ui, MapWindow& map, bool gate = false, bool brute = false);
-		CNode* addFence(EditorUI::EditorInterface& ui, MapWindow& map, const FenceKind& kind);
+		CNode* addScenery(EditorUI::EditorInterface& ui, MapWindow& map, const SceneryKind& kind);
 		CKBeaconKluster* addMarker(EditorUI::EditorInterface& ui, const MarkerKind& kind);
 		int newSector(EditorUI::EditorInterface& ui, MapWindow& map);	// behind the edge of the floor the camera looks at. Its number, or 0
 		Together* together = nullptr;
@@ -39,7 +39,7 @@ namespace arthuritis {
 			CKHook* here = nullptr;			// one in the open level
 			int marker = -1;				// or a marker
 			int zone = -1;					// or a zone: 0 box, 1 ball
-			int fence = -1;					// or a fence, in the list of fenceKinds
+			int fence = -1;					// or a fence, in the list of sceneryKinds
 			bool fight = false, gate = false, brute = false;	// or a fight, from level 2, with a locked gate
 			std::string whyNot;				// it cannot be added here
 			bool otherLevels = true;		// can be brought from another level

@@ -256,7 +256,7 @@ int Logic::add(EditorInterface& ui, CKObject* object)
 		t.sector = sectorOfName(t.original);
 		if (CKSceneNode* node = object->dyncast<CKSceneNode>()) {	// models have no names of their own in the lists
 			std::tie(t.english, t.french) = sceneryName(kenv, node);
-			t.type = isTerrain(kenv, node) ? "Ground" : fenceKind(kenv, node) ? "Fence or barrier" : "Scenery";
+			t.type = isTerrain(kenv, node) ? "Ground" : isFenceKind(sceneryKind(kenv, node)) ? "Fence or barrier" : "Scenery";
 			t.sector = std::max(0, ui.sectorOfNode(node));
 		}
 		if (t.french.empty())

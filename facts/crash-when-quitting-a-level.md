@@ -1,6 +1,6 @@
 # Crash: the game stops when a level is closed
 
-Reported by the user on 2027-01-01, found the same day in the crash records of Windows and the test level. **The repaired level was not tried in the game yet.**
+Reported by the user on 2027-01-01, found the same day in the crash records of Windows and the test level. **Confirmed by the user on 2027-01-02: leaving the repaired level works.**
 
 ## The cause
 

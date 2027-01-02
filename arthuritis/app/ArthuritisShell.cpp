@@ -238,7 +238,7 @@ void arthuritis::Shell::hookMoved(EditorInterface& ui, CKHook* hook)
 void arthuritis::Shell::sceneryMoved(EditorInterface& ui, CKSceneNode* node)
 {
 	CKObject* object = (CKObject*)node;
-	if (isNewFence(ui.kenv, object)) fenceMoved(ui, object);
+	if (isNewScenery(ui.kenv, object)) newSceneryMoved(ui, object);
 	if (isTerrain(ui.kenv, object)) terrainMoved(ui, object);
 }
 

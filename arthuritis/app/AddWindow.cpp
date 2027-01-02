@@ -145,12 +145,12 @@ int AddWindow::newSector(EditorInterface& ui, MapWindow& map)
 	return number;
 }
 
-CNode* AddWindow::addFence(EditorInterface& ui, MapWindow& map, const FenceKind& kind)
+CNode* AddWindow::addScenery(EditorInterface& ui, MapWindow& map, const SceneryKind& kind)
 {
-	KEnvironment* source = levelHasFence(ui.kenv, kind) ? &ui.kenv : nullptr;
+	KEnvironment* source = levelHasScenery(ui.kenv, kind) ? &ui.kenv : nullptr;
 	for (size_t i = 0; i < kind.levels.size() && !source; ++i)
-		if (KEnvironment* other = OtherLevel::load(ui.kenv, kind.levels[i]); other && levelHasFence(*other, kind)) source = other;
-	CNode* fence = source ? arthuritis::addFence(ui, kind, placeInFront(ui), *source) : nullptr;
+		if (KEnvironment* other = OtherLevel::load(ui.kenv, kind.levels[i]); other && levelHasScenery(*other, kind)) source = other;
+	CNode* fence = source ? arthuritis::addScenery(ui, kind, placeInFront(ui), *source) : nullptr;
 	if (!fence) {
 		m_message = "This could not be added.";
 		return nullptr;
@@ -160,7 +160,7 @@ CNode* AddWindow::addFence(EditorInterface& ui, MapWindow& map, const FenceKind&
 	map.selectAny(ui, fence);
 	ui.selNode = fence;
 	ui.selectEverywhere(fence);
-	m_message = "Added: " + nameOfAdded(ui.kenv, fence) + ". Heroes and enemies cannot pass it or jump over it.";
+	m_message = "Added: " + nameOfAdded(ui.kenv, fence) + (isPlanksKind(&kind) ? ". One can walk on it. In the Details window, \"Go on with the same\" makes a longer path." : kind.use == SceneryUse::WALL ? ". Heroes and enemies cannot pass it or jump over it." : ". Heroes walk through it. That can be changed in the Details window.");
 	return fence;
 }
 
@@ -233,9 +233,9 @@ void AddWindow::makeRows(EditorInterface& ui)
 				m_rows.push_back(row);
 			}
 	}
-	for (int i = 0; i < (int)fenceKinds().size(); ++i) {
-		auto& kind = fenceKinds()[i];
-		Row row{ "Fences and barriers", kind.model, kind.english, kind.french, kind.levels };
+	for (int i = 0; i < (int)sceneryKinds().size(); ++i) {
+		auto& kind = sceneryKinds()[i];
+		Row row{ kind.group, kind.model, kind.english, kind.french, kind.levels };
 		row.fence = i;
 		m_rows.push_back(row);
 	}
@@ -357,7 +357,7 @@ void AddWindow::window(EditorInterface& ui, MapWindow& map)
 		const Row row = *chosen;	// the list can change while adding
 		if (row.marker != -1) addMarker(ui, m_markers[row.marker]);
 		else if (row.zone != -1) addZone(ui, map, row.zone == 1);
-		else if (row.fence != -1) addFence(ui, map, fenceKinds()[row.fence]);
+		else if (row.fence != -1) addScenery(ui, map, sceneryKinds()[row.fence]);
 		else if (row.fight) addFight(ui, map, row.gate, row.brute);
 		else addRow(ui, map, row);
 	}

@@ -1,4 +1,5 @@
 #include "Terrain.h"
+#include "Fences.h"
 #include "AddThings.h"
 #include "WalkingMap.h"
 #include "Matter.h"
@@ -20,6 +21,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <map>
 #include <set>
 #include <string_view>
@@ -1074,7 +1076,7 @@ int arthuritis::orderGrounds(KEnvironment& kenv)
 	struct Flat { float ax, ay, az, bx, by, bz, cx, cy, cz, area, lowX, highX, lowZ, highZ; };
 	struct Entry {
 		CGround* ground = nullptr;
-		bool moving = false, terrain = false;
+		bool moving = false, terrain = false, planks = false;	// planks: in sectors of the game, everything that was added
 		std::vector<Flat> parts;
 		float lowX = FLT_MAX, highX = -FLT_MAX, lowZ = FLT_MAX, highZ = -FLT_MAX;
 		float heightAt(float x, float z) const
@@ -1091,8 +1093,12 @@ int arthuritis::orderGrounds(KEnvironment& kenv)
 	const float SAME = 0.06f;	// the border of a pile is a little below the floor
 	int changed = 0;
 	const int first = firstOwnSector(kenv);
-	for (int sector = std::max(first, 1); first > 0 && sector <= (int)kenv.numSectors; ++sector) {
+	for (int sector = 1; sector <= (int)kenv.numSectors; ++sector) {
+		// In sectors of the game only added grounds are put in their place. Nothing can be added to most of them, but planks can get there
+		CGround* ownFloor = first > 0 && sector >= first ? flatFloor(kenv, sector) : nullptr;
+		const bool own = ownFloor && isAdded(kenv, ownFloor);
 		CKMeshKluster* meshes = kenv.sectorObjects[sector - 1].getFirst<CKMeshKluster>();
+		if (meshes && sector < first && std::none_of(meshes->grounds.begin(), meshes->grounds.end(), [&](auto& ref) { return isFloorOfPlanks(kenv, ref.get()); })) continue;
 		if (!meshes || std::none_of(meshes->grounds.begin(), meshes->grounds.end(), [&](auto& ref) { return ref.get() && isAdded(kenv, ref.get()); })) continue;
 		std::vector<Entry> entries;
 		for (auto& ref : meshes->grounds) {
@@ -1101,7 +1107,8 @@ int arthuritis::orderGrounds(KEnvironment& kenv)
 			if (!entry.ground) continue;
 			CDynamicGround* moving = entry.ground->dyncast<CDynamicGround>();
 			entry.moving = moving != nullptr;
-			entry.terrain = !moving && isGroundOfTerrain(kenv, entry.ground);
+			entry.planks = own ? isFloorOfPlanks(kenv, entry.ground) : isAdded(kenv, entry.ground);
+			entry.terrain = !moving && (isFloorOfPlanks(kenv, entry.ground) || isGroundOfTerrain(kenv, entry.ground));
 			const Matrix place = moving ? moving->getTransform() : Matrix::getIdentity();
 			for (auto& triangle : entry.ground->triangles) {
 				const Vector3 a = entry.ground->vertices[triangle.indices[0]].transform(place), b = entry.ground->vertices[triangle.indices[1]].transform(place), c = entry.ground->vertices[triangle.indices[2]].transform(place);
@@ -1120,6 +1127,7 @@ int arthuritis::orderGrounds(KEnvironment& kenv)
 		for (size_t i = 0; i < count; ++i)
 			for (size_t j = i + 1; j < count; ++j) {
 				const Entry &a = entries[i], &b = entries[j];
+				if (!own && !a.planks && !b.planks) continue;
 				if (a.parts.empty() || b.parts.empty() || a.highX <= b.lowX || b.highX <= a.lowX || a.highZ <= b.lowZ || b.highZ <= a.lowZ) continue;
 				float higherA = 0.0f, higherB = 0.0f;
 				bool touch = false;
@@ -1147,6 +1155,20 @@ int arthuritis::orderGrounds(KEnvironment& kenv)
 		for (size_t i = 0; i < count; ++i) {
 			left.insert(i);
 			if (!before[i]) free.insert(i);
+		}
+		if (!own) {	// the grounds of the game keep their order, planks only slip in before the first one that is below them
+			std::vector<bool> done(count, false);
+			std::function<void(size_t)> put = [&](size_t i) {
+				if (done[i]) return;
+				done[i] = true;
+				for (size_t p = 0; p < count; ++p)
+					if (entries[p].planks && !done[p] && std::find(after[p].begin(), after[p].end(), i) != after[p].end()) put(p);
+				order.push_back(i);
+			};
+			for (size_t i = 0; i < count; ++i)
+				if (!entries[i].planks) put(i);
+			for (size_t i = 0; i < count; ++i) put(i);
+			left.clear();
 		}
 		while (!left.empty()) {
 			const size_t next = free.empty() ? *left.begin() : *free.begin();	// empty: they lie over each other in a circle

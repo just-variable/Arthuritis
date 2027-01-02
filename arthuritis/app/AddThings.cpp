@@ -1394,6 +1394,13 @@ CNode* arthuritis::copyScenery(EditorInterface& ui, CNode* original, KEnvironmen
 	for (copier.from = 0; copier.from < (int)src.sectorObjects.size(); ++copier.from)
 		for (CKAnyGeometry* geo = original->geometry.get(); geo; geo = geo->nextGeo.get()) copier.textures(geo);
 	if (to < (int)ui.str_protexdicts.size()) ui.str_protexdicts.at(to).reset(sector.getFirst<CTextureDictionary>());
+	for (CKAnyGeometry* geo = copy->geometry.get(); geo; geo = geo->nextGeo.get()) geo->ogUnkObj = nullptr;	// particles on the grass of level 8
+	if (const auto strangers = copier.strangers(); !strangers.empty()) {
+		for (CKObject* object : strangers) printf("Copy of %s: link to (%d,%d) of the other level\n", src.getObjectName(original), object->getClassCategory(), object->getClassID());
+		root->removeChild(copy);
+		destroyObjects(ui.kenv, copier.made);
+		return nullptr;
+	}
 	return copy;
 }
 
@@ -1826,7 +1833,7 @@ std::vector<CGround*> arthuritis::groundsOfAdded(KEnvironment& kenv)
 			for (CGround* ground : groundsOf(hook)) grounds.push_back(ground);
 	for (auto& sector : kenv.sectorObjects)
 		for (CKObject* ground : sector.getClassType<CGround>().objects)
-			if (isWallOfFence(kenv, ground->cast<CGround>()) || isGroundOfTerrain(kenv, ground->cast<CGround>())) grounds.push_back(ground->cast<CGround>());
+			if (isWallOfFence(kenv, ground->cast<CGround>()) || isFloorOfPlanks(kenv, ground->cast<CGround>()) || isGroundOfTerrain(kenv, ground->cast<CGround>())) grounds.push_back(ground->cast<CGround>());
 	return grounds;
 }
 
@@ -1857,9 +1864,17 @@ static void snapBlock(Matrix& place)
 void arthuritis::stickToFloor(EditorInterface& ui, CKSceneNode* node, Matrix& place)
 {
 	CKHook* hook = ui.hookOfNode(node);
-	if (isNewFence(ui.kenv, node)) {
+	if (isNewScenery(ui.kenv, node)) {
 		const Vector3 position = place.getTranslationVector();
-		if (float height; floorAt(ui, position, nullptr, height) && position.y - height < 4.0f) place._42 = height;
+		if (isFenceKind(sceneryKind(ui.kenv, node))) {
+			if (float height; floorAt(ui, position, nullptr, height) && position.y - height < 4.0f) place._42 = height;
+			return;
+		}
+		// Only from close by: planks and vines can hang in the air. The place of a model can be above its lowest point
+		const float low = isNewPlanks(ui.kenv, node) ? lowestPoint(node) : 0.0f;
+		std::vector<CGround*> own;
+		if (CGround* floor = floorOfPlanks(ui.kenv, node)) own.push_back(floor);
+		if (float height; floorAt(ui, position, nullptr, height, own) && std::abs(position.y + low - height) < 0.6f) place._42 = height - low;
 		return;
 	}
 	if (isTerrain(ui.kenv, node)) {	// only from close by, so that it can also hang in the air
@@ -4466,7 +4481,7 @@ std::vector<std::pair<std::string, CKDetectedMovable*>> arthuritis::whoCanBeNoti
 bool arthuritis::canBeRemoved(const KEnvironment& kenv, CKObject* object)
 {
 	if (CKHkArLightRay* ray = object ? object->dyncast<CKHkArLightRay>() : nullptr) return isAdded(kenv, ray) && !ray->lightOwner;	// others go with their mirror
-	if (object && object->isSubclassOf<CKSceneNode>()) return isNewFence(kenv, object) || isTerrain(kenv, object);
+	if (object && object->isSubclassOf<CKSceneNode>()) return isNewScenery(kenv, object) || isTerrain(kenv, object);
 	if (object && (object->isSubclassOf<CKDetectorEvent>() || object->isSubclassOf<CKGrpFightZone>())) return isAdded(kenv, object);
 	if (CKGrpSquadX2* squad = object ? object->dyncast<CKGrpSquadX2>() : nullptr)	// archers. The first squad goes with its fight
 		return isAdded(kenv, squad) && squad->parentGroup && squad->parentGroup->isSubclassOf<CKGrpFightZone>() && squad->parentGroup->childGroup.get() != squad;
@@ -4780,7 +4795,7 @@ int arthuritis::removeThing(EditorInterface& ui, CKObject* object)
 	auto& kenv = ui.kenv;
 	Removal plan = planRemoval(ui, object);
 	if (!plan.reason.empty()) return 0;
-	if (object->isSubclassOf<CKSceneNode>()) return isTerrain(kenv, object) ? removeTerrain(ui, object) : removeFence(ui, object);
+	if (object->isSubclassOf<CKSceneNode>()) return isTerrain(kenv, object) ? removeTerrain(ui, object) : removeScenery(ui, object);
 	if (plan.cage) {
 		const int left = (plan.start ? removeThing(ui, plan.start) : 0) + removeThing(ui, plan.cage);
 		return left + removeThing(ui, object);	// without its cage now

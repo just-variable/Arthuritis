@@ -1283,8 +1283,32 @@ void MapWindow::details(EditorInterface& ui)
 
 	if (thing.object->isSubclassOf<CKSceneNode>()) {
 		if (isTerrain(ui.kenv, thing.object)) terrainWindow(ui, thing.object);
-		else if (isNewFence(ui.kenv, thing.object)) ImGui::TextWrapped("Nobody can pass it or jump over it: it has an invisible wall that moves and turns with it. Triggers cannot use it.");
-		else if (fenceKind(ui.kenv, thing.object)) ImGui::TextWrapped("A fence of the game. It is only scenery: triggers cannot use it, and it never opens. What stops the heroes is an invisible wall in the ground, which stays where it is when you move the fence. You can add fences like this one in the Add window.");
+		else if (isNewPlanks(ui.kenv, thing.object)) {
+			ImGui::TextWrapped("One can walk on it: it has an invisible floor that moves and turns with it. Heroes can also walk below it. Triggers cannot use it.");
+			if (canGoOn(ui.kenv, thing.object) && ImGui::Button("Go on with the same")) {
+				if (CNode* next = addNext(ui, thing.object)) {
+					logic.changed();
+					updateLogic(ui);
+					selectAny(ui, next);
+					ui.selNode = next;
+					ui.selectEverywhere(next);
+				}
+				return;
+			}
+		}
+		else if (isNewScenery(ui.kenv, thing.object) && !isFenceKind(sceneryKind(ui.kenv, thing.object))) {
+			ImGui::TextWrapped("Only scenery: triggers cannot use it.");
+			bool solid = wallOfFence(ui.kenv, thing.object) != nullptr;
+			if (ImGui::Checkbox("Nobody can walk through it", &solid)) {
+				setSolid(ui, thing.object, solid);
+				logic.changed();
+			}
+			ImGui::SetItemTooltip("An invisible wall around it, 6 metres high, that moves and turns with it.");
+		}
+		else if (isNewScenery(ui.kenv, thing.object)) ImGui::TextWrapped("Nobody can pass it or jump over it: it has an invisible wall that moves and turns with it. Triggers cannot use it.");
+		else if (isFenceKind(sceneryKind(ui.kenv, thing.object))) ImGui::TextWrapped("A fence of the game. It is only scenery: triggers cannot use it, and it never opens. What stops the heroes is an invisible wall in the ground, which stays where it is when you move the fence. You can add fences like this one in the Add window.");
+		else if (thing.object->isSubclassOf<CZoneNode>()) ImGui::TextWrapped("One big model for a part of the sector, with houses, planks and more in one piece. Single things in it cannot be moved. What the heroes walk on is an invisible floor. Planks to build with are in the Add window.");
+		else if (isPlanksKind(sceneryKind(ui.kenv, thing.object))) ImGui::TextWrapped("Only scenery: the heroes walk on an invisible floor, which stays where it is when you move this. You can add planks with their own floor in the Add window.");
 		else ImGui::TextWrapped("Only scenery. It does nothing, and triggers cannot use it.");
 	}
 	else if (const char* sentence = whatItIs(thing.object))
